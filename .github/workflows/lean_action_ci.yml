@@ -20,3 +20,4 @@ jobs:
       - uses: leanprover-community/docgen-action@v1
         env:
           LEAN_NUM_THREADS: "2"
+          LEAN_STACK_SIZE_KB: "131072"
