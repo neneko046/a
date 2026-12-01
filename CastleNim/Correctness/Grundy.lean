@@ -26,7 +26,7 @@ private theorem finite_grundy_eq_of_mex (k N : Nat)
     exact ⟨(⟨q.1, hq₁⟩, ⟨q.2, hq₂⟩), hmove, hvalue⟩
 
 theorem finite_grundy_eq_candidate (k N : Nat) (hk : 0 < k)
-    (hN : ¬ ((2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)))
+    (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteGame k p) =
       Nimber.of (candidateValue k p.1.val p.2.val) := by
@@ -58,14 +58,14 @@ private theorem finite_grundy_ne_of_missing (k N : Nat) (p : Nat × Nat) (m : Na
     (Nat.cast_injective (Nimber.of.injective heq))
 
 theorem finite_grundy_ne_candidate (k N : Nat)
-    (hN : (2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)) :
+    (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteGame k p) ≠
       Nimber.of (candidateValue k p.1.val p.2.val) := by
   have h : ∃ p m, InsideBoard N p ∧ m < candidateValue k p.1 p.2 ∧
       ∀ q, IsFiniteMove k N p q → candidateValue k q.1 q.2 ≠ m := by
     rcases hN with ⟨hk,rfl⟩ | ⟨hk,rfl⟩
     · simpa using finite_boundary_missing_witness k 0 hk (by omega) (by omega)
-    · simpa only [show 3*k+1+1 = 3*k+2 by omega] using
+    · simpa only [show 3 * k + 1 + 1 = 3 * k + 2 by omega] using
         finite_boundary_missing_witness k 1 (by omega) (by omega) (by omega)
   obtain ⟨p,m,hp,hm,hmissing⟩ := h
   exact finite_grundy_ne_of_missing k N p m hp hm hmissing

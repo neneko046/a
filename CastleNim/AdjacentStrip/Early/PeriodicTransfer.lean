@@ -20,13 +20,13 @@ theorem periodic_band (k q r s : Int) (hk : 5≤k) (hq : 4≤q) (hq7 : q≤7)
     rw [Periodic.representativeOffset_eq_bandOffset k p (p+g) hk]
     congr 1 <;> omega
   by_cases hb : q-s-3<0
-  · simp only [if_pos hb]
+  · simp only [ite_eq_left hb]
     exact he (k+q-r-2) (r-s+1) (s-q+3) (by omega)
-  · simp only [if_neg hb]
+  · simp only [ite_eq_right hb]
     by_cases ha : q<r+4
-    · simp only [if_pos ha]
+    · simp only [ite_eq_left ha]
       exact he (q-s-3) (k+1-r+s) (r-q+4) (by omega)
-    · simp only [if_neg ha]
+    · simp only [ite_eq_right ha]
       exact he (q-r-4) (r-s+1) (k-q+s+5) (by omega)
 
 theorem ridge_offset_eqs (k q s : Int) (hk : 5 ≤ k) (hq : 4 ≤ q)
@@ -37,12 +37,12 @@ theorem ridge_offset_eqs (k q s : Int) (hk : 5 ≤ k) (hq : 4 ≤ q)
       k-4+(s-q+3)%2+(if k+q-s-7≤4 ∧ s-q+3≤2 then 2 else 0) := by
   constructor
   · rw [candidateStrip_eq_earlyOffset k q (s+5) s hk (by omega) (by omega) hs (by omega) hrk,
-      if_pos hb]
+      ite_eq_left hb]
     unfold earlyOffset Periodic.bandOffset stripBaseOffset earlyRidgeOffset
-    simp (disch := omega) only [if_pos, if_neg] <;> repeat' first | omega | split
-  · rw [periodic_band k q (s+5) s hk hq (by omega) hs (by omega) hrk, if_pos hb]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right] <;> repeat' first | omega | split
+  · rw [periodic_band k q (s+5) s hk hq (by omega) hs (by omega) hrk, ite_eq_left hb]
     unfold Periodic.bandOffset
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     repeat' first | omega | split
 
 theorem ridge_successor_eq_or_gt (k q r s Q S : Int)
@@ -61,7 +61,7 @@ theorem ridge_successor_eq_or_gt (k q r s Q S : Int)
   rcases hmove with ⟨h1,h2,h3⟩ | ⟨h1,h2,h3⟩ | ⟨h1,h2⟩
   all_goals
     unfold Periodic.bandOffset
-    try simp (disch := omega) only [if_pos,if_neg]
+    try simp (disch := omega) only [ite_eq_left,ite_eq_right]
     repeat' first | omega | split
 
 theorem strip_mex_of_corrections_excluded (k q r s : Int)

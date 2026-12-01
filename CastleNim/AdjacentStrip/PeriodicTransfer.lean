@@ -19,9 +19,9 @@ theorem normalized_representative_eq_offset (k raw h : Int)
      Periodic.representativeOffset k (min z ((raw-h)%L)) (max z ((raw-h)%L))
   rw [hmod, emod_centered L (z-h) (by omega) (by omega)]
   by_cases hz : z < h
-  · simp only [if_pos hz, if_pos (show z-h<0 by omega)]
+  · simp only [ite_eq_left hz, ite_eq_left (show z-h<0 by omega)]
     congr 1 <;> omega
-  · simp only [if_neg hz, if_neg (show ¬ z-h<0 by omega)]
+  · simp only [ite_eq_right hz, ite_eq_right (show ¬ z-h<0 by omega)]
     congr 1 <;> omega
 
 def StripCorrectionsExcluded (k q r s : Int) : Prop :=
@@ -54,17 +54,17 @@ theorem candidateStrip_eq_periodicOffset (k q r s : Int)
   have hz1 : z < L := Int.emod_lt_of_pos raw (by dsimp [L]; omega)
   have hg : 2 ≤ g ∧ g ≤ k := by dsimp [g,L,h]; split <;> omega
   have hn : n ≤ k := by
-    by_cases hz : z<h <;> simp only [n,p,g,hz,if_true,if_false,L] <;> dsimp [h] <;> omega
+    by_cases hz : z<h <;> simp only [n,p,g,hz,ite_true,ite_false,L] <;> dsimp [h] <;> omega
   have hnot : ¬ (k=4 ∧ q=2 ∧ r=3 ∧ s=1) := hc.elim And.left And.right
   have hspecial : ¬ (g=6 ∧ raw<0 ∧ q+n≤7) := by
     rintro ⟨hg6, hraw, hqn⟩
     rcases hc with hc | ⟨hk4,_⟩
     · have hw : z = raw+L := emod_negative L raw (by dsimp [raw,L]; omega) hraw
       have hz : ¬ z<h := by dsimp [raw,L,h] at hw ⊢; omega
-      have hg' : g=h := if_neg hz
+      have hg' : g=h := ite_eq_right hz
       have hn' : n=s-q+3 := by
         dsimp [n,p,g]
-        rw [if_neg hz,if_neg hz,hw]
+        rw [ite_eq_right hz,ite_eq_right hz,hw]
         dsimp [raw,L,h]
         omega
       apply hc.2.2
@@ -77,12 +77,12 @@ theorem candidateStrip_eq_periodicOffset (k q r s : Int)
   have hnn : k+2-(p+g)=n := by dsimp [n,L]; omega
   have hp0 : 0 ≤ p := by dsimp [p]; split <;> omega
   have hn0 : 0 < n := by
-    by_cases hz : z<h <;> simp only [n,p,g,hz,if_true,if_false,L] <;> omega
+    by_cases hz : z<h <;> simp only [n,p,g,hz,ite_true,ite_false,L] <;> omega
   by_cases hp : p=0
   · simp [stripOffsetFromNormalized, Periodic.representativeOffset, hnot, hp]
   · have he : stripPositiveOffset k q raw p g n = Periodic.bandOffset p g n := by
       unfold stripPositiveOffset
-      simp only [hspecial, if_false]
+      simp only [hspecial, ite_false]
       rcases hc with hc | ⟨hk4,_⟩
       · have he : ¬ (raw<0 ∧ q≤3) := hc.2.1
         have h := Periodic.positiveStripOffset_eq_bandOffset p g n (by omega) hg.1 hn0
@@ -90,7 +90,7 @@ theorem candidateStrip_eq_periodicOffset (k q r s : Int)
         simp only [he, or_false]
         exact h
       · have hb : (if n≤5 then n-5+max g 5 else n-5)=n := by
-          rw [if_pos (by omega),show max g 5=5 by omega]
+          rw [ite_eq_left (by omega),show max g 5=5 by omega]
           omega
         have hr : ¬ (n≤4 ∧ min p (g-4)=2) := by omega
         simp [positiveStripOffset, Periodic.bandOffset, hb, hr, hp,
@@ -120,12 +120,12 @@ theorem strip_mex_of_periodic_successors (k q r s : Int)
     intro j hj0 hj1 m hm'
     unfold secondSuccessorOffset
     by_cases hb : j≤k-s
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       have h := hcmp (q-1) (s+j-1) s (by omega) hs (by omega) (by omega)
         (Or.inr (Or.inl ⟨rfl,rfl,by omega⟩))
       rw [show q-1-s-3=q-s-4 by omega, show q-1-(s+j-1)-4=q-s-4-j by omega] at h
       rcases h with he | he <;> omega
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       have h := hcmp q s (s+j-1-k) (by omega) (by omega) (by omega) (by omega)
         (Or.inr (Or.inr ⟨rfl,rfl⟩))
       rw [show q-(s+j-1-k)-3=(q-s-4-j)+(k+2) by omega,
