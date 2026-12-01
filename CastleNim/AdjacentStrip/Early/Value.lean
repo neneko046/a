@@ -25,9 +25,9 @@ private theorem stripPositiveOffset_eq_earlyOffset (k q raw p g n : Int)
     have hbase : ¬ (n>5 ∨ (raw<0 ∧ q≤3)) := by omega
     have hpos : p≠1 := by omega
     have hridge : n≤4 ∧ min p (g-4)=2 := by omega
-    simp only [earlyOffset, stripPositiveOffset, positiveStripOffset, if_neg hz, if_neg he,
-      if_neg hbase, if_neg hpos, if_pos hridge, if_pos hr]
-  · simp only [earlyOffset, stripPositiveOffset, if_neg hz, if_neg he, if_neg hr]
+    simp only [earlyOffset, stripPositiveOffset, positiveStripOffset, ite_eq_right hz, ite_eq_right he,
+      ite_eq_right hbase, ite_eq_right hpos, ite_eq_left hridge, ite_eq_left hr]
+  · simp only [earlyOffset, stripPositiveOffset, ite_eq_right hz, ite_eq_right he, ite_eq_right hr]
     have h := Periodic.positiveStripOffset_eq_bandOffset p g n (by omega) hg hn
     unfold positiveStripOffset at h ⊢
     simp only [he, or_false]
@@ -43,13 +43,13 @@ theorem early_normalize (k q r s : Int) (hk : 5 ≤ k) (hq0 : 2 ≤ q) (hq1 : q 
   dsimp only
   rw [emod_centered (k+2) (q-s-3) (by omega) (by omega)]
   by_cases hb : q-s-3<0
-  · simp only [if_pos hb, if_neg (show ¬ q-s-3+(k+2)<r-s+1 by omega)]
+  · simp only [ite_eq_left hb, ite_eq_right (show ¬ q-s-3+(k+2)<r-s+1 by omega)]
     congr 1 <;> omega
-  · simp only [if_neg hb]
+  · simp only [ite_eq_right hb]
     by_cases ha : q<r+4
-    · simp only [if_pos ha, if_pos (show q-s-3<r-s+1 by omega)]
+    · simp only [ite_eq_left ha, ite_eq_left (show q-s-3<r-s+1 by omega)]
       congr 1 <;> omega
-    · simp only [if_neg ha, if_neg (show ¬ q-s-3<r-s+1 by omega)]
+    · simp only [ite_eq_right ha, ite_eq_right (show ¬ q-s-3<r-s+1 by omega)]
       congr 1 <;> omega
 
 theorem candidateStrip_eq_earlyOffset (k q r s : Int) (hk : 5 ≤ k) (hq0 : 2 ≤ q) (hq1 : q ≤ 7)
@@ -62,7 +62,7 @@ theorem candidateStrip_eq_earlyOffset (k q r s : Int) (hk : 5 ≤ k) (hq0 : 2 �
   rw [early_normalize k q r s hk hq0 hq1 hs hrs hrk
     (fun p g n => stripOffsetFromNormalized k p g (k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1)
       (stripPositiveOffset k q (q-s-3) p g n))]
-  simp only [stripOffsetFromNormalized, if_neg (show ¬ k≤3 by omega), show k ≠ 4 by omega, false_and, if_false]
+  simp only [stripOffsetFromNormalized, ite_eq_right (show ¬ k≤3 by omega), show k ≠ 4 by omega, false_and, ite_false]
   split
   · exact stripPositiveOffset_eq_earlyOffset k q _ _ _ _ hq0 (by omega) (by omega) (by omega) (by omega)
   · split <;> exact stripPositiveOffset_eq_earlyOffset k q _ _ _ _ hq0 (by omega) (by omega) (by omega) (by omega)
@@ -73,16 +73,16 @@ private theorem candidateStrip_eq_base_of_negative_raw (k q r s : Int) (hk : 5 �
     candidateStrip k q r s =
       if s-q+3 ≤ 5 then s-q+3-5+max (r-s+1) 5 else s-q+3-5 := by
   rw [candidateStrip_eq_earlyOffset k q r s hk hq0 (by omega) hs hrs hrk]
-  simp (disch := omega) only [earlyOffset, if_pos, if_neg, stripBaseOffset]
+  simp (disch := omega) only [earlyOffset, ite_eq_left, ite_eq_right, stripBaseOffset]
 
 theorem candidateStrip_quotient_two (k r s : Int) (hk : 5 ≤ k)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
     candidateStrip k 2 r s = if s ≤ 4 then max (r-3) (s+1) else s-4 := by
   rw [candidateStrip_eq_base_of_negative_raw k 2 r s hk (by omega) (by omega) hs hrs hrk (by omega)]
   by_cases h : s ≤ 4
-  · simp only [if_pos h, if_pos (show s-2+3 ≤ 5 by omega)]
+  · simp only [ite_eq_left h, ite_eq_left (show s-2+3 ≤ 5 by omega)]
     omega
-  · simp only [if_neg h, if_neg (show ¬ s-2+3 ≤ 5 by omega)]
+  · simp only [ite_eq_right h, ite_eq_right (show ¬ s-2+3 ≤ 5 by omega)]
     omega
 
 theorem candidateStrip_quotient_three (k r s : Int) (hk : 5 ≤ k)
@@ -92,21 +92,21 @@ theorem candidateStrip_quotient_three (k r s : Int) (hk : 5 ≤ k)
   · subst s
     change candidateStrip k 3 r 0 = 0
     rw [candidateStrip_eq_earlyOffset k 3 r 0 hk (by omega) (by omega) (by omega) hrs hrk]
-    simp (disch := omega) only [earlyOffset, if_pos, if_neg] <;> omega
-  · rw [candidateStrip_eq_base_of_negative_raw k 3 r s hk (by omega) (by omega) hs hrs hrk (by omega), if_neg hz]
+    simp (disch := omega) only [earlyOffset, ite_eq_left, ite_eq_right] <;> omega
+  · rw [candidateStrip_eq_base_of_negative_raw k 3 r s hk (by omega) (by omega) hs hrs hrk (by omega), ite_eq_right hz]
     by_cases h : s ≤ 5
-    · simp only [if_pos h, if_pos (show s-3+3 ≤ 5 by omega)]
+    · simp only [ite_eq_left h, ite_eq_left (show s-3+3 ≤ 5 by omega)]
       omega
-    · simp only [if_neg h, if_neg (show ¬ s-3+3 ≤ 5 by omega)]
+    · simp only [ite_eq_right h, ite_eq_right (show ¬ s-3+3 ≤ 5 by omega)]
       omega
 
 theorem strip_offset_tail (k q r s : Int) (hk : 5 ≤ k)
     (hq0 : 2 ≤ q) (hq1 : q ≤ 7) (hs : q+3 ≤ s)
     (hrs : s < r) (hrk : r < k) : candidateStrip k q r s = s-q-2 := by
   rw [candidateStrip_eq_earlyOffset k q r s hk hq0 hq1 (by omega) hrs hrk,
-    if_pos (show q-s-3<0 by omega)]
+    ite_eq_left (show q-s-3<0 by omega)]
   unfold earlyOffset Periodic.bandOffset stripBaseOffset earlyRidgeOffset
-  simp (disch := omega) only [if_pos, if_neg]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 private theorem earlyOffset_zero_iff (k q raw p g n : Int)
@@ -130,9 +130,9 @@ theorem strip_offset_positive_regular (k q r s : Int) (hk : 5 ≤ k)
     (hregular : ¬ (s ≤ q+1 ∧ r-s=5)) :
     candidateStrip k q r s = max (r-q-1) (s-q+3) := by
   rw [candidateStrip_eq_earlyOffset k q r s hk (by omega) hq1 hs hrs hrk,
-    if_pos (show q-s-3<0 by omega)]
+    ite_eq_left (show q-s-3<0 by omega)]
   unfold earlyOffset Periodic.bandOffset stripBaseOffset earlyRidgeOffset
-  simp (disch := omega) only [if_pos, if_neg]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 end CastleNim.AdjacentStrip.Early

@@ -31,17 +31,17 @@ theorem candidateValueInt_eq_blockValue (k u v r s : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     candidateValueInt k (u*k+r) (v*k+s) = blockValue k u v r s := by
   rcases Int.lt_trichotomy u v with h | h | h
-  · simp only [blockValue, if_pos (by omega : u ≤ v)]
+  · simp only [blockValue, ite_eq_left (by omega : u ≤ v)]
     exact candidateValueInt_eq_orderedBlockValue k u v r s hk hr hs (Or.inl h)
   · subst v
-    simp only [blockValue, if_pos (by omega : u ≤ u)]
+    simp only [blockValue, ite_eq_left (by omega : u ≤ u)]
     by_cases h' : r ≤ s
     · exact candidateValueInt_eq_orderedBlockValue k u u r s hk hr hs (Or.inr ⟨rfl,h'⟩)
     · rw [candidateValueInt_comm, candidateValueInt_eq_orderedBlockValue k u u s r hk hs hr (Or.inr ⟨rfl,by omega⟩)]
       by_cases hu : u = 1
       · subst u; simp [orderedBlockValue, candidateQuotientOne, Int.max_comm]
       · simp [orderedBlockValue, hu, show u ≠ u+1 by omega]
-  · simp only [blockValue, if_neg (by omega : ¬ u ≤ v)]
+  · simp only [blockValue, ite_eq_right (by omega : ¬ u ≤ v)]
     rw [candidateValueInt_comm]
     exact candidateValueInt_eq_orderedBlockValue k v u s r hk hs hr (Or.inl h)
 

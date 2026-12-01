@@ -27,8 +27,8 @@ def offset (k x y : Int) : Int :=
 theorem representativeOffset_eq_bandOffset (k a b : Int) (hk : 5 ≤ k) :
     representativeOffset k a b = bandOffset a (b-a) (k+2-b) := by
   unfold representativeOffset stripOffsetFromNormalized
-  simp only [if_neg (show ¬ k ≤ 3 by omega), if_false,
-    if_neg (show ¬ (k = 4 ∧ b-a = 2 ∧ a ≤ 2) by omega)]
+  simp only [ite_eq_right (show ¬ k ≤ 3 by omega), ite_false,
+    ite_eq_right (show ¬ (k = 4 ∧ b-a = 2 ∧ a ≤ 2) by omega)]
   by_cases ha : a = 0 <;> simp [bandOffset, ha]
 
 theorem offset_eq_bandModelOffset (k x y : Int) (hk : 5 ≤ k) : offset k x y = bandModelOffset k x y :=
@@ -45,7 +45,7 @@ theorem positiveStripOffset_eq_bandOffset (p h n : Int)
     (hp : 0 < p) (hh : 2 ≤ h) (hn : 0 < n) :
     positiveStripOffset p h n (n > 5) (ridgeOffset p n) = bandOffset p h n := by
   unfold positiveStripOffset ridgeOffset bandOffset stripBaseOffset
-  simp (disch := omega) only [if_pos, if_neg]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 end CastleNim.AdjacentStrip.Periodic

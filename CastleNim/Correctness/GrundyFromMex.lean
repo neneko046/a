@@ -28,7 +28,9 @@ theorem grundyAux_eq_of_mex {α : Type} (graph : GameGraph α) [graph.WellFounde
       rw [graph.moves_toIGame]
       exact ⟨graph.toIGame q, ⟨q, hq, rfl⟩, by rw [ih q ⟨Player.right, hq⟩, heq]⟩
 
-theorem grundy_eq_candidate_of_mex (k : Nat) (hc : ∀ p, IsMex (IsMove k p) (fun q => candidateValue k q.1 q.2) (candidateValue k p.1 p.2))
+theorem grundy_eq_candidate_of_mex (k : Nat)
+    (hc : ∀ p, IsMex (IsMove k p) (fun q => candidateValue k q.1 q.2)
+      (candidateValue k p.1 p.2))
     (p : Nat × Nat) :
     IGame.Impartial.grundy (castleGame k p) = Nimber.of (candidateValue k p.1 p.2) :=
   grundyAux_eq_of_mex (castleGraph k) (fun q => candidateValue k q.1 q.2) hc p

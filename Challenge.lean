@@ -122,7 +122,7 @@ theorem grundy_eq_candidate (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
 
 /-- The formula is correct at every position outside the two exceptional families. -/
 theorem finite_grundy_eq_candidate (k N : Nat) (hk : 0 < k)
-    (hN : ¬ ((2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)))
+    (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteGame k p) =
       Nimber.of (candidateValue k p.1.val p.2.val) := by
@@ -130,7 +130,7 @@ theorem finite_grundy_eq_candidate (k N : Nat) (hk : 0 < k)
 
 /-- Each exceptional board has a position where the formula gives the wrong Grundy nimber. -/
 theorem finite_grundy_ne_candidate (k N : Nat)
-    (hN : (2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)) :
+    (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteGame k p) ≠
       Nimber.of (candidateValue k p.1.val p.2.val) := by
   sorry

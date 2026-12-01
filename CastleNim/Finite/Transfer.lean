@@ -20,9 +20,9 @@ theorem witnessCap_lt_of_good_board (k N : Nat) (p : Nat × Nat)
   change (if max p.1 p.2 < 3 * k then max p.1 p.2
           else max (max p.1 p.2) (3 * k + 2)) < N
   by_cases hsmall : max p.1 p.2 < 3 * k
-  · simp only [if_pos hsmall]
+  · simp only [ite_eq_left hsmall]
     exact hheight
-  · simp only [if_neg hsmall]
+  · simp only [ite_eq_right hsmall]
     apply Nat.max_lt.mpr
     constructor
     · exact hheight
