@@ -1,0 +1,10 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "CastleNim.Correctness.Grundy",
+  "theorem_names": [
+    "CastleNim.grundy_eq_candidate",
+    "CastleNim.finite_grundy_eq_candidate",
+    "CastleNim.finite_grundy_ne_candidate"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

@@ -1,0 +1,44 @@
+import Init
+
+namespace CastleNim
+
+def IntPosition.IsMove (k a b a' b' : Int) : Prop :=
+  (∃ d : Int, -k ≤ d ∧ d < k ∧ a' = a-k ∧ b' = b+d ∧ 0 ≤ a' ∧ 0 ≤ b') ∨
+  (∃ d : Int, -k ≤ d ∧ d < k ∧ a' = a+d ∧ b' = b-k ∧ 0 ≤ a' ∧ 0 ≤ b')
+
+def IsMove (k : Nat) (p q : Nat × Nat) : Prop :=
+  (q.1 + k = p.1 ∧ p.2 ≤ q.2 + k ∧ q.2 < p.2 + k) ∨
+  (q.2 + k = p.2 ∧ p.1 ≤ q.1 + k ∧ q.1 < p.1 + k)
+
+theorem isMove_iff_intMove (k : Nat) (p q : Nat × Nat) :
+    IsMove k p q ↔ IntPosition.IsMove k p.1 p.2 q.1 q.2 := by
+  unfold IsMove IntPosition.IsMove
+  constructor
+  · rintro (⟨hfixed, hlo, hhi⟩ | ⟨hfixed, hlo, hhi⟩)
+    · exact Or.inl ⟨(q.2 : Int) - p.2, by omega, by omega, by omega, by omega,
+        by omega, by omega⟩
+    · exact Or.inr ⟨(q.1 : Int) - p.1, by omega, by omega, by omega, by omega,
+        by omega, by omega⟩
+  · rintro (⟨d, hlo, hhi, hleft, hright, _, _⟩ | ⟨d, hlo, hhi, hleft, hright, _, _⟩)
+    · exact Or.inl ⟨by omega, by omega, by omega⟩
+    · exact Or.inr ⟨by omega, by omega, by omega⟩
+
+theorem isMove_swap (k : Nat) (p q : Nat × Nat) :
+    IsMove k p q ↔ IsMove k (p.2,p.1) (q.2,q.1) := by
+  unfold IsMove
+  exact or_comm
+
+theorem IntPosition.IsMove.target_nonneg (k a b a' b' : Int) (hm : IntPosition.IsMove k a b a' b') :
+    0 ≤ a' ∧ 0 ≤ b' := by
+  rcases hm with ⟨_,_,_,_,_,ha,hb⟩ | ⟨_,_,_,_,_,ha,hb⟩ <;> exact ⟨ha,hb⟩
+
+theorem isMove_sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
+    q.1 + q.2 < p.1 + p.2 := by
+  rcases h with ⟨hfixed, _, hbound⟩ | ⟨hfixed, _, hbound⟩ <;> omega
+
+theorem isMove_wellFounded (k : Nat) :
+    WellFounded (fun q p : Nat × Nat => IsMove k p q) :=
+  Subrelation.wf (fun h => isMove_sum_lt k _ _ h)
+    (measure fun p : Nat × Nat => p.1 + p.2).wf
+
+end CastleNim

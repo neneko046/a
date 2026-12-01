@@ -1,0 +1,66 @@
+import CastleNim.Formula.Value
+import CastleNim.Arithmetic
+
+namespace CastleNim.Formula
+
+theorem quotientParity_bounded (u v : Int) :
+    0 ≤ quotientParity u v ∧ quotientParity u v ≤ 3 := by
+  unfold quotientParity
+  omega
+
+theorem candidateQuotientOne_ge_two
+    (k v r s : Int) (hk : 0 < k)
+    (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
+    2 ≤ candidateQuotientOne k v r s := by
+  unfold candidateQuotientOne
+  repeat' split <;> omega
+
+theorem candidateQuotientOne_nonneg
+    (k v r s : Int) (hk : 0 < k)
+    (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
+    0 ≤ candidateQuotientOne k v r s := by
+  have h := candidateQuotientOne_ge_two k v r s hk hr0 hs0
+  omega
+
+theorem candidateStrip_nonneg (k q r s : Int) (hk : 0 < k) :
+    0 ≤ candidateStrip k q r s := by
+  have hz0 : 0 ≤ (q-s-3) % (k+2) := Int.emod_nonneg _ (by omega)
+  have hz1 : (q-s-3) % (k+2) < k+2 := Int.emod_lt_of_pos _ (by omega)
+  rw [candidateStrip_eq_normalized]
+  unfold normalizeStrip stripOffsetFromNormalized stripPositiveOffset positiveStripOffset ridgeOffset stripBaseOffset earlyRidgeOffset
+  dsimp only
+  generalize (q-s-3) % (k+2) = z at hz0 hz1 ⊢
+  generalize hp : (if z < r-s+1 then z else z-(r-s+1)) = p
+  generalize hg : (if z < r-s+1 then k+2-(r-s+1) else r-s+1) = g
+  have bounds : 0 ≤ p ∧ 1 ≤ k+2-p-g := by
+    by_cases h : z < r-s+1 <;> simp only [h, if_true, if_false] at hp hg <;> omega
+  clear hp hg
+  generalize k+2-p-g = n at bounds ⊢
+  generalize hb : (if n ≤ 5 then n-5+max g 5 else n-5) = base
+  have hbase : 0 ≤ base := by
+    split at hb <;> omega
+  repeat' split <;> omega
+
+theorem candidateValueInt_nonneg (k a b : Int) (hk : 0 < k) :
+    0 ≤ candidateValueInt k a b := by
+  unfold candidateValueInt orderedBlockValue
+  dsimp only
+  have hr := remainder_bounds k (min a b) hk
+  have hs := remainder_bounds k (max a b) hk
+  by_cases hu : (min a b / k) = 1
+  · rw [if_pos hu]
+    exact candidateQuotientOne_nonneg k _ _ _ hk hr.1 hs.1
+  · rw [if_neg hu]
+    by_cases hAdj : (max a b / k) = (min a b / k) + 1 ∧
+        (min a b % k) > (max a b % k)
+    · rw [if_pos hAdj]
+      unfold adjacentValue
+      split
+      · omega
+      · have h := candidateStrip_nonneg k ((min a b / k))
+          ((min a b % k)) ((max a b % k)) hk
+        omega
+    · rw [if_neg hAdj]
+      exact (quotientParity_bounded _ _).1
+
+end CastleNim.Formula
