@@ -21,7 +21,7 @@ theorem boundary_block_value (k r s : Int) (hk : 5 ≤ k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     blockValue k 2 3 r s = if s < r then value r s else 1 := by
   by_cases h : s < r
-  · rw [if_pos h, ← infiniteGrundyFormulaInt_eq_blockValue k 2 3 r s (by omega) hr hs]
+  · rw [ite_eq_left h, ← infiniteGrundyFormulaInt_eq_blockValue k 2 3 r s (by omega) hr hs]
     exact infiniteGrundyFormulaInt_boundary k r s hk hs.1 h hr.2
   · simp [blockValue, orderedBlockValue, h, quotientParity]
 
@@ -46,7 +46,7 @@ theorem block_value (k r s : Int) (hk : 2 ≤ k)
       if k ≤ 4 then smallKValue k r s else
         if s < r then value r s else 1 := by
   by_cases h : k ≤ 4
-  · rw [if_pos h, small_boundary_value k r s hk h hr hs]
-  · rw [if_neg h, boundary_block_value k r s (by omega) hr hs]
+  · rw [ite_eq_left h, small_boundary_value k r s hk h hr hs]
+  · rw [ite_eq_right h, boundary_block_value k r s (by omega) hr hs]
 
 end CastleNim.AdjacentStrip.QuotientTwo

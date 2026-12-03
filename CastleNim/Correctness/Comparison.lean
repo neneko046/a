@@ -2,6 +2,12 @@ import CastleNim.Correctness.Grundy
 import CastleNim.Correctness.FiniteGrundy
 import CastleNim.Finite.Comparison
 
+/-!
+# Pointwise comparison of finite and infinite games
+
+The exact boundary positions where the two games have different Grundy nimbers.
+-/
+
 namespace CastleNim
 
 /-- Exact positions where the finite and infinite games have different Grundy nimbers. -/

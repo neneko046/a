@@ -53,15 +53,15 @@ theorem hitsStripValue_iff (k c r s m : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
           simp only [Int.max_def] at hm
           split at hm <;> omega
         refine ⟨m-1,by omega,by omega,?_⟩
-        simp only [quotientOneValue, Int.reduceEq, if_false, if_true]
+        simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
         repeat' first | omega | split
     · left
       refine ⟨1,by omega,by omega,?_⟩
-      simp only [quotientOneValue, Int.reduceEq, if_false, if_true]
+      simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
       repeat' first | omega | split
     · left
       refine ⟨0,by omega,by omega,?_⟩
-      simp only [quotientOneValue, Int.reduceEq, if_false, if_true]
+      simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
       repeat' first | omega | split
 
 theorem boundaryStripValue_mex (k c r s : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1) (hcase : c=0 ∨ 4≤k)

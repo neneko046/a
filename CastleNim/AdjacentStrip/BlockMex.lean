@@ -90,12 +90,12 @@ private theorem strip_block_witness (k q r s m : Int) (hq : 3 ≤ q)
       · refine ⟨q-1,q,s+j-1,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
         rw [blockValue_previous_strip k q (s+j-1) s hq (by omega)]
         unfold secondSuccessorOffset at hv
-        rw [if_pos hj] at hv
+        rw [ite_eq_left hj] at hv
         omega
       · refine ⟨q+1,q,s+j-1-k,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
         rw [blockValue_swap_adjacent, blockValue_adjacent_strip k q s (s+j-1-k) (by omega) (by omega)]
         unfold secondSuccessorOffset at hv
-        rw [if_neg hj] at hv
+        rw [ite_eq_right hj] at hv
         omega
 
 theorem mex_at_source_height (k q r s : Int) (hk : 0 < k) (hq : 3 ≤ q)

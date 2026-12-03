@@ -41,7 +41,7 @@ theorem strip_mex_four_three (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 
     · have hh : m<s := by split at hm <;> omega
       refine Or.inr ⟨5-s+m,by omega,by omega,?_⟩
       unfold secondSuccessorOffset
-      rw [if_neg (by omega : ¬ 5-s+m ≤ 4-s),four_three s (s+(5-s+m)-1-4) (by omega) (by omega) (by omega)]
+      rw [ite_eq_right (by omega : ¬ 5-s+m ≤ 4-s),four_three s (s+(5-s+m)-1-4) (by omega) (by omega) (by omega)]
       repeat' first | omega | split
 
 theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4) (hq : 3 ≤ q)

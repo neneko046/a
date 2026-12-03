@@ -1,7 +1,11 @@
 import CombinatorialGames.Game.Graph
 import CombinatorialGames.Game.Impartial.Grundy
 
-/-! Castle Nim on infinite and finite boards, with zero-based coordinates. Standalone extended comparator. -/
+/-!
+# Castle Nim
+
+Standalone extended comparator for infinite and finite boards, with zero-based coordinates.
+-/
 
 namespace CastleNim
 
@@ -142,18 +146,19 @@ def boundaryValue (k c a b : Nat) : Nat := (boundaryValueInt k c a b).toNat
 end Finite
 
 def finiteGrundyFormula (k N a b : Nat) : Nat :=
-  if 2≤k ∧ N=3*k+1 then Finite.boundaryValue k 0 a b
-  else if 4≤k ∧ N=3*k+2 then Finite.boundaryValue k 1 a b
+  if 2≤k ∧ N=3 * k + 1 then Finite.boundaryValue k 0 a b
+  else if 4≤k ∧ N=3 * k + 2 then Finite.boundaryValue k 1 a b
   else infiniteGrundyFormula k a b
 
-/-- The infinite-board Grundy nimber is the finite nimber given by the explicit infinite-board formula. -/
+/-- The infinite-board Grundy nimber is given by the explicit infinite-board formula. -/
 theorem grundy_infiniteCastleGame (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
-    IGame.Impartial.grundy (infiniteCastleGame k p) = Nimber.of (infiniteGrundyFormula k p.1 p.2) := by
+    IGame.Impartial.grundy (infiniteCastleGame k p) =
+      Nimber.of (infiniteGrundyFormula k p.1 p.2) := by
   sorry
 
 /-- The formula is correct at every position outside the two exceptional families. -/
 theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat) (hk : 0 < k)
-    (hN : ¬ ((2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)))
+    (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
@@ -161,7 +166,7 @@ theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat) (hk : 0 < k
 
 /-- Each exceptional board has a position where the formula gives the wrong Grundy nimber. -/
 theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
-    (hN : (2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)) :
+    (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k p) ≠
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
   sorry
@@ -176,7 +181,7 @@ theorem grundy_finiteCastleGame (k N : Nat) (hk : 0 < k)
 /-- The positions where truncating the board changes the infinite-board formula.
     The coordinates are sorted so both orientations are included. -/
 def IsBoundaryDiscrepancy (k N a b : Nat) : Prop :=
-  ((2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)) ∧
+  ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) ∧
   min a b / k = 2 ∧ max a b / k = 3 ∧
   max a b % k < min a b % k ∧ min a b % k ≤ max a b % k + 3
 

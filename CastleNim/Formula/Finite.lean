@@ -14,9 +14,9 @@ theorem boundaryValueInt_comm (k c a b : Int) :
     boundaryValueInt k c a b = boundaryValueInt k c b a := by
   unfold boundaryValueInt
   by_cases h : a/k=2 ∧ b/k=3
-  · simp [h, h.1, h.2]
+  · simp [h]
   · by_cases h' : a/k=3 ∧ b/k=2
-    · simp [h', h'.1, h'.2]
+    · simp [h']
     · have h1 : ¬(b/k=2 ∧ a/k=3) := by omega
       have h2 : ¬(b/k=3 ∧ a/k=2) := by omega
       simp [h,h',h1,h2,infiniteGrundyFormulaInt_comm]

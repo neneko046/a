@@ -2,6 +2,12 @@ import CastleNim.Correctness.GrundyFromMex
 import CastleNim.Correctness.Mex
 import CastleNim.Finite.Boundary
 
+/-!
+# Infinite-board correctness and finite-board agreement
+
+The infinite-board Grundy formula and the original finite-board agreement and discrepancy results.
+-/
+
 namespace CastleNim
 
 theorem grundy_infiniteCastleGame (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
@@ -9,11 +15,13 @@ theorem grundy_infiniteCastleGame (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
   grundy_infiniteCastleGame_of_isMex k (isMex_infiniteGrundyFormula k hk) p
 
 private theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula_of_isMex (k N : Nat)
-    (hc : ∀ p, InsideBoard N p → IsMex (IsFiniteMove k N p) (fun q => infiniteGrundyFormula k q.1 q.2)
+    (hc : ∀ p, InsideBoard N p →
+      IsMex (IsFiniteMove k N p) (fun q => infiniteGrundyFormula k q.1 q.2)
       (infiniteGrundyFormula k p.1 p.2)) (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
-  apply grundyAux_eq_of_isMex (finiteCastleGraph k N) (fun q => infiniteGrundyFormula k q.1.val q.2.val)
+  apply grundyAux_eq_of_isMex (finiteCastleGraph k N)
+    (fun q => infiniteGrundyFormula k q.1.val q.2.val)
   intro x
   let coords := (x.1.val, x.2.val)
   have hx : InsideBoard N coords := ⟨x.1.isLt, x.2.isLt⟩
@@ -26,7 +34,7 @@ private theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula_of_isMex (k N :
     exact ⟨(⟨q.1, hq₁⟩, ⟨q.2, hq₂⟩), hmove, hvalue⟩
 
 theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat) (hk : 0 < k)
-    (hN : ¬ ((2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)))
+    (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
@@ -37,7 +45,8 @@ theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat) (hk : 0 < k
   · apply finite_boundary_mex_of_small k N _ q hq
     omega
 
-private theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_of_missing (k N : Nat) (p : Nat × Nat) (m : Nat)
+private theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_of_missing
+    (k N : Nat) (p : Nat × Nat) (m : Nat)
     (hp : InsideBoard N p) (hm : m < infiniteGrundyFormula k p.1 p.2)
     (hmissing : ∀ q, IsFiniteMove k N p q → infiniteGrundyFormula k q.1 q.2 ≠ m) :
     ∃ q : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k q) ≠
@@ -58,14 +67,14 @@ private theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_of_missi
     (Nat.cast_injective (Nimber.of.injective heq))
 
 theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
-    (hN : (2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2)) :
+    (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k p) ≠
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
   have h : ∃ p m, InsideBoard N p ∧ m < infiniteGrundyFormula k p.1 p.2 ∧
       ∀ q, IsFiniteMove k N p q → infiniteGrundyFormula k q.1 q.2 ≠ m := by
     rcases hN with ⟨hk,rfl⟩ | ⟨hk,rfl⟩
     · simpa using finite_boundary_missing_witness k 0 hk (by omega) (by omega)
-    · simpa only [show 3*k+1+1 = 3*k+2 by omega] using
+    · simpa only [show 3 * k + 1+1 = 3 * k + 2 by omega] using
         finite_boundary_missing_witness k 1 (by omega) (by omega) (by omega)
   obtain ⟨p,m,hp,hm,hmissing⟩ := h
   exact exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_of_missing k N p m hp hm hmissing

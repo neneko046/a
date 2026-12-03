@@ -7,17 +7,17 @@ private theorem parity_successor_ne (k u v w z t h : Int) (hk : 0 < k)
     (ht : 0 ≤ t ∧ t < k) (hh : 0 ≤ h ∧ h < k)
     (hstep : w = u-1 ∨ w = u+1 ∨ (w=u ∧ z=v-1)) :
     blockValue k w z t h ≠ quotientParity u v := by
-  rw [blockValue, if_pos hwz]
+  rw [blockValue, ite_eq_left hwz]
   unfold orderedBlockValue
   have hc := Formula.quotientParity_bounded u v
   by_cases hw : w=1
-  · rw [if_pos hw]
+  · rw [ite_eq_left hw]
     have hU : u=2 := by omega
     have hZ : 1 ≤ z := by omega
     have hlow := Formula.quotientOneValue_ge_two k z t h hk ht.1 hh.1
     unfold quotientParity
     omega
-  · rw [if_neg hw]
+  · rw [ite_eq_right hw]
     split
     · rename_i ha
       have hge : 4 ≤ adjacentStripValue k w t h := by

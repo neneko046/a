@@ -135,9 +135,9 @@ theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
       secondSuccessorOffset k q s j=m ↔ chordOffset k (q-1) (q-s-4) (q-s-4-j)=m := by
     unfold secondSuccessorOffset
     by_cases hj'' : j≤k-s
-    · rw [if_pos hj'',stripOffset_eq_chordOffset k (q-1) (s+j-1) s hk (by omega) hs (by omega) (by omega)]
+    · rw [ite_eq_left hj'',stripOffset_eq_chordOffset k (q-1) (s+j-1) s hk (by omega) hs (by omega) (by omega)]
       rw [show q-1-s-3=q-s-4 by omega,show q-1-(s+j-1)-4=q-s-4-j by omega]
-    · rw [if_neg hj'',stripOffset_eq_chordOffset k q s (s+j-1-k) hk (by omega) (by omega) (by omega) (by omega)]
+    · rw [ite_eq_right hj'',stripOffset_eq_chordOffset k q s (s+j-1-k) hk (by omega) (by omega) (by omega) (by omega)]
       have H := chordOffset_eq_or_lt_of_same_layer_move k q r s (s+j-1-k) hk hq (by omega) (by omega) hrs hrk
       dsimp only at H
       rw [show q-(s+j-1-k)-3=q-s-4-j+(k+2) by omega,

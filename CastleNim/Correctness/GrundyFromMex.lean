@@ -1,6 +1,12 @@
 import CastleNim.Game.Graph
 import CastleNim.Mex.Position
 
+/-!
+# Grundy numbers from mex certificates
+
+Transfer of natural-number mex certificates to the Grundy nimbers of well-founded game graphs.
+-/
+
 namespace CastleNim
 
 theorem grundyAux_eq_of_isMex {α : Type} (graph : GameGraph α) [graph.WellFounded]
@@ -28,7 +34,9 @@ theorem grundyAux_eq_of_isMex {α : Type} (graph : GameGraph α) [graph.WellFoun
       rw [graph.moves_toIGame]
       exact ⟨graph.toIGame q, ⟨q, hq, rfl⟩, by rw [ih q ⟨Player.right, hq⟩, heq]⟩
 
-theorem grundy_infiniteCastleGame_of_isMex (k : Nat) (hc : ∀ p, IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2) (infiniteGrundyFormula k p.1 p.2))
+theorem grundy_infiniteCastleGame_of_isMex (k : Nat)
+    (hc : ∀ p, IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2)
+      (infiniteGrundyFormula k p.1 p.2))
     (p : Nat × Nat) :
     IGame.Impartial.grundy (infiniteCastleGame k p) = Nimber.of (infiniteGrundyFormula k p.1 p.2) :=
   grundyAux_eq_of_isMex (infiniteCastleGraph k) (fun q => infiniteGrundyFormula k q.1 q.2) hc p

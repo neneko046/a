@@ -33,7 +33,7 @@ theorem stripOffset_nonneg (k q r s : Int) (hk : 0 < k) :
   generalize hp : (if z < r-s+1 then z else z-(r-s+1)) = p
   generalize hg : (if z < r-s+1 then k+2-(r-s+1) else r-s+1) = g
   have bounds : 0 ≤ p ∧ 1 ≤ k+2-p-g := by
-    by_cases h : z < r-s+1 <;> simp only [h, if_true, if_false] at hp hg <;> omega
+    by_cases h : z < r-s+1 <;> simp only [h, ite_true, ite_false] at hp hg <;> omega
   clear hp hg
   generalize k+2-p-g = n at bounds ⊢
   generalize hb : (if n ≤ 5 then n-5+max g 5 else n-5) = base
@@ -48,19 +48,19 @@ theorem infiniteGrundyFormulaInt_nonneg (k a b : Int) (hk : 0 < k) :
   have hr := remainder_bounds k (min a b) hk
   have hs := remainder_bounds k (max a b) hk
   by_cases hu : (min a b / k) = 1
-  · rw [if_pos hu]
+  · rw [ite_eq_left hu]
     exact quotientOneValue_nonneg k _ _ _ hk hr.1 hs.1
-  · rw [if_neg hu]
+  · rw [ite_eq_right hu]
     by_cases hAdj : (max a b / k) = (min a b / k) + 1 ∧
         (min a b % k) > (max a b % k)
-    · rw [if_pos hAdj]
+    · rw [ite_eq_left hAdj]
       unfold adjacentStripValue
       split
       · omega
       · have h := stripOffset_nonneg k ((min a b / k))
           ((min a b % k)) ((max a b % k)) hk
         omega
-    · rw [if_neg hAdj]
+    · rw [ite_eq_right hAdj]
       exact (quotientParity_bounded _ _).1
 
 end CastleNim.Formula

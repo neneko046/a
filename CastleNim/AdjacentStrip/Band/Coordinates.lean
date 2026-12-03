@@ -25,26 +25,26 @@ theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (h
   unfold orderedChordOffset bandOffsetWithStep; try dsimp only
   rw [he,heg]
   unfold stripOffsetFromNormalized stripPositiveOffset
-  simp only [if_neg (show ¬ k≤3 by omega), if_false, if_neg (show ¬ (k=4 ∧ g=2 ∧ p≤2) by omega)]
+  simp only [ite_eq_right (show ¬ k≤3 by omega), ite_false, ite_eq_right (show ¬ (k=4 ∧ g=2 ∧ p≤2) by omega)]
   by_cases hz : p=0
   · subst p
-    simp (disch := omega) only [if_pos,if_neg, if_true, Periodic.bandOffset]
-  · rw [if_neg hz]
+    simp (disch := omega) only [ite_eq_left,ite_eq_right, ite_true, Periodic.bandOffset]
+  · rw [ite_eq_right hz]
     by_cases hinit : q≤3 ∧ q-1≤p
-    · rw [if_pos hinit]
+    · rw [ite_eq_left hinit]
       unfold positiveStripOffset
-      rw [if_pos (Or.inr ⟨hraw.mpr hinit.2,hinit.1⟩)]
-    · rw [if_neg hinit]
+      rw [ite_eq_left (Or.inr ⟨hraw.mpr hinit.2,hinit.1⟩)]
+    · rw [ite_eq_right hinit]
       by_cases hridge : 4≤q ∧ q-1≤p ∧ g=6 ∧ q+n≤7
-      · rw [if_pos hridge]
+      · rw [ite_eq_left hridge]
         unfold positiveStripOffset
-        rw [if_neg (by omega),if_neg (by omega),if_pos (by omega)]
+        rw [ite_eq_right (by omega),ite_eq_right (by omega),ite_eq_left (by omega)]
         try dsimp only
-        rw [if_pos (by omega)]
-      · rw [if_neg hridge]
+        rw [ite_eq_left (by omega)]
+      · rw [ite_eq_right hridge]
         have hu : (n>5 ∨ raw<0 ∧ q≤3) ↔ n>5 := by omega
         have hr : ¬(g=6 ∧ raw<0 ∧ q+n≤7) := by omega
-        simp only [hu,if_neg hr]
+        simp only [hu,ite_eq_right hr]
         exact positiveStripOffset_eq_bandOffset p g n (by omega) hg (by omega)
 
 -- The actual strip chart agrees with the original formula on every early layer.
@@ -67,11 +67,11 @@ theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ 
   have hw : raw<0 ↔ q-1≤p := by
     have hz : z = if raw<0 then raw+L else raw := emod_centered L raw (by dsimp [L,raw]; omega) (by dsimp [L,raw]; omega)
     by_cases hneg : raw<0
-    · rw [if_pos hneg] at hz
+    · rw [ite_eq_left hneg] at hz
       have hzh : ¬ z<h := by dsimp [raw,L,h] at hz; omega
-      simp only [p,if_neg hzh]
+      simp only [p,ite_eq_right hzh]
       dsimp [raw,L,h] at *; omega
-    · rw [if_neg hneg] at hz
+    · rw [ite_eq_right hneg] at hz
       dsimp [p]; split <;> dsimp [raw,L,h] at * <;> omega
   have hordered : chordOffset k q (q-s-3) (q-r-4) = orderedChordOffset k q p (p+g) := by
     rw [show q-r-4=raw-h by dsimp [raw,h]; omega]
@@ -79,7 +79,7 @@ theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ 
       (by dsimp [h]; omega) (by dsimp [h]; omega)).symm
   rw [hordered]
   change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1) (stripPositiveOffset k q raw p g n) = _
-  simp only [show ¬(k=4 ∧ q=2 ∧ r=3 ∧ s=1) by omega, if_false]
+  simp only [show ¬(k=4 ∧ q=2 ∧ r=3 ∧ s=1) by omega, ite_false]
   exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n raw hk hq.1 hp hg.1 hn hsum hw
 
 -- A changing label is necessarily on a long chord with small right margin.
@@ -93,7 +93,7 @@ theorem chordOffset_ne_imp_bounds (k q a b : Int) (hk : 5≤k) (hq : 3≤q)
     · exfalso
       apply hc
       unfold orderedChordOffset bandOffsetWithStep; try dsimp only
-      simp (disch := omega) only [if_neg]
+      simp (disch := omega) only [ite_eq_right]
   have hpos : 1≤a := by omega
   have hn : k+2-b≤5 := by
     by_cases h : k+2-b≤5
@@ -114,7 +114,7 @@ theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int) (hk : 5≤k) (hq
   unfold orderedChordOffset bandOffsetWithStep
   try dsimp only
   unfold CastleNim.stripBaseOffset CastleNim.AdjacentStrip.Periodic.bandOffset CastleNim.earlyRidgeOffset
-  simp (disch := omega) only [if_pos,if_neg]
+  simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
 -- Only changed labels above the source's mex can occur on a same-layer ray.
@@ -150,19 +150,19 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5≤k) (
     have hnegX : X<0 := by
       by_cases hh : X<0
       · exact hh
-      · rw [if_neg hh] at hX
+      · rw [ite_eq_right hh] at hX
         dsimp [a] at ha
         rw [hX] at ha
         dsimp [X] at *; omega
     have hnegY : Y<0 := by
       by_cases hh : Y<0
       · exact hh
-      · rw [if_neg hh] at hY
+      · rw [ite_eq_right hh] at hY
         dsimp [a] at ha
         rw [hY] at ha
         dsimp [Y] at *; omega
-    rw [if_pos hnegX] at hX
-    rw [if_pos hnegY] at hY
+    rw [ite_eq_left hnegX] at hX
+    rw [ite_eq_left hnegY] at hY
     have haeq : a=X+L := by
       dsimp [a]; rw [hX,hY]; omega
     have hbeq : b=Y+L := by

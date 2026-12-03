@@ -81,7 +81,7 @@ theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip (k c u v r s : Int) (h
   · rename_i h
     obtain ⟨rfl,rfl⟩ := h
     simp [boundaryStripValue, blockValue, orderedBlockValue, quotientParity, show ¬ s<r by omega, show r≤s by omega]
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
 
 -- Any change accessible from a nonstrip source is above its mex.
 theorem blockValue_le_two_of_boundaryBlockValue_ne (k c u v r s w z t h : Int)

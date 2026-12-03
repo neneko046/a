@@ -2,6 +2,12 @@ import CastleNim.Game.Board
 import CombinatorialGames.Game.Graph
 import CombinatorialGames.Game.Impartial.Grundy
 
+/-!
+# Castle Nim game graphs
+
+The infinite and finite move graphs, their well-foundedness, and the associated impartial games.
+-/
+
 namespace CastleNim
 
 def infiniteCastleGraph (k : Nat) : GameGraph (Nat × Nat) where

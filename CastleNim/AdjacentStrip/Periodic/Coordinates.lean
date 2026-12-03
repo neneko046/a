@@ -71,9 +71,9 @@ theorem normalizeStrip_eq_onRepresentatives (f : Int → Int → Int) (k raw h :
      f (min z ((raw-h)%L)) (max z ((raw-h)%L))
   rw [hmod, emod_centered L (z-h) (by omega) (by omega)]
   by_cases hz : z < h
-  · simp only [if_pos hz, if_pos (show z-h<0 by omega)]
+  · simp only [ite_eq_left hz, ite_eq_left (show z-h<0 by omega)]
     congr 1 <;> omega
-  · simp only [if_neg hz, if_neg (show ¬ z-h<0 by omega)]
+  · simp only [ite_eq_right hz, ite_eq_right (show ¬ z-h<0 by omega)]
     congr 1 <;> omega
 
 end CastleNim.AdjacentStrip.Periodic

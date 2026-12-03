@@ -22,7 +22,7 @@ theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) 
   unfold chordOffset bandModelOffset onRepresentatives orderedChordOffset bandOffsetWithStep
   have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
   have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
 
 -- The original mature mex theorem is a specialization of the layer theorem.
 theorem periodic_mexAt (k t h : Int) (hk : 5≤k) (hh : 2≤h) (hhk : h≤k) :

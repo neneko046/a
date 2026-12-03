@@ -11,9 +11,9 @@ theorem stripOffset_quotient_two (k r s : Int) (hk : 5 ≤ k)
   unfold normalizeStrip
   dsimp only
   rw [emod_negative (k+2) (2-s-3) (by omega) (by omega)]
-  rw [if_neg (show ¬ 2-s-3+(k+2)<r-s+1 by omega)]
-  simp (disch := omega) only [stripOffsetFromNormalized, if_neg, if_false, false_and,
-    stripPositiveOffset, positiveStripOffset, if_pos, or_true, stripBaseOffset]
+  rw [ite_eq_right (show ¬ 2-s-3+(k+2)<r-s+1 by omega)]
+  simp (disch := omega) only [stripOffsetFromNormalized, ite_eq_right,
+    stripPositiveOffset, positiveStripOffset, ite_eq_left, stripBaseOffset]
   repeat' first | omega | split
 
 end CastleNim.AdjacentStrip.Early

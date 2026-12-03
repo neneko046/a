@@ -22,7 +22,7 @@ private theorem quotientOne_no_hit (k v r s w z t h : Int) (hk : 0 < k)
     split
     · rename_i hz
       have hv' : v = 1 ∨ v = 2 := by omega
-      rcases hv' with hv' | hv' <;> subst v <;> simp only [quotientOneValue, Int.reduceEq, if_true, if_false] at *
+      rcases hv' with hv' | hv' <;> subst v <;> simp only [quotientOneValue, Int.reduceEq, ite_true, ite_false] at *
       · omega
       · repeat' first | omega | split
     · omega
@@ -35,14 +35,14 @@ private theorem quotientOne_no_hit (k v r s w z t h : Int) (hk : 0 < k)
       · rename_i he
         have hv' : v = 2 := by omega
         subst v
-        simp only [quotientOneValue, Int.reduceEq, if_false, if_true]
+        simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
         repeat' first | omega | split
       · omega
     · by_cases hv1 : v = 1
       · subst v
         have he : blockValue k 1 (1-1) t s = blockValue k 0 1 s t := by rfl
         rw [he, blockValue_quotientZero k 1 s t (by omega)]
-        simp only [quotientOneValue, if_true]
+        simp only [quotientOneValue, ite_true]
         split <;> omega
       · rw [blockValue_quotientOne k (v-1) t s (by omega)]
         unfold quotientOneValue
@@ -95,10 +95,10 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
       rw [blockValue_quotientZero k v r 0 (by omega)]; simp [hv1, hp]
     · refine ⟨0,v-1,r,k-1,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_quotientZero k (v-1) r (k-1) (by omega)]
-      rw [if_neg (by omega)]; omega
+      rw [ite_eq_right (by omega)]; omega
   by_cases hv2 : v = 2
   · subst v
-    simp only [quotientOneValue, Int.reduceEq, if_false, if_true] at hm
+    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
     have hcase : (2 ≤ s ∧ s < r ∧ m < s+1) ∨
         (s ≤ 1 ∧ (s < r ∨ (r=0 ∧ s=0)) ∧ m < k+3-s) := by
       repeat' first | omega | split at hm
@@ -112,7 +112,7 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
       change blockValue k 1 2 s t = m
       rw [blockValue_quotientOne k 2 s t (by omega)]
       dsimp [t]
-      simp only [quotientOneValue, Int.reduceEq, if_false, if_true]
+      simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
       repeat' first | omega | split
     · refine ⟨1,1,m-2,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_quotientOne k 1 (m-2) s (by omega)]

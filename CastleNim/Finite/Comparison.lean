@@ -42,16 +42,16 @@ private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
   · have h' : v=3 := h.2
     have h'' : u=2 := h.1
     have hsc : s≤c := by unfold LexLE at hc'; omega
-    rw [if_pos h]
+    rw [ite_eq_left h]
     have hval := infiniteGrundyFormulaInt_eq_blockValue k u v r s (by omega) hr hs
     rw [ea,eb,h'',h'] at hval
     change boundaryStripValue c r s ≠ infiniteGrundyFormulaInt k a b ↔ _
     rw [hval]
     simp only [h.1,h.2,true_and]
     exact boundaryStripValue_ne_blockValue_iff k c r s hk hc hcase hr ⟨hs.1,hsc⟩
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hn : ¬(a/k=3 ∧ b/k=2) := by change ¬(u=3 ∧ v=2); omega
-    rw [if_neg hn]
+    rw [ite_eq_right hn]
     constructor
     · intro he; exact False.elim (he rfl)
     · intro he; exact False.elim (h ⟨he.1,he.2.1⟩)
@@ -82,11 +82,11 @@ theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : Nat)
     unfold finiteGrundyFormula IsBoundaryDiscrepancy
     rw [Nat.min_eq_left hxy,Nat.max_eq_right hxy]
     by_cases h1 : 2≤k ∧ N=3*k+1
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       simp only [h1,true_or,true_and]
       exact Finite.boundaryValue_ne_infiniteGrundyFormula_iff k 0 x y h1.1 (by omega) (by omega) hxy (by omega)
     · by_cases h2 : 4≤k ∧ N=3*k+2
-      · rw [if_neg h1,if_pos h2]
+      · rw [ite_eq_right h1,ite_eq_left h2]
         simp only [h2,or_true,true_and]
         exact Finite.boundaryValue_ne_infiniteGrundyFormula_iff k 1 x y (by omega) (by omega) (by omega) hxy (by omega)
       · simp [h1,h2]

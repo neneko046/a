@@ -40,7 +40,7 @@ theorem mex_at_witness_cap_small (k r s : Nat) (hk : 0 < k) (hk4 : k ≤ 4)
     (hrs : s < r) (hrk : r < k) : MexAtWitnessCap k (2*k+r,3*k+s) := by
   apply IntPosition.MexWithHeightBound.toWitnessCap k _ _ (3*(k:Int)+(if (k:Int)≤3 then 1 else 2)) hk
   · unfold witnessCap
-    simp only [Nat.max_eq_right (show 2*k+r ≤ 3*k+s by omega), if_neg (show ¬ 3*k+s < 3*k by omega)]
+    simp only [Nat.max_eq_right (show 2*k+r ≤ 3*k+s by omega), ite_eq_right (show ¬ 3*k+s < 3*k by omega)]
     split <;> omega
   · simpa only [Int.natCast_add, Int.natCast_mul, show ((2:Nat):Int) = (2:Int) by rfl,
       show ((3:Nat):Int) = (3:Int) by rfl] using

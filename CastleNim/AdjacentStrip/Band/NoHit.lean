@@ -11,13 +11,13 @@ def ridgeBandOffset (q p n : Int) : Int :=
 private theorem ridge_bounds (q p n : Int) (hq : 4≤q) (hp : 2≤p) (hn : 1≤n) (hn4 : n≤4) :
     6≤ridgeBandOffset q p n ∧ p+n≤ridgeBandOffset q p n ∧ (5≤q ∧ 4≤p → 7≤ridgeBandOffset q p n) := by
   unfold ridgeBandOffset earlyRidgeOffset
-  try simp (disch := omega) only [if_pos,if_neg]
+  try simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
 private theorem ridgeBandOffset_ne_prev (q p n : Int) (hq : 5≤q) (hp : 3≤p) (hn : 1≤n) (hn3 : n≤3) :
     ridgeBandOffset (q-1) (p-1) (n+1) ≠ ridgeBandOffset q p n := by
   unfold ridgeBandOffset earlyRidgeOffset
-  try simp (disch := omega) only [if_pos,if_neg]
+  try simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
 -- All ordinary cases are affine, and ridge bounds replace its internal formula.
@@ -36,45 +36,45 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
     have E : bandOffset q p h n = ridgeBandOffset q p n := by
       rw [hr.2.2.1]
       unfold bandOffset bandOffsetWithStep ridgeBandOffset Periodic.bandOffset
-      rw [if_neg (by omega : ¬(q≤3 ∧ q-1≤p))]
+      rw [ite_eq_right (by omega : ¬(q≤3 ∧ q-1≤p))]
       by_cases H : q-1≤p ∧ q+n≤7
-      · rw [if_pos (by omega : 4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7),if_pos H]
+      · rw [ite_eq_left (by omega : 4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7),ite_eq_left H]
         congr 1 <;> omega
-      · rw [if_neg (by omega : ¬(4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7)),if_neg H]
-        simp (disch := omega) only [if_pos,if_neg,true_and]
+      · rw [ite_eq_right (by omega : ¬(4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7)),ite_eq_right H]
+        simp (disch := omega) only [ite_eq_left,ite_eq_right,true_and]
     rw [E]
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hr.1,hr.2.1,hr.2.2.1,hr.2.2.2,H.1,H.2.1,H.2.2,rfl⟩))))
   · unfold ValueCases bandOffset bandOffsetWithStep
     by_cases hb : q≤3 ∧ q-1≤p
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       unfold stripBaseOffset
       by_cases hf : 5<n
-      · rw [if_neg (by omega : ¬n≤5)]
+      · rw [ite_eq_right (by omega : ¬n≤5)]
         exact Or.inr (Or.inl ⟨by omega,hf,rfl⟩)
-      · rw [if_pos (by omega : n≤5)]
+      · rw [ite_eq_left (by omega : n≤5)]
         by_cases hs : h≤5
         · rw [show max h 5=5 by omega]
           exact Or.inr (Or.inr (Or.inl ⟨by omega,by omega,Or.inl hs,by omega⟩))
         · rw [show max h 5=h by omega]
           exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inl hb⟩)))
-    · rw [if_neg hb,if_neg (by omega : ¬(4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7))]
+    · rw [ite_eq_right hb,ite_eq_right (by omega : ¬(4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7))]
       unfold Periodic.bandOffset
       by_cases hz : p=0
-      · rw [if_pos hz]
+      · rw [ite_eq_left hz]
         exact Or.inl ⟨hz,rfl⟩
-      · rw [if_neg hz]
+      · rw [ite_eq_right hz]
         by_cases hf : 5<n
-        · rw [if_pos hf]
+        · rw [ite_eq_left hf]
           exact Or.inr (Or.inl ⟨by omega,hf,rfl⟩)
-        · rw [if_neg hf]
+        · rw [ite_eq_right hf]
           by_cases hs : p=1 ∨ h≤5
-          · rw [if_pos hs]
+          · rw [ite_eq_left hs]
             exact Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,rfl⟩))
-          · rw [if_neg hs,if_neg (by omega : ¬(h=6 ∧ n≤4))]
+          · rw [ite_eq_right hs,ite_eq_right (by omega : ¬(h=6 ∧ n≤4))]
             by_cases hc : p=2 ∧ n≤4
-            · rw [if_pos hc]
+            · rw [ite_eq_left hc]
               exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,hc.1,by omega,hc.2,by omega⟩))))
-            · rw [if_neg hc]
+            · rw [ite_eq_right hc]
               exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by omega,by omega,by omega⟩⟩)))
 
 private theorem wrap_left_value_separation (q h n j m : Int) (hq : 3≤q) (hh : 2≤h) (hn : 2≤n) (hj : 2≤j) (hjh : j≤h)

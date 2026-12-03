@@ -29,13 +29,13 @@ theorem strip_hit_high_coord (k q r s m t : Int) (hrk : r < k)
   right
   refine ⟨k-s+1+t, by omega, by omega, ?_⟩
   unfold secondSuccessorOffset
-  rw [if_neg (by omega : ¬ k-s+1+t ≤ k-s), show s+(k-s+1+t)-1-k=t by omega, hv]
+  rw [ite_eq_right (by omega : ¬ k-s+1+t ≤ k-s), show s+(k-s+1+t)-1-k=t by omega, hv]
 
 theorem strip_hit_low_coord (k q r s m u : Int) (hs : 0 ≤ s)
     (hru : r ≤ u) (huk : u < k) (hv : stripOffset k (q-1) u s = m) : StripHits k q r s m := by
   right
   refine ⟨u-s+1, by omega, by omega, ?_⟩
   unfold secondSuccessorOffset
-  rw [if_pos (by omega : u-s+1 ≤ k-s), show s+(u-s+1)-1=u by omega, hv]
+  rw [ite_eq_left (by omega : u-s+1 ≤ k-s), show s+(u-s+1)-1=u by omega, hv]
 
 end CastleNim.AdjacentStrip
