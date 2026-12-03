@@ -64,7 +64,8 @@ private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : Nat)
   have h := boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b (by omega) (by omega) (by omega) (by omega) (by omega)
   have hnonneg := boundaryValueInt_nonneg k c a b (by omega) (by omega)
   have hn := Formula.infiniteGrundyFormulaInt_nonneg k a b (by omega)
-  unfold boundaryValue infiniteGrundyFormula
+  rw [infiniteGrundyFormula_eq_toNat]
+  unfold boundaryValue
   have hcast : (boundaryValueInt k c a b).toNat ≠ (infiniteGrundyFormulaInt k a b).toNat ↔
       boundaryValueInt k c a b ≠ infiniteGrundyFormulaInt k a b := by omega
   rw [hcast,h]
