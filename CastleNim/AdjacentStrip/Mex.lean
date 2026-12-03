@@ -10,12 +10,12 @@ namespace CastleNim.AdjacentStrip
 private theorem strip_mex_of_periodic (k q r s : Int) (hk : 0 < k) (hq : 8 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) : StripMexAt k q r s := by
   apply strip_mex_of_periodic_successors k q r s (by omega) hs hrs hrk
-    (candidateStrip_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
+    (stripOffset_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
       (Or.inl (strip_corrections_excluded_of_seven_le k q r s (by omega)))) _
     (Periodic.mex k (q-s-3) (r-s+1) (by omega) (by omega))
   intro Q R S hQ hS hSR hRk hmv
   have hQ7 : 7 ≤ Q := by rcases hmv with h | h | h <;> omega
-  exact Or.inl (candidateStrip_eq_periodicOffset k Q R S hk hQ hS hSR hRk
+  exact Or.inl (stripOffset_eq_periodicOffset k Q R S hk hQ hS hSR hRk
     (Or.inl (strip_corrections_excluded_of_seven_le k Q R S hQ7)))
 
 private theorem mex_at_witness_cap_of_large_k (k q r s : Nat)

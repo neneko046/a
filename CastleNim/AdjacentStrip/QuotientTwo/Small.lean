@@ -17,13 +17,13 @@ theorem mex_with_height_bound_small (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
   · have hh : s=1 := by
       unfold smallKValue at hm
       repeat' first | omega | split at hm
-    refine ⟨1,2,r,1,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    refine ⟨1,2,r,1,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     rw [blockValue_quotientOne k 2 r 1 (by omega)]
-    simp [candidateQuotientOne, show 1 < r by omega] <;> omega
+    simp [quotientOneValue, show 1 < r by omega] <;> omega
   · have hs1 : 0 < s := by
       unfold smallKValue at hm
       repeat' first | omega | split at hm
-    refine ⟨3,2,0,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    refine ⟨3,2,0,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     change blockValue k 2 3 s 0=m
     rw [small_boundary_value k s 0 hk hk4 (by omega) (by omega)]
     simp [smallKValue, show ¬ s ≤ 0 by omega]

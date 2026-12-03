@@ -1,4 +1,4 @@
-import CastleNim.Formula.Value
+import CastleNim.Formula.Finite
 import CastleNim.Arithmetic
 
 namespace CastleNim.Formula
@@ -8,25 +8,25 @@ theorem quotientParity_bounded (u v : Int) :
   unfold quotientParity
   omega
 
-theorem candidateQuotientOne_ge_two
+theorem quotientOneValue_ge_two
     (k v r s : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    2 ≤ candidateQuotientOne k v r s := by
-  unfold candidateQuotientOne
+    2 ≤ quotientOneValue k v r s := by
+  unfold quotientOneValue
   repeat' split <;> omega
 
-theorem candidateQuotientOne_nonneg
+theorem quotientOneValue_nonneg
     (k v r s : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    0 ≤ candidateQuotientOne k v r s := by
-  have h := candidateQuotientOne_ge_two k v r s hk hr0 hs0
+    0 ≤ quotientOneValue k v r s := by
+  have h := quotientOneValue_ge_two k v r s hk hr0 hs0
   omega
 
-theorem candidateStrip_nonneg (k q r s : Int) (hk : 0 < k) :
-    0 ≤ candidateStrip k q r s := by
+theorem stripOffset_nonneg (k q r s : Int) (hk : 0 < k) :
+    0 ≤ stripOffset k q r s := by
   have hz0 : 0 ≤ (q-s-3) % (k+2) := Int.emod_nonneg _ (by omega)
   have hz1 : (q-s-3) % (k+2) < k+2 := Int.emod_lt_of_pos _ (by omega)
-  rw [candidateStrip_eq_normalized]
+  rw [stripOffset_eq_normalized]
   unfold normalizeStrip stripOffsetFromNormalized stripPositiveOffset positiveStripOffset ridgeOffset stripBaseOffset earlyRidgeOffset
   dsimp only
   generalize (q-s-3) % (k+2) = z at hz0 hz1 ⊢
@@ -41,26 +41,41 @@ theorem candidateStrip_nonneg (k q r s : Int) (hk : 0 < k) :
     split at hb <;> omega
   repeat' split <;> omega
 
-theorem candidateValueInt_nonneg (k a b : Int) (hk : 0 < k) :
-    0 ≤ candidateValueInt k a b := by
-  unfold candidateValueInt orderedBlockValue
+theorem infiniteGrundyFormulaInt_nonneg (k a b : Int) (hk : 0 < k) :
+    0 ≤ infiniteGrundyFormulaInt k a b := by
+  unfold infiniteGrundyFormulaInt orderedBlockValue
   dsimp only
   have hr := remainder_bounds k (min a b) hk
   have hs := remainder_bounds k (max a b) hk
   by_cases hu : (min a b / k) = 1
   · rw [ite_eq_left hu]
-    exact candidateQuotientOne_nonneg k _ _ _ hk hr.1 hs.1
+    exact quotientOneValue_nonneg k _ _ _ hk hr.1 hs.1
   · rw [ite_eq_right hu]
     by_cases hAdj : (max a b / k) = (min a b / k) + 1 ∧
         (min a b % k) > (max a b % k)
     · rw [ite_eq_left hAdj]
-      unfold adjacentValue
+      unfold adjacentStripValue
       split
       · omega
-      · have h := candidateStrip_nonneg k ((min a b / k))
+      · have h := stripOffset_nonneg k ((min a b / k))
           ((min a b % k)) ((max a b % k)) hk
         omega
     · rw [ite_eq_right hAdj]
       exact (quotientParity_bounded _ _).1
 
 end CastleNim.Formula
+
+namespace CastleNim.Finite
+
+theorem boundaryValueInt_nonneg (k c a b : Int) (hk : 0<k) (hc : 0≤c) :
+    0≤boundaryValueInt k c a b := by
+  unfold boundaryValueInt
+  have ha := remainder_bounds k a hk
+  have hb := remainder_bounds k b hk
+  split
+  · unfold boundaryStripValue; simp only [Int.max_def]; repeat' first | omega | split
+  · split
+    · unfold boundaryStripValue; simp only [Int.max_def]; repeat' first | omega | split
+    · exact Formula.infiniteGrundyFormulaInt_nonneg k a b hk
+
+end CastleNim.Finite

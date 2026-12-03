@@ -5,12 +5,12 @@ namespace CastleNim.AdjacentStrip
 open Block
 
 private theorem blockValue_adjacent_strip (k q r s : Int) (hq : 2 ≤ q) (hrs : s < r) :
-    blockValue k q (q+1) r s = 4 + candidateStrip k q r s := by
-  simp [blockValue, orderedBlockValue, adjacentValue, show q ≤ q+1 by omega,
+    blockValue k q (q+1) r s = 4 + stripOffset k q r s := by
+  simp [blockValue, orderedBlockValue, adjacentStripValue, show q ≤ q+1 by omega,
     show q ≠ 1 by omega, show q ≠ 0 by omega, hrs]
 
 private theorem blockValue_previous_strip (k q r s : Int) (hq : 3 ≤ q) (hrs : s < r) :
-    blockValue k (q-1) q r s = 4 + candidateStrip k (q-1) r s := by
+    blockValue k (q-1) q r s = 4 + stripOffset k (q-1) r s := by
   have h := blockValue_adjacent_strip k (q-1) r s (by omega) hrs
   rwa [show q-1+1=q by omega] at h
 
@@ -19,17 +19,17 @@ private theorem blockValue_swap_adjacent (k q r s : Int) :
   simp [blockValue, show ¬ q+1 ≤ q by omega, show q ≤ q+1 by omega]
 
 private theorem strip_not_hits (k q r s : Int) (hmex : StripMexAt k q r s) :
-    ¬ StripHits k q r s (candidateStrip k q r s) := by
+    ¬ StripHits k q r s (stripOffset k q r s) := by
   rintro (⟨j, hlo, hhi, hv⟩ | ⟨j, hlo, hhi, hv⟩)
   · exact hmex.1 j hlo hhi hv
   · exact hmex.2.1 j hlo hhi hv
 
 private theorem strip_block_no_hit (k q r s w z t h : Int) (hk : 0 < k) (hq : 3 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) (hmex : StripMexAt k q r s)
-    (hm : blockMove k q (q+1) r s w z t h) :
+    (hm : IsBlockMove k q (q+1) r s w z t h) :
     blockValue k w z t h ≠ blockValue k q (q+1) r s := by
   rw [blockValue_adjacent_strip k q r s (by omega) hrs]
-  have hc := Formula.candidateStrip_nonneg k q r s hk
+  have hc := Formula.stripOffset_nonneg k q r s hk
   obtain ⟨_,_,ht,hh,hm⟩ := hm
   rcases hm with ⟨hw,he,hsh⟩ | ⟨hz,he,hsh⟩
   · rw [hw,he]
@@ -65,34 +65,34 @@ private theorem strip_block_no_hit (k q r s w z t h : Int) (hk : 0 < k) (hq : 3 
 private theorem strip_block_witness (k q r s m : Int) (hq : 3 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) (hmex : StripMexAt k q r s)
     (hm0 : 0 ≤ m) (hm : m < blockValue k q (q+1) r s) :
-    ∃ w z t h, blockMove k q (q+1) r s w z t h ∧
-      lexLE w t (q+1) s ∧ lexLE z h (q+1) s ∧ blockValue k w z t h = m := by
+    ∃ w z t h, IsBlockMove k q (q+1) r s w z t h ∧
+      LexLE w t (q+1) s ∧ LexLE z h (q+1) s ∧ blockValue k w z t h = m := by
   by_cases hm4 : m < 4
   · have hp : m = quotientParity q q ∨ m = quotientParity q (q+1) ∨
         m = quotientParity (q-1) q ∨ m = quotientParity (q-1) (q+1) := by
       unfold quotientParity; omega
     rcases hp with hp | hp | hp | hp
-    · refine ⟨q,q,s,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    · refine ⟨q,q,s,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_eq_quotientParity k q q s s (by omega) (by omega) (by omega), ← hp]
-    · refine ⟨q+1,q,s,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    · refine ⟨q+1,q,s,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_swap_adjacent, blockValue_eq_quotientParity k q (q+1) s s (by omega) (by omega) (by omega), ← hp]
-    · refine ⟨q-1,q,r,r,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    · refine ⟨q-1,q,r,r,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_eq_quotientParity k (q-1) q r r (by omega) (by omega) (by omega), ← hp]
-    · refine ⟨q-1,q+1,r,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    · refine ⟨q-1,q+1,r,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_eq_quotientParity k (q-1) (q+1) r s (by omega) (by omega) (by omega), ← hp]
   · rw [blockValue_adjacent_strip k q r s (by omega) hrs] at hm
     rcases hmex.2.2 (m-4) (by omega) (by omega) with ⟨j,hj0,hj1,hv⟩ | ⟨j,hj0,hj1,hv⟩
-    · refine ⟨q-1,q,r,r+1-j,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    · refine ⟨q-1,q,r,r+1-j,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_previous_strip k q r (r+1-j) hq (by omega)]
       unfold firstSuccessorOffset at hv
       omega
     · by_cases hj : j ≤ k-s
-      · refine ⟨q-1,q,s+j-1,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+      · refine ⟨q-1,q,s+j-1,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
         rw [blockValue_previous_strip k q (s+j-1) s hq (by omega)]
         unfold secondSuccessorOffset at hv
         rw [ite_eq_left hj] at hv
         omega
-      · refine ⟨q+1,q,s+j-1-k,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+      · refine ⟨q+1,q,s+j-1-k,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
         rw [blockValue_swap_adjacent, blockValue_adjacent_strip k q s (s+j-1-k) (by omega) (by omega)]
         unfold secondSuccessorOffset at hv
         rw [ite_eq_right hj] at hv

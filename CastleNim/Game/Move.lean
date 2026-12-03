@@ -10,7 +10,7 @@ def IsMove (k : Nat) (p q : Nat × Nat) : Prop :=
   (q.1 + k = p.1 ∧ p.2 ≤ q.2 + k ∧ q.2 < p.2 + k) ∨
   (q.2 + k = p.2 ∧ p.1 ≤ q.1 + k ∧ q.1 < p.1 + k)
 
-theorem isMove_iff_intMove (k : Nat) (p q : Nat × Nat) :
+theorem isMove_iff_intPositionIsMove (k : Nat) (p q : Nat × Nat) :
     IsMove k p q ↔ IntPosition.IsMove k p.1 p.2 q.1 q.2 := by
   unfold IsMove IntPosition.IsMove
   constructor
@@ -23,7 +23,7 @@ theorem isMove_iff_intMove (k : Nat) (p q : Nat × Nat) :
     · exact Or.inl ⟨by omega, by omega, by omega⟩
     · exact Or.inr ⟨by omega, by omega, by omega⟩
 
-theorem isMove_swap (k : Nat) (p q : Nat × Nat) :
+theorem isMove_swap_iff (k : Nat) (p q : Nat × Nat) :
     IsMove k p q ↔ IsMove k (p.2,p.1) (q.2,q.1) := by
   unfold IsMove
   exact or_comm
@@ -32,11 +32,11 @@ theorem IntPosition.IsMove.target_nonneg (k a b a' b' : Int) (hm : IntPosition.I
     0 ≤ a' ∧ 0 ≤ b' := by
   rcases hm with ⟨_,_,_,_,_,ha,hb⟩ | ⟨_,_,_,_,_,ha,hb⟩ <;> exact ⟨ha,hb⟩
 
-theorem isMove_sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
+theorem IsMove.sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
     q.1 + q.2 < p.1 + p.2 := by
   rcases h with ⟨hfixed, _, hbound⟩ | ⟨hfixed, _, hbound⟩ <;> omega
 
-theorem isMove_wellFounded (k : Nat) :
+theorem wellFounded_isMove_flip (k : Nat) :
     WellFounded (fun q p : Nat × Nat => IsMove k p q) := by
   have go : ∀ n : Nat, ∀ p : Nat × Nat, p.1 + p.2 = n →
       Acc (fun q p => IsMove k p q) p := by
@@ -47,7 +47,7 @@ theorem isMove_wellFounded (k : Nat) :
     apply Acc.intro
     intro q hq
     have hsmaller : q.1 + q.2 < n := by
-      have hs := isMove_sum_lt k p q hq
+      have hs := IsMove.sum_lt k p q hq
       omega
     exact ih (q.1 + q.2) hsmaller q rfl
   exact ⟨fun p => go (p.1 + p.2) p rfl⟩
