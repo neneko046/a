@@ -104,9 +104,29 @@ def stripPositiveOffset (k q raw pos gap n : Int) : Int :=
     else ridgeOffset pos n base
 
 def stripOffset (k q r s : Int) : Int :=
-  normalizeStrip k (q-s-3) (r-s+1) fun p g n =>
-    stripOffsetFromNormalized k p g (k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1)
-      (stripPositiveOffset k q (q-s-3) p g n)
+  let L := k + 2
+  let raw := q - s - 3
+  let h := r - s + 1
+  let z := raw % L
+  let pos := if z < h then z else z - h
+  let gap := if z < h then L - h else h
+  let n := L - pos - gap
+  let base := if n ≤ 5 then n - 5 + max gap 5 else n - 5
+  if k ≤ 3 then
+    if pos = 0 then 1
+    else if k = 3 ∧ pos = 1 ∧ gap = 2 then 2 else 0
+  else if k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1 then 3
+  else if pos = 0 then 0
+  else if k = 4 ∧ gap = 2 ∧ pos ≤ 2 then pos + 1
+  else if n > 5 ∨ (raw < 0 ∧ q ≤ 3) then base
+  else if pos = 1 then n
+  else if n ≤ 4 ∧ min pos (gap - 4) = 2 then
+    if gap = 6 ∧ raw < 0 ∧ q + n ≤ 7 then
+      if q ≤ 5 then max (q + 2) (k - 4 + q % 2)
+      else k - 4 + (if pos = 5 then 2 else 0)
+    else
+      max base (pos + n + n % 2 + (if pos ≤ 4 ∧ n ≤ 2 then 2 else 0))
+  else base
 
 def quotientOneValue (k v r s : Int) : Int :=
   if v = 1 then max r s + 2
@@ -134,7 +154,19 @@ def infiniteGrundyFormulaInt (k a b : Int) : Int :=
   orderedBlockValue k (x / k) (y / k) (x % k) (y % k)
 
 def infiniteGrundyFormula (k a b : Nat) : Nat :=
-  (infiniteGrundyFormulaInt k a b).toNat
+  let step : Int := k
+  let small := min (a : Int) (b : Int)
+  let large := max (a : Int) (b : Int)
+  let u := small / step
+  let v := large / step
+  let r := small % step
+  let s := large % step
+  let value :=
+    if u = 1 then quotientOneValue step v r s
+    else if v = u + 1 ∧ r > s then
+      if u = 0 then s + 2 else 4 + stripOffset step u r s
+    else 2 * (u % 2) + ((u + v) % 2)
+  value.toNat
 
 namespace Finite
 
