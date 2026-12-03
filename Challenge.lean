@@ -4,20 +4,19 @@ import CombinatorialGames.Game.Impartial.Grundy
 /-!
 # Castle Nim
 
-Standalone extended comparator for infinite and finite boards, with zero-based coordinates.
+Grundy numbers for BOJ 25626 on infinite and finite boards, with zero-based coordinates.
 -/
 
 namespace CastleNim
 
-/-- A move on zero-based natural-number coordinates. -/
+/-- Move exactly `k` in Chebyshev distance, strictly decreasing the coordinate sum. -/
 def IsMove (k : Nat) (p q : Nat × Nat) : Prop :=
-  (q.1 + k = p.1 ∧ p.2 ≤ q.2 + k ∧ q.2 < p.2 + k) ∨
-  (q.2 + k = p.2 ∧ p.1 ≤ q.1 + k ∧ q.1 < p.1 + k)
+  max (Int.natAbs ((p.1 : Int) - q.1)) (Int.natAbs ((p.2 : Int) - q.2)) = k ∧
+    q.1 + q.2 < p.1 + p.2
 
 /-- The natural-number move relation is well founded by coordinate sum. -/
 theorem IsMove.sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
-    q.1 + q.2 < p.1 + p.2 := by
-  rcases h with ⟨hfixed, _, hbound⟩ | ⟨hfixed, _, hbound⟩ <;> omega
+    q.1 + q.2 < p.1 + p.2 := h.2
 
 /-- The reverse of `IsMove` is well founded by the sum of the two piles.
     This is the induction principle used later to prove Grundy correctness. -/
