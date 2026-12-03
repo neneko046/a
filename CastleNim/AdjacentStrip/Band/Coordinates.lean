@@ -3,7 +3,6 @@ import CastleNim.Formula.Value
 import CastleNim.AdjacentStrip.Periodic.Coordinates
 
 namespace CastleNim.AdjacentStrip.Band
-set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 3000000
 open CastleNim
 open CastleNim.AdjacentStrip.Periodic

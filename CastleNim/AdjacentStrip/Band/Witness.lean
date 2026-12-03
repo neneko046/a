@@ -1,10 +1,8 @@
 import CastleNim.AdjacentStrip.Band.Value
 
 namespace CastleNim.AdjacentStrip.Band
-set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 3000000
 
-set_option linter.unusedVariables false
 
 
 -- Residual ridge: only the top value needs the diagonal witness.

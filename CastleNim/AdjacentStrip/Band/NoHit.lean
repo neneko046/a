@@ -1,7 +1,6 @@
 import CastleNim.AdjacentStrip.Band.Value
 namespace CastleNim.AdjacentStrip.Band
 open CastleNim.AdjacentStrip.Periodic
-set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 3000000
 
 def ridgeBandOffset (q p n : Int) : Int :=

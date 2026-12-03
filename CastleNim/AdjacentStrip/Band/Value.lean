@@ -32,7 +32,6 @@ def Witness (k q : Int) : Prop := ∀ a b m, IsValidChord k a b → 0≤m → m<
 def NoHit (k q : Int) : Prop := ∀ a b x y, IsValidChord k a b → IsChordMove k a b x y →
   orderedChordOffset k (q-1) x y ≠ orderedChordOffset k q a b
 
-set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 3000000
 
 -- Uniform evaluation lemmas, independent of the transition number.
