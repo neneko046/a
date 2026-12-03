@@ -6,7 +6,7 @@ set_option maxHeartbeats 3000000
 
 
 -- Residual ridge: only the top value needs the diagonal witness.
-theorem ridge_top (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
+theorem ridge_top (k q a b m : Int) (hq : 3≤q ∧ q≤8)
     (hv : IsValidChord k a b) (ha : 2≤a) (hg : b-a=6)
     (hn : 1≤k+2-b ∧ k+2-b≤3) (hm : 7≤m ∧ k-4≤m)
     (hlt : m<orderedChordOffset k q a b) : orderedChordOffset k (q-1) (a-1) (b-1) = m := by
@@ -103,7 +103,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
       refine ⟨2,b-1,?_,?_⟩
       · unfold IsChordMove; omega
       · rw [orderedChordOffset_eq_six_of_step_le_eleven k (q-1) (b-1) (by omega) (by omega) (by omega) (by omega)]; omega
-    have ht := ridge_top k q a b m hk hq hv (by omega) hg (by omega) (by omega) hlt
+    have ht := ridge_top k q a b m hq hv (by omega) hg (by omega) (by omega) hlt
     exact ⟨a-1,b-1,by unfold IsChordMove; omega,ht⟩
   · have eq := orderedChordOffset_eq_max_of_left_eq_two k q a b (by omega) (by omega) (by omega) (by omega)
     refine ⟨1,k+2-m,?_,?_⟩

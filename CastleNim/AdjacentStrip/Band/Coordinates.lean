@@ -27,7 +27,7 @@ theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (h
   simp only [ite_eq_right (show ¬ k≤3 by omega), ite_false, ite_eq_right (show ¬ (k=4 ∧ g=2 ∧ p≤2) by omega)]
   by_cases hz : p=0
   · subst p
-    simp (disch := omega) only [ite_eq_left,ite_eq_right, ite_true, Periodic.bandOffset]
+    simp (disch := omega) only [ite_eq_right, ite_true, Periodic.bandOffset]
   · rw [ite_eq_right hz]
     by_cases hinit : q≤3 ∧ q-1≤p
     · rw [ite_eq_left hinit]
@@ -78,7 +78,7 @@ theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ 
       (by dsimp [h]; omega) (by dsimp [h]; omega)).symm
   rw [hordered]
   change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1) (stripPositiveOffset k q raw p g n) = _
-  simp only [show ¬(k=4 ∧ q=2 ∧ r=3 ∧ s=1) by omega, ite_false]
+  simp only [show ¬(k=4 ∧ q=2 ∧ r=3 ∧ s=1) by omega]
   exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n raw hk hq.1 hp hg.1 hn hsum hw
 
 -- A changing label is necessarily on a long chord with small right margin.

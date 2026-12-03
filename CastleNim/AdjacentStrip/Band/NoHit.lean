@@ -16,7 +16,7 @@ private theorem ridge_bounds (q p n : Int) (hq : 4≤q) (hp : 2≤p) (hn : 1≤n
 private theorem ridgeBandOffset_ne_prev (q p n : Int) (hq : 5≤q) (hp : 3≤p) (hn : 1≤n) (hn3 : n≤3) :
     ridgeBandOffset (q-1) (p-1) (n+1) ≠ ridgeBandOffset q p n := by
   unfold ridgeBandOffset earlyRidgeOffset
-  try simp (disch := omega) only [ite_eq_left,ite_eq_right]
+  try simp (disch := omega) only [ite_eq_left]
   repeat' first | omega | split
 
 -- All ordinary cases are affine, and ridge bounds replace its internal formula.
