@@ -6,69 +6,6 @@ namespace CastleNim
 
 open AdjacentStrip Block
 
-private theorem boundary_value_gt (k s : Int) (hk : 2 ≤ k) (hs : 0 ≤ s) (hs' : s ≤ 1)
-    (hcase : s=0 ∨ 4≤k) :
-    s + 3 < infiniteGrundyFormulaInt k (2*k+(s+1)) (3*k+s) := by
-  rw [infiniteGrundyFormulaInt_eq_blockValue k 2 3 (s+1) s (by omega) (by omega) (by omega),
-    CastleNim.AdjacentStrip.QuotientTwo.block_value k (s+1) s hk (by omega) (by omega)]
-  unfold CastleNim.AdjacentStrip.QuotientTwo.value CastleNim.AdjacentStrip.QuotientTwo.smallKValue
-  simp only [Int.max_def]
-  repeat' first | omega | split
-
-private theorem boundary_block_missing (k s w z t h : Int) (hk : 2 ≤ k)
-    (hs : 0 ≤ s) (hs' : s ≤ 1) (hcase : s=0 ∨ 4≤k) (hb : LexLE z h 3 s)
-    (hm : IsBlockMove k 2 3 (s+1) s w z t h) :
-    blockValue k w z t h ≠ s+3 := by
-  have ht := hm.2.2.1
-  have hh := hm.2.2.2.1
-  unfold LexLE at hb
-  rcases CastleNim.AdjacentStrip.QuotientTwo.move_values k (s+1) s w z t h hm with ⟨hz,hsh,he⟩ | ⟨hrt,he⟩ | he | ⟨htr,he⟩
-  · rw [he]; unfold CastleNim.Block.IsBlockShift at hsh
-    unfold quotientOneValue
-    repeat' first | omega | split
-  · rw [he]; simp [quotientOneValue]
-    repeat' first | omega | split
-  · rw [he]; omega
-  · rw [he, CastleNim.AdjacentStrip.QuotientTwo.block_value k s t hk (by omega) ht]
-    unfold CastleNim.AdjacentStrip.QuotientTwo.value CastleNim.AdjacentStrip.QuotientTwo.smallKValue
-    simp only [Int.max_def]
-    repeat' first | omega | split
-
-private theorem boundary_move_ne (k s a b : Int) (hk : 2 ≤ k) (hs : 0 ≤ s) (hs' : s ≤ 1)
-    (hcase : s=0 ∨ 4≤k) (hb : b ≤ 3*k+s) (hm : IntPosition.IsMove k (2*k+(s+1)) (3*k+s) a b) :
-    infiniteGrundyFormulaInt k a b ≠ s+3 := by
-  let w := a / k
-  let z := b / k
-  let t := a % k
-  let h := b % k
-  have ht := remainder_bounds k a (by omega)
-  have hh := remainder_bounds k b (by omega)
-  have ea : w*k+t = a := by simpa [w,t,Int.mul_comm] using quotient_remainder_eq k a
-  have eb : z*k+h = b := by simpa [z,h,Int.mul_comm] using quotient_remainder_eq k b
-  rw [← ea, ← eb] at hm ⊢
-  rw [infiniteGrundyFormulaInt_eq_blockValue k w z t h (by omega) ht hh]
-  apply boundary_block_missing k s w z t h hk hs hs' hcase
-  · exact (blockCoord_le_iff_lexLE k z 3 h s (by omega) hh (by omega)).1 (by omega)
-  · exact (intMove_iff_isBlockMove k 2 3 (s+1) s w z t h (by omega) (by omega) (by omega) ht hh).1 hm
-
-theorem finite_boundary_missing_witness (k s : Nat) (hk : 2 ≤ k) (hs : s ≤ 1)
-    (hcase : s=0 ∨ 4≤k) :
-    ∃ p m, InsideBoard (3*k+s+1) p ∧ m < infiniteGrundyFormula k p.1 p.2 ∧
-      ∀ q, IsFiniteMove k (3*k+s+1) p q → infiniteGrundyFormula k q.1 q.2 ≠ m := by
-  refine ⟨(2*k+(s+1),3*k+s), s+3, ⟨by omega, by omega⟩, ?_, ?_⟩
-  · have h := boundary_value_gt (k : Int) (s : Int) (by omega) (by omega) (by omega) (by omega)
-    rw [infiniteGrundyFormula_eq_toNat]
-    change s+3 < (infiniteGrundyFormulaInt (k : Int)
-      (2*(k:Int)+((s:Int)+1)) (3*(k:Int)+(s:Int))).toNat
-    omega
-  · intro q hq heq
-    obtain ⟨_, hm, _, hb⟩ := hq
-    have h := boundary_move_ne (k : Int) (s : Int) q.1 q.2 (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by simpa using (isMove_iff_intPositionIsMove k _ q).mp hm)
-    rw [infiniteGrundyFormula_eq_toNat] at heq
-    change (infiniteGrundyFormulaInt (k : Int) q.1 q.2).toNat = s+3 at heq
-    exact h (by omega)
-
 private theorem finite_mex_of_int_height (k N a b : Nat) (hk : 0 < k)
     (hp : InsideBoard N (a,b)) (cap : Int) (hcap : cap < N)
     (hmex : IntPosition.MexWithHeightBound k a b cap) : IsMex (IsFiniteMove k N (a,b)) (fun q => infiniteGrundyFormula k q.1 q.2)
