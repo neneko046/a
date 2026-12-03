@@ -77,12 +77,12 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
             · rw [ite_eq_right hc]
               exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by omega,by omega,by omega⟩⟩)))
 
-private theorem wrap_left_value_separation (q h n j m : Int) (hq : 3≤q) (hh : 2≤h) (hn : 2≤n) (hj : 2≤j) (hjh : j≤h)
+private theorem wrap_left_value_separation (q h n j m : Int) (hj : 2≤j)
     (A : ValueCases q 0 h n m) (B : ValueCases (q-1) (j-1) (h+n-j) 1 m) : False := by
   unfold ValueCases at A B
   rcases A with A|A|A|A|A|A <;> rcases B with B|B|B|B|B|B <;> try omega
 
-private theorem left_value_separation (q p h n j m : Int) (hq : 3≤q) (hp : 1≤p) (hh : 2≤h) (hn : 1≤n) (hj : 2≤j) (hjh : j≤h)
+private theorem left_value_separation (q p h n j m : Int) (hp : 1≤p) (hh : 2≤h) (hn : 1≤n) (hj : 2≤j) (hjh : j≤h)
     (A : ValueCases q p h n m) (B : ValueCases (q-1) (p-1) j (n+h+1-j) m) : False := by
   unfold ValueCases at A B
   rcases A with A|A|A|A|A|A <;> rcases B with B|B|B|B|B|B <;> try omega
@@ -97,7 +97,7 @@ private theorem left_value_separation (q p h n j m : Int) (hq : 3≤q) (hp : 1�
     rw [heq] at hb
     exact hb.symm.trans ha
 
-private theorem right_backward_value_separation (q p h n y m : Int) (hq : 3≤q) (hp : 0≤p) (hh : 2≤h) (hn : 1≤n) (hy : 0≤y) (hyU : y<p)
+private theorem right_backward_value_separation (q p h n y m : Int) (hn : 1≤n) (hyU : y<p)
     (A : ValueCases q p h n m) (B : ValueCases (q-1) y (p+h-1-y) (n+1) m) : False := by
   unfold ValueCases at A B
   rcases A with A|A|A|A|A|A <;> rcases B with B|B|B|B|B|B <;> try omega
@@ -110,7 +110,7 @@ private theorem right_backward_value_separation (q p h n y m : Int) (hq : 3≤q)
     apply H
     simpa using hb.symm.trans ha
 
-private theorem right_forward_value_separation (q p h n e m : Int) (hq : 3≤q) (hp : 0≤p) (hh : 2≤h) (hn : 1≤n) (he : 1≤e) (heU : e<n)
+private theorem right_forward_value_separation (q p h n e m : Int) (hh : 2≤h) (hn : 1≤n) (he : 1≤e) (heU : e<n)
     (A : ValueCases q p h n m) (B : ValueCases (q-1) (p+h-1) (n+1-e) e m) : False := by
   unfold ValueCases at A B
   rcases A with A|A|A|A|A|A <;> rcases B with B|B|B|B|B|B <;> try omega
@@ -123,7 +123,7 @@ private theorem noHit_left_wrap (q h n j : Int) (hq : 3≤q) (hh : 2≤h) (hn : 
   have A := valueCases_bandOffset q 0 h n (by omega) (by omega) (by omega) (by omega)
   have B := valueCases_bandOffset (q-1) (j-1) (h+n-j) 1 (by omega) (by omega) (by omega) (by omega)
   rw [eq] at B
-  exact wrap_left_value_separation q h n j _ hq hh hn hj hjh A B
+  exact wrap_left_value_separation q h n j _ hj A B
 
 private theorem noHit_left (q p h n j : Int) (hq : 3≤q) (hp : 1≤p) (hh : 2≤h) (hn : 1≤n) (hj : 2≤j) (hjh : j≤h) :
     bandOffset (q-1) (p-1) j (n+h+1-j) ≠ bandOffset q p h n := by
@@ -131,7 +131,7 @@ private theorem noHit_left (q p h n j : Int) (hq : 3≤q) (hp : 1≤p) (hh : 2�
   have A := valueCases_bandOffset q p h n (by omega) (by omega) (by omega) (by omega)
   have B := valueCases_bandOffset (q-1) (p-1) j (n+h+1-j) (by omega) (by omega) (by omega) (by omega)
   rw [eq] at B
-  exact left_value_separation q p h n j _ hq hp hh hn hj hjh A B
+  exact left_value_separation q p h n j _ hp hh hn hj hjh A B
 
 private theorem noHit_right_backward (q p h n y : Int) (hq : 3≤q) (hp : 0≤p) (hh : 2≤h) (hn : 1≤n) (hy : 0≤y) (hyU : y<p) :
     bandOffset (q-1) y (p+h-1-y) (n+1) ≠ bandOffset q p h n := by
@@ -139,7 +139,7 @@ private theorem noHit_right_backward (q p h n y : Int) (hq : 3≤q) (hp : 0≤p)
   have A := valueCases_bandOffset q p h n (by omega) (by omega) (by omega) (by omega)
   have B := valueCases_bandOffset (q-1) y (p+h-1-y) (n+1) (by omega) (by omega) (by omega) (by omega)
   rw [eq] at B
-  exact right_backward_value_separation q p h n y _ hq hp hh hn hy hyU A B
+  exact right_backward_value_separation q p h n y _ hn hyU A B
 
 private theorem noHit_right_forward (q p h n e : Int) (hq : 3≤q) (hp : 0≤p) (hh : 2≤h) (hn : 1≤n) (he : 1≤e) (heU : e<n) :
     bandOffset (q-1) (p+h-1) (n+1-e) e ≠ bandOffset q p h n := by
@@ -147,7 +147,7 @@ private theorem noHit_right_forward (q p h n e : Int) (hq : 3≤q) (hp : 0≤p) 
   have A := valueCases_bandOffset q p h n (by omega) (by omega) (by omega) (by omega)
   have B := valueCases_bandOffset (q-1) (p+h-1) (n+1-e) e (by omega) (by omega) (by omega) (by omega)
   rw [eq] at B
-  exact right_forward_value_separation q p h n e _ hq hp hh hn he heU A B
+  exact right_forward_value_separation q p h n e _ hh hn he heU A B
 
 theorem noHit (k q : Int) (hq : 3≤q) : NoHit k q := by
   intro a b x y hv he

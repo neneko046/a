@@ -12,7 +12,7 @@ def StripValueImage (k c r s m : Int) : Prop :=
   (0≤m ∧ m<max (3+c+s) (r+1)) ∨ (r≥2 ∧ m=k+2) ∨ (s=0 ∧ m=k+3)
 
 set_option maxHeartbeats 500000 in
-theorem hitsStripValue_iff (k c r s m : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1) (hcase : c=0 ∨ 4≤k)
+theorem hitsStripValue_iff (k c r s m : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
     (hs : 0≤s ∧ s≤c) (hr : s<r ∧ r<k) :
     HitsStripValue k c r s m ↔ StripValueImage k c r s m := by
   unfold HitsStripValue StripValueImage
@@ -69,11 +69,11 @@ theorem boundaryStripValue_mex (k c r s : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤
     ¬ HitsStripValue k c r s (boundaryStripValue c r s) ∧
     ∀ m : Int, 0≤m → m<boundaryStripValue c r s → HitsStripValue k c r s m := by
   have he : boundaryStripValue c r s = max (3+c+s) (r+1) := by simp [boundaryStripValue,show ¬ r≤s by omega]
-  rw [he,hitsStripValue_iff k c r s _ hk hc hcase hs hr]
+  rw [he,hitsStripValue_iff k c r s _ hk hc hs hr]
   constructor
   · unfold StripValueImage; simp only [Int.max_def]; split <;> omega
   · intro m hm0 hm
-    exact (hitsStripValue_iff k c r s m hk hc hcase hs hr).2 (Or.inl ⟨hm0,hm⟩)
+    exact (hitsStripValue_iff k c r s m hk hc hs hr).2 (Or.inl ⟨hm0,hm⟩)
 
 
 end CastleNim.Finite

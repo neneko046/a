@@ -75,7 +75,7 @@ end Finite
 
 /-- Exact pointwise comparison of the two explicit formulas, on the finite board. -/
 theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : Nat)
-    (hk : 0 < k) (ha : a < N) (hb : b < N) :
+    (ha : a < N) (hb : b < N) :
     finiteGrundyFormula k N a b ≠ infiniteGrundyFormula k a b ↔ IsBoundaryDiscrepancy k N a b := by
   have ordered (x y : Nat) (hxy : x ≤ y) (hy : y < N) :
       finiteGrundyFormula k N x y ≠ infiniteGrundyFormula k x y ↔ IsBoundaryDiscrepancy k N x y := by

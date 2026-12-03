@@ -18,7 +18,7 @@ theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
         IsBoundaryDiscrepancy k N p.1.val p.2.val := by
   rw [grundy_finiteCastleGame k N hk p,
     grundy_infiniteCastleGame k hk (p.1.val, p.2.val),
-    ← finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val hk
+    ← finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
       p.1.isLt p.2.isLt]
   constructor
   · intro h he

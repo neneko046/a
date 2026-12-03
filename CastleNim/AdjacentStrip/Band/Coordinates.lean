@@ -83,7 +83,7 @@ theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ 
   exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n raw hk hq.1 hp hg.1 hn hsum hw
 
 -- A changing label is necessarily on a long chord with small right margin.
-theorem chordOffset_ne_imp_bounds (k q a b : Int) (hk : 5≤k) (hq : 3≤q)
+theorem chordOffset_ne_imp_bounds (k q a b : Int) (hq : 3≤q)
     (hv : IsValidChord k a b) (hc : orderedChordOffset k q a b ≠ orderedChordOffset k (q-1) a b) :
     q-2≤a ∧ 6≤b-a ∧ k+2-b≤5 := by
   unfold IsValidChord at hv
@@ -99,15 +99,15 @@ theorem chordOffset_ne_imp_bounds (k q a b : Int) (hk : 5≤k) (hq : 3≤q)
     by_cases h : k+2-b≤5
     · exact h
     · exfalso
-      exact hc ((orderedChordOffset_eq_margin_sub_five k q a b hpos (by omega) (by omega)).trans (orderedChordOffset_eq_margin_sub_five k (q-1) a b hpos (by omega) (by omega)).symm)
+      exact hc ((orderedChordOffset_eq_margin_sub_five k q a b hpos (by omega)).trans (orderedChordOffset_eq_margin_sub_five k (q-1) a b hpos (by omega)).symm)
   have hg : 6≤b-a := by
     by_cases h : 6≤b-a
     · exact h
     · exfalso
-      exact hc ((orderedChordOffset_eq_margin_of_gap_le_five k q a b hpos (by omega) hn (by omega)).trans (orderedChordOffset_eq_margin_of_gap_le_five k (q-1) a b hpos (by omega) hn (by omega)).symm)
+      exact hc ((orderedChordOffset_eq_margin_of_gap_le_five k q a b hpos (by omega) hn).trans (orderedChordOffset_eq_margin_of_gap_le_five k (q-1) a b hpos (by omega) hn).symm)
   exact ⟨ha,hg,hn⟩
 
-theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int) (hk : 5≤k) (hq : 2≤q)
+theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int)
     (hv : IsValidChord k a b) (ha : 2≤a) (hg : 6≤b-a) (hn : k+2-b≤5) :
     k-3-a ≤ orderedChordOffset k q a b := by
   unfold IsValidChord at hv
@@ -145,7 +145,7 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5≤k) (
   by_cases hc : orderedChordOffset k q a b = orderedChordOffset k (q-1) a b
   · exact Or.inl hc
   · right
-    have hgeom := chordOffset_ne_imp_bounds k q a b hk hq.1 hv hc
+    have hgeom := chordOffset_ne_imp_bounds k q a b hq.1 hv hc
     have ha : q-2≤a := hgeom.1
     have hnegX : X<0 := by
       by_cases hh : X<0
@@ -175,9 +175,9 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5≤k) (
         emod_negative L (q-r-4) (by dsimp [L]; omega) (by omega)]
       rw [haeq]
       congr 1 <;> dsimp [X,L] <;> omega
-    rw [hsrc,orderedChordOffset_eq_margin_sub_five k q (q-r-4+L) (a+1) (by dsimp [L]; omega) (by unfold IsValidChord at hv; omega) (by omega)]
-    have hnew := sub_le_orderedChordOffset_of_six_le_gap k q a b hk (by omega) hv ha2 hgeom.2.1 hgeom.2.2
-    have hold := sub_le_orderedChordOffset_of_six_le_gap k (q-1) a b hk (by omega) hv ha2 hgeom.2.1 hgeom.2.2
+    rw [hsrc,orderedChordOffset_eq_margin_sub_five k q (q-r-4+L) (a+1) (by dsimp [L]; omega) (by unfold IsValidChord at hv; omega)]
+    have hnew := sub_le_orderedChordOffset_of_six_le_gap k q a b hv ha2 hgeom.2.1 hgeom.2.2
+    have hold := sub_le_orderedChordOffset_of_six_le_gap k (q-1) a b hv ha2 hgeom.2.1 hgeom.2.2
     omega
 
 end CastleNim.AdjacentStrip.Band
