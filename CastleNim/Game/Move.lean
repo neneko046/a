@@ -43,20 +43,4 @@ theorem IntPosition.IsMove.target_nonneg (k a b a' b' : Int) (hm : IntPosition.I
 theorem IsMove.sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
     q.1 + q.2 < p.1 + p.2 := h.2
 
-theorem wellFounded_isMove_flip (k : Nat) :
-    WellFounded (fun q p : Nat × Nat => IsMove k p q) := by
-  have go : ∀ n : Nat, ∀ p : Nat × Nat, p.1 + p.2 = n →
-      Acc (fun q p => IsMove k p q) p := by
-    intro n
-    refine Nat.strongRecOn (motive := fun n => ∀ p : Nat × Nat,
-      p.1 + p.2 = n → Acc (fun q p => IsMove k p q) p) n ?_
-    intro n ih p hp
-    apply Acc.intro
-    intro q hq
-    have hsmaller : q.1 + q.2 < n := by
-      have hs := IsMove.sum_lt k p q hq
-      omega
-    exact ih (q.1 + q.2) hsmaller q rfl
-  exact ⟨fun p => go (p.1 + p.2) p rfl⟩
-
 end CastleNim

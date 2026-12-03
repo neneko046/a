@@ -18,30 +18,14 @@ def IsMove (k : Nat) (p q : Nat × Nat) : Prop :=
 theorem IsMove.sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
     q.1 + q.2 < p.1 + p.2 := h.2
 
-/-- The reverse of `IsMove` is well founded by the sum of the two piles.
-    This is the induction principle used later to prove Grundy correctness. -/
-theorem wellFounded_isMove_flip (k : Nat) :
-    WellFounded (fun q p : Nat × Nat => IsMove k p q) := by
-  have go : ∀ n : Nat, ∀ p : Nat × Nat, p.1 + p.2 = n →
-      Acc (fun q p => IsMove k p q) p := by
-    intro n
-    refine Nat.strongRecOn (motive := fun n => ∀ p : Nat × Nat,
-      p.1 + p.2 = n → Acc (fun q p => IsMove k p q) p) n ?_
-    intro n ih p hp
-    apply Acc.intro
-    intro q hq
-    have hsmaller : q.1 + q.2 < n := by
-      have hs := IsMove.sum_lt k p q hq
-      omega
-    exact ih (q.1 + q.2) hsmaller q rfl
-  exact ⟨fun p => go (p.1 + p.2) p rfl⟩
-
 /-- Both players have exactly the legal Castle Nim moves. -/
 def infiniteCastleGraph (k : Nat) : GameGraph (Nat × Nat) where
   moves _ p := {q | IsMove k p q}
 
 instance (k : Nat) : (infiniteCastleGraph k).WellFounded where
-  wf := Subrelation.wf (fun ⟨_, h⟩ => h) (wellFounded_isMove_flip k)
+  wf := Subrelation.wf
+    (fun ⟨_, h⟩ => IsMove.sum_lt k _ _ h)
+    (measure fun p : Nat × Nat => p.1 + p.2).wf
 
 /-- The impartial game at a zero-based position on the infinite board. -/
 noncomputable def infiniteCastleGame (k : Nat) (p : Nat × Nat) : IGame.{0} :=
@@ -117,19 +101,7 @@ def infiniteGrundyFormulaInt (k a b : Int) : Int :=
   orderedBlockValue k (x / k) (y / k) (x % k) (y % k)
 
 def infiniteGrundyFormula (k a b : Nat) : Nat :=
-  let step : Int := k
-  let small := min (a : Int) (b : Int)
-  let large := max (a : Int) (b : Int)
-  let u := small / step
-  let v := large / step
-  let r := small % step
-  let s := large % step
-  let value :=
-    if u = 1 then quotientOneValue step v r s
-    else if v = u + 1 ∧ r > s then
-      if u = 0 then s + 2 else 4 + stripOffset step u r s
-    else 2 * (u % 2) + ((u + v) % 2)
-  value.toNat
+  (infiniteGrundyFormulaInt k a b).toNat
 
 namespace Finite
 

@@ -64,19 +64,7 @@ def infiniteGrundyFormulaInt (k a b : Int) : Int :=
   orderedBlockValue k (x / k) (y / k) (x % k) (y % k)
 
 def infiniteGrundyFormula (k a b : Nat) : Nat :=
-  let step : Int := k
-  let small := min (a : Int) (b : Int)
-  let large := max (a : Int) (b : Int)
-  let u := small / step
-  let v := large / step
-  let r := small % step
-  let s := large % step
-  let value :=
-    if u = 1 then quotientOneValue step v r s
-    else if v = u + 1 ∧ r > s then
-      if u = 0 then s + 2 else 4 + stripOffset step u r s
-    else 2 * (u % 2) + ((u + v) % 2)
-  value.toNat
+  (infiniteGrundyFormulaInt k a b).toNat
 
 theorem infiniteGrundyFormula_eq_toNat (k a b : Nat) :
     infiniteGrundyFormula k a b = (infiniteGrundyFormulaInt k a b).toNat := rfl
