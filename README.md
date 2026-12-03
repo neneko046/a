@@ -1,6 +1,6 @@
 # Castle Nim
 
-Lean formalization of the Grundy number formula for [Baekjoon 25626](https://www.acmicpc.net/problem/25626).
+Lean formalization of the Grundy number formula for [BOJ 25626](https://www.acmicpc.net/problem/25626).
 For every positive `k`, `grundy_infiniteCastleGame` establishes the formula on the infinite board.
 On an `N × N` board the same formula holds at every position except for the two families:
 
