@@ -11,7 +11,6 @@ def HitsStripValue (k c r s m : Int) : Prop :=
 def StripValueImage (k c r s m : Int) : Prop :=
   (0≤m ∧ m<max (3+c+s) (r+1)) ∨ (r≥2 ∧ m=k+2) ∨ (s=0 ∧ m=k+3)
 
-set_option maxHeartbeats 500000 in
 theorem hitsStripValue_iff (k c r s m : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
     (hs : 0≤s ∧ s≤c) (hr : s<r ∧ r<k) :
     HitsStripValue k c r s m ↔ StripValueImage k c r s m := by

@@ -1,7 +1,6 @@
 import CastleNim.AdjacentStrip.Band.Value
 
 namespace CastleNim.AdjacentStrip.Band
-set_option maxHeartbeats 3000000
 
 
 

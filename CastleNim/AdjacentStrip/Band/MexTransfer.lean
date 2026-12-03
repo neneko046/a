@@ -6,7 +6,6 @@ namespace CastleNim.AdjacentStrip.Band
 open CastleNim
 open CastleNim.AdjacentStrip
 open CastleNim.AdjacentStrip.Periodic
-set_option maxHeartbeats 2000000
 
 def LayerMexAt (k q t h : Int) : Prop :=
   OffsetMex k h (chordOffset k q t (t-h))

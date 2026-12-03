@@ -1,7 +1,6 @@
 import CastleNim.AdjacentStrip.Band.Value
 namespace CastleNim.AdjacentStrip.Band
 open CastleNim.AdjacentStrip.Periodic
-set_option maxHeartbeats 3000000
 
 def ridgeBandOffset (q p n : Int) : Int :=
   if q-1≤p ∧ q+n≤7 then earlyRidgeOffset (p+n+4) q p
