@@ -13,34 +13,21 @@ theorem ridge_top (k q a b m : Int) (hq : 3≤q ∧ q≤8)
   unfold orderedChordOffset bandOffsetWithStep at hlt ⊢
   rw [hg] at hlt
   rw [show b-1-(a-1)=6 by omega, show k+2-(b-1)=k+2-b+1 by omega]
-  by_cases hq3 : q≤3
-  · rw [ite_eq_left (by omega)] at hlt
-    simp [stripBaseOffset, show k+2-b≤5 by omega] at hlt
+  split at hlt
+  · simp [stripBaseOffset, show k+2-b≤5 by omega] at hlt
     omega
-  rw [ite_eq_right (by omega)] at hlt
-  by_cases he : q-1≤a ∧ q+(k+2-b)≤7
-  · rw [ite_eq_left (by omega)] at hlt
-    have hq5 : 5≤q := by
-      by_cases h : q=4
-      · subst q
-        simp [earlyRidgeOffset] at hlt
-        omega
-      · omega
+  split at hlt
+  · unfold earlyRidgeOffset at hlt
+    have hq5 : 5≤q := by split at hlt <;> omega
     rw [ite_eq_right (by omega), ite_eq_left (by omega)]
-    have hq56 : q=5 ∨ q=6 := by omega
-    rcases hq56 with rfl | rfl
-    · simp [earlyRidgeOffset] at hlt ⊢
-      omega
-    · simp [earlyRidgeOffset] at hlt ⊢
-      split at hlt <;> omega
-  · rw [ite_eq_right (by omega)] at hlt
-    unfold Periodic.bandOffset at hlt
+    unfold earlyRidgeOffset
+    rw [ite_eq_left (by omega)]
+    split at hlt
+    · omega
+    · split at hlt <;> omega
+  · unfold Periodic.bandOffset at hlt
     rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)] at hlt
-    have ha3 : 3≤a := by
-      by_cases h : a=2
-      · rw [h] at hlt
-        split at hlt <;> omega
-      · omega
+    have ha3 : 3≤a := by split at hlt <;> omega
     have hq5 : 5≤q := by omega
     rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     unfold Periodic.bandOffset
