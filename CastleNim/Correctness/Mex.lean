@@ -3,7 +3,7 @@ import CastleNim.Block.NonStrip.Mex
 
 namespace CastleNim
 
-theorem candidate_mex_at_witness_cap (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
+theorem mexAtWitnessCap_infiniteGrundyFormula (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
     MexAtWitnessCap k p := by
   have sorted : ∀ a b : Nat, a ≤ b → MexAtWitnessCap k (a,b) := by
     intro a b hab
@@ -26,8 +26,8 @@ theorem candidate_mex_at_witness_cap (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
   · exact sorted a b hab
   · exact mexAtWitnessCap_swap k b a (sorted b a (by omega))
 
-theorem candidate_mex (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
-    IsMex (IsMove k p) (fun q => candidateValue k q.1 q.2) (candidateValue k p.1 p.2) :=
-  MexWithHeightBound.toIsMex k p (witnessCap k p) (candidate_mex_at_witness_cap k hk p)
+theorem isMex_infiniteGrundyFormula (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
+    IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2) (infiniteGrundyFormula k p.1 p.2) :=
+  MexWithHeightBound.toIsMex k p (witnessCap k p) (mexAtWitnessCap_infiniteGrundyFormula k hk p)
 
 end CastleNim

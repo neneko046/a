@@ -28,12 +28,12 @@ theorem exists_block_of_displacement (k u r d : Int)
   · refine ⟨u+1, r+d-k, by omega, by omega, by omega, by omega, ?_⟩
     rw [Int.add_mul, Int.one_mul]; omega
 
-def lexLE (u r v s : Int) : Prop := u < v ∨ (u = v ∧ r ≤ s)
+def LexLE (u r v s : Int) : Prop := u < v ∨ (u = v ∧ r ≤ s)
 
 theorem blockCoord_le_iff_lexLE (k u v r s : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
-    u*k+r ≤ v*k+s ↔ lexLE u r v s := by
-  unfold lexLE
+    u*k+r ≤ v*k+s ↔ LexLE u r v s := by
+  unfold LexLE
   rcases Int.lt_trichotomy u v with h | h | h
   · have hh := block_coord_lt_of_quotient_lt k u v r s hk h hr.2 hs.1
     omega

@@ -6,13 +6,13 @@ import CastleNim.AdjacentStrip.Periodic.Mex
 namespace CastleNim.AdjacentStrip
 
 private theorem four_two (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 4) :
-    candidateStrip 4 2 r s = if s=0 then 1 else if s=1 then 3 else 2 := by
-  simp [candidateStrip_eq_normalized, normalizeStrip, stripOffsetFromNormalized, stripPositiveOffset, positiveStripOffset, ridgeOffset, stripBaseOffset]
+    stripOffset 4 2 r s = if s=0 then 1 else if s=1 then 3 else 2 := by
+  simp [stripOffset_eq_normalized, normalizeStrip, stripOffsetFromNormalized, stripPositiveOffset, positiveStripOffset, ridgeOffset, stripBaseOffset]
   repeat' first | omega | split
 
 private theorem four_three (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 4) :
-    candidateStrip 4 3 r s = if s=2 then 3 else s := by
-  simp [candidateStrip_eq_normalized, normalizeStrip, stripOffsetFromNormalized, stripPositiveOffset, positiveStripOffset, ridgeOffset, stripBaseOffset]
+    stripOffset 4 3 r s = if s=2 then 3 else s := by
+  simp [stripOffset_eq_normalized, normalizeStrip, stripOffsetFromNormalized, stripPositiveOffset, positiveStripOffset, ridgeOffset, stripBaseOffset]
   repeat' first | omega | split
 
 theorem strip_mex_four_three (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 4) :
@@ -41,7 +41,7 @@ theorem strip_mex_four_three (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 
     · have hh : m<s := by split at hm <;> omega
       refine Or.inr ⟨5-s+m,by omega,by omega,?_⟩
       unfold secondSuccessorOffset
-      rw [ite_eq_right (by omega : ¬ 5-s+m ≤ 4-s),four_three s (s+(5-s+m)-1-4) (by omega) (by omega) (by omega)]
+      rw [if_neg (by omega : ¬ 5-s+m ≤ 4-s),four_three s (s+(5-s+m)-1-4) (by omega) (by omega) (by omega)]
       repeat' first | omega | split
 
 theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4) (hq : 3 ≤ q)
@@ -51,11 +51,11 @@ theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4)
   · obtain ⟨rfl,rfl⟩ := he
     exact strip_mex_four_three r s hs hrs hrk
   · apply strip_mex_of_periodic_successors k q r s hq hs hrs hrk
-      (candidateStrip_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
+      (stripOffset_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
         (Or.inr ⟨hk4,by omega⟩)) _ hm
     intro Q R S hQ hS hSR hRk hmv
     apply Or.inl
-    apply candidateStrip_eq_periodicOffset k Q R S hk hQ hS hSR hRk
+    apply stripOffset_eq_periodicOffset k Q R S hk hQ hS hSR hRk
     apply Or.inr
     refine ⟨hk4,?_⟩
     rcases hmv with h | h | h <;> omega

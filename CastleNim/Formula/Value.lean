@@ -7,7 +7,7 @@ def stripPositiveOffset (k q raw pos gap n : Int) : Int :=
     if gap = 6 ∧ raw < 0 ∧ q + n ≤ 7 then earlyRidgeOffset k q pos
     else ridgeOffset pos n base
 
-def candidateStrip (k q r s : Int) : Int :=
+def stripOffset (k q r s : Int) : Int :=
   let L := k + 2
   let raw := q - s - 3
   let h := r - s + 1
@@ -32,13 +32,13 @@ def candidateStrip (k q r s : Int) : Int :=
       max base (pos + n + n % 2 + (if pos ≤ 4 ∧ n ≤ 2 then 2 else 0))
   else base
 
-theorem candidateStrip_eq_normalized (k q r s : Int) :
-    candidateStrip k q r s =
+theorem stripOffset_eq_normalized (k q r s : Int) :
+    stripOffset k q r s =
       normalizeStrip k (q-s-3) (r-s+1) fun p g n =>
         stripOffsetFromNormalized k p g (k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1)
           (stripPositiveOffset k q (q-s-3) p g n) := rfl
 
-def candidateQuotientOne (k v r s : Int) : Int :=
+def quotientOneValue (k v r s : Int) : Int :=
   if v = 1 then max r s + 2
   else if v = 2 then
     if r = 0 ∧ s = 0 then k + 2
@@ -50,20 +50,20 @@ def candidateQuotientOne (k v r s : Int) : Int :=
 def quotientParity (u v : Int) : Int :=
   2 * (u % 2) + ((u + v) % 2)
 
-def adjacentValue (k u r s : Int) : Int :=
-  if u = 0 then s + 2 else 4 + candidateStrip k u r s
+def adjacentStripValue (k u r s : Int) : Int :=
+  if u = 0 then s + 2 else 4 + stripOffset k u r s
 
 def orderedBlockValue (k u v r s : Int) : Int :=
-  if u = 1 then candidateQuotientOne k v r s
-  else if v = u + 1 ∧ r > s then adjacentValue k u r s
+  if u = 1 then quotientOneValue k v r s
+  else if v = u + 1 ∧ r > s then adjacentStripValue k u r s
   else quotientParity u v
 
-def candidateValueInt (k a b : Int) : Int :=
+def infiniteGrundyFormulaInt (k a b : Int) : Int :=
   let x := min a b
   let y := max a b
   orderedBlockValue k (x / k) (y / k) (x % k) (y % k)
 
-def candidateValue (k a b : Nat) : Nat :=
+def infiniteGrundyFormula (k a b : Nat) : Nat :=
   let step : Int := k
   let small := min (a : Int) (b : Int)
   let large := max (a : Int) (b : Int)
@@ -72,21 +72,21 @@ def candidateValue (k a b : Nat) : Nat :=
   let r := small % step
   let s := large % step
   let value :=
-    if u = 1 then candidateQuotientOne step v r s
+    if u = 1 then quotientOneValue step v r s
     else if v = u + 1 ∧ r > s then
-      if u = 0 then s + 2 else 4 + candidateStrip step u r s
+      if u = 0 then s + 2 else 4 + stripOffset step u r s
     else 2 * (u % 2) + ((u + v) % 2)
   value.toNat
 
-theorem candidateValue_eq_toNat (k a b : Nat) :
-    candidateValue k a b = (candidateValueInt k a b).toNat := rfl
+theorem infiniteGrundyFormula_eq_toNat (k a b : Nat) :
+    infiniteGrundyFormula k a b = (infiniteGrundyFormulaInt k a b).toNat := rfl
 
-theorem candidateValueInt_comm (k a b : Int) :
-    candidateValueInt k a b = candidateValueInt k b a := by
-  simp only [candidateValueInt, Int.min_comm, Int.max_comm]
+theorem infiniteGrundyFormulaInt_comm (k a b : Int) :
+    infiniteGrundyFormulaInt k a b = infiniteGrundyFormulaInt k b a := by
+  simp only [infiniteGrundyFormulaInt, Int.min_comm, Int.max_comm]
 
-theorem candidateValue_comm (k a b : Nat) :
-    candidateValue k a b = candidateValue k b a := by
-  simp only [candidateValue_eq_toNat, candidateValueInt_comm]
+theorem infiniteGrundyFormula_comm (k a b : Nat) :
+    infiniteGrundyFormula k a b = infiniteGrundyFormula k b a := by
+  simp only [infiniteGrundyFormula_eq_toNat, infiniteGrundyFormulaInt_comm]
 
 end CastleNim

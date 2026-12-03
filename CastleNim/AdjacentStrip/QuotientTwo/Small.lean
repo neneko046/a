@@ -17,13 +17,13 @@ theorem mex_with_height_bound_small (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
   · have hh : s=1 := by
       unfold smallKValue at hm
       repeat' first | omega | split at hm
-    refine ⟨1,2,r,1,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    refine ⟨1,2,r,1,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     rw [blockValue_quotientOne k 2 r 1 (by omega)]
-    simp [candidateQuotientOne, show 1 < r by omega] <;> omega
+    simp [quotientOneValue, show 1 < r by omega] <;> omega
   · have hs1 : 0 < s := by
       unfold smallKValue at hm
       repeat' first | omega | split at hm
-    refine ⟨3,2,0,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    refine ⟨3,2,0,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     change blockValue k 2 3 s 0=m
     rw [small_boundary_value k s 0 hk hk4 (by omega) (by omega)]
     simp [smallKValue, show ¬ s ≤ 0 by omega]
@@ -40,7 +40,7 @@ theorem mex_at_witness_cap_small (k r s : Nat) (hk : 0 < k) (hk4 : k ≤ 4)
     (hrs : s < r) (hrk : r < k) : MexAtWitnessCap k (2*k+r,3*k+s) := by
   apply IntPosition.MexWithHeightBound.toWitnessCap k _ _ (3*(k:Int)+(if (k:Int)≤3 then 1 else 2)) hk
   · unfold witnessCap
-    simp only [Nat.max_eq_right (show 2*k+r ≤ 3*k+s by omega), ite_eq_right (show ¬ 3*k+s < 3*k by omega)]
+    simp only [Nat.max_eq_right (show 2*k+r ≤ 3*k+s by omega), if_neg (show ¬ 3*k+s < 3*k by omega)]
     split <;> omega
   · simpa only [Int.natCast_add, Int.natCast_mul, show ((2:Nat):Int) = (2:Int) by rfl,
       show ((3:Nat):Int) = (3:Int) by rfl] using

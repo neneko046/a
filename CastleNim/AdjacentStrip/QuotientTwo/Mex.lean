@@ -6,9 +6,9 @@ open Block
 private theorem boundary_block_witness (k r s m : Int) (hk : 5 ≤ k)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
     (hm0 : 0 ≤ m) (hm : m < blockValue k 2 3 r s) :
-    ∃ w z t h, blockMove k 2 3 r s w z t h ∧
-      lexLE w t 3 (max s 2) ∧ lexLE z h 3 (max s 2) ∧ blockValue k w z t h = m := by
-  rw [boundary_block_value k r s hk (by omega) (by omega), ite_eq_left hrs] at hm
+    ∃ w z t h, IsBlockMove k 2 3 r s w z t h ∧
+      LexLE w t 3 (max s 2) ∧ LexLE z h 3 (max s 2) ∧ blockValue k w z t h = m := by
+  rw [boundary_block_value k r s hk (by omega) (by omega), if_pos hrs] at hm
   have hcap0 := Int.le_max_left s 2
   have hcap2 := Int.le_max_right s 2
   by_cases hsmall : m ≤ 4
@@ -16,24 +16,24 @@ private theorem boundary_block_witness (k r s m : Int) (hk : 5 ≤ k)
       (by omega) hm0 hsmall (by omega) (by omega)
   by_cases hs4 : s ≤ 4
   · by_cases hml : m < s+5
-    · refine ⟨3,2,m-5,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    · refine ⟨3,2,m-5,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       change blockValue k 2 3 s (m-5)=m
-      rw [boundary_block_value k s (m-5) hk (by omega) (by omega), ite_eq_left (by omega)]
+      rw [boundary_block_value k s (m-5) hk (by omega) (by omega), if_pos (by omega)]
       unfold value
       simp only [Int.max_def]
       repeat' first | omega | split
     · have hmr : m < r+1 := by
         unfold value at hm
-        rw [ite_eq_left hs4, Int.max_def] at hm
+        rw [if_pos hs4, Int.max_def] at hm
         split at hm <;> omega
-      refine ⟨1,2,r,m-1,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+      refine ⟨1,2,r,m-1,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_quotientOne k 2 r (m-1) (by omega)]
-      simp only [candidateQuotientOne, Int.reduceEq, ite_true, ite_false]
+      simp only [quotientOneValue, Int.reduceEq, if_true, if_false]
       repeat' first | omega | split
   · have hms : m<s := by simpa [value, hs4] using hm
-    refine ⟨3,2,m,s,?_,?_,?_,?_⟩ <;> first | (unfold blockMove CastleNim.Block.IsBlockShift; omega) | (unfold lexLE; omega) | skip
+    refine ⟨3,2,m,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     change blockValue k 2 3 s m=m
-    rw [boundary_block_value k s m hk (by omega) (by omega), ite_eq_left hms]
+    rw [boundary_block_value k s m hk (by omega) (by omega), if_pos hms]
     simp [value, show ¬ m ≤ 4 by omega]
 
 theorem mex_with_height_bound (k r s : Int) (hk : 5 ≤ k)
@@ -54,7 +54,7 @@ theorem mex_at_witness_cap (k r s : Nat) (hk : 5 ≤ k)
   have ho : 2*k+r ≤ 2*k+k+s := by omega
   have hc : witnessCap k (2*k+r,2*k+k+s) = max (2*k+k+s) (3*k+2) := by
     unfold witnessCap
-    simp only [Nat.max_eq_right ho, ite_eq_right (show ¬ 2*k+k+s < 3*k by omega)]
+    simp only [Nat.max_eq_right ho, if_neg (show ¬ 2*k+k+s < 3*k by omega)]
   apply IntPosition.MexWithHeightBound.toWitnessCap k _ _
     (max (3*(k : Int)+s) (3*(k : Int)+2)) (by omega)
   · rw [hc]

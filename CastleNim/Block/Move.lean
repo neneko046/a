@@ -21,7 +21,7 @@ theorem block_coord_eq_iff (k u v r s : Int) (hk : 0 < k)
 def IsBlockShift (u r w t : Int) : Prop :=
   (w = u-1 ∧ r ≤ t) ∨ w = u ∨ (w = u+1 ∧ t < r)
 
-theorem block_shift_iff (k u r w t : Int) (hk : 0 < k)
+theorem isBlockShift_iff (k u r w t : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hrk : r < k) (ht0 : 0 ≤ t) (htk : t < k) :
     (-k ≤ w*k+t-(u*k+r) ∧ w*k+t-(u*k+r) < k) ↔
       IsBlockShift u r w t := by
@@ -59,20 +59,20 @@ theorem intMove_blocks_iff (k u v r s w z t h : Int) (hk : 0 < k)
     rcases hm with ⟨d,hd0,hd1,ha,hb,_,_⟩ | ⟨d,hd0,hd1,ha,hb,_,_⟩
     · have he : w*k+t = (u-1)*k+r := by rw [ha,Int.sub_mul,Int.one_mul]; omega
       have hqr := (block_coord_eq_iff k w (u-1) t r hk ht0 htk hr0 hrk).1 he
-      exact Or.inl ⟨hqr.1,hqr.2,(block_shift_iff k v s z h hk hs0 hsk hh0 hhk).1 (by constructor <;> omega)⟩
+      exact Or.inl ⟨hqr.1,hqr.2,(isBlockShift_iff k v s z h hk hs0 hsk hh0 hhk).1 (by constructor <;> omega)⟩
     · have he : z*k+h = (v-1)*k+s := by rw [hb,Int.sub_mul,Int.one_mul]; omega
       have hqr := (block_coord_eq_iff k z (v-1) h s hk hh0 hhk hs0 hsk).1 he
-      exact Or.inr ⟨hqr.1,hqr.2,(block_shift_iff k u r w t hk hr0 hrk ht0 htk).1 (by constructor <;> omega)⟩
+      exact Or.inr ⟨hqr.1,hqr.2,(isBlockShift_iff k u r w t hk hr0 hrk ht0 htk).1 (by constructor <;> omega)⟩
   · rintro ⟨⟨hna,hnb⟩, hm⟩
     rcases hm with ⟨hw,ht,hshift⟩ | ⟨hz,hh,hshift⟩
-    · have hd := (block_shift_iff k v s z h hk hs0 hsk hh0 hhk).2 hshift
+    · have hd := (isBlockShift_iff k v s z h hk hs0 hsk hh0 hhk).2 hshift
       refine Or.inl ⟨z*k+h-(v*k+s),hd.1,hd.2,?_,by omega,hna,hnb⟩
       rw [hw,ht,Int.sub_mul,Int.one_mul]; omega
-    · have hd := (block_shift_iff k u r w t hk hr0 hrk ht0 htk).2 hshift
+    · have hd := (isBlockShift_iff k u r w t hk hr0 hrk ht0 htk).2 hshift
       refine Or.inr ⟨w*k+t-(u*k+r),hd.1,hd.2,by omega,?_,hna,hnb⟩
       rw [hz,hh,Int.sub_mul,Int.one_mul]; omega
 
-def blockMove (k u v r s w z t h : Int) : Prop :=
+def IsBlockMove (k u v r s w z t h : Int) : Prop :=
   0 ≤ w ∧ 0 ≤ z ∧ (0 ≤ t ∧ t < k) ∧ (0 ≤ h ∧ h < k) ∧
   ((w = u-1 ∧ t = r ∧ IsBlockShift v s z h) ∨
    (z = v-1 ∧ h = s ∧ IsBlockShift u r w t))
@@ -80,15 +80,15 @@ def blockMove (k u v r s w z t h : Int) : Prop :=
 private theorem coord_nonneg_iff (k w t : Int) (hk : 0 < k)
     (ht : 0 ≤ t ∧ t < k) : 0 ≤ w*k+t ↔ 0 ≤ w := by
   have hh := blockCoord_le_iff_lexLE k 0 w 0 t hk (by omega) ht
-  simp only [Int.zero_mul, Int.zero_add, lexLE] at hh
+  simp only [Int.zero_mul, Int.zero_add, LexLE] at hh
   omega
 
-theorem intMove_iff_blockMove (k u v r s w z t h : Int) (hk : 0 < k)
+theorem intMove_iff_isBlockMove (k u v r s w z t h : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)
     (ht : 0 ≤ t ∧ t < k) (hh : 0 ≤ h ∧ h < k) :
-    IntPosition.IsMove k (u*k+r) (v*k+s) (w*k+t) (z*k+h) ↔ blockMove k u v r s w z t h := by
+    IntPosition.IsMove k (u*k+r) (v*k+s) (w*k+t) (z*k+h) ↔ IsBlockMove k u v r s w z t h := by
   rw [intMove_blocks_iff k u v r s w z t h hk hr.1 hr.2 hs.1 hs.2 ht.1 ht.2 hh.1 hh.2,
     coord_nonneg_iff k w t hk ht, coord_nonneg_iff k z h hk hh]
-  simp [blockMove, ht, hh, and_assoc]
+  simp [IsBlockMove, ht, hh, and_assoc]
 
 end CastleNim.Block

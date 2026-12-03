@@ -5,11 +5,11 @@ import CastleNim.Mex.Transfer
 namespace CastleNim.Block
 
 def MexWithHeightBound (k u v r s capq capr : Int) : Prop :=
-  (∀ w z t h, blockMove k u v r s w z t h →
+  (∀ w z t h, IsBlockMove k u v r s w z t h →
     blockValue k w z t h ≠ blockValue k u v r s) ∧
   (∀ m, 0 ≤ m → m < blockValue k u v r s →
-    ∃ w z t h, blockMove k u v r s w z t h ∧
-      lexLE w t capq capr ∧ lexLE z h capq capr ∧ blockValue k w z t h = m)
+    ∃ w z t h, IsBlockMove k u v r s w z t h ∧
+      LexLE w t capq capr ∧ LexLE z h capq capr ∧ blockValue k w z t h = m)
 
 def MexAtSourceHeight (k u v r s : Int) : Prop := Block.MexWithHeightBound k u v r s v s
 
@@ -29,18 +29,18 @@ theorem toInt_mex_with_height_bound (k u v r s capq capr : Int) (hk : 0 < k)
     have ea : w*k+t = a := by simpa [w,t,Int.mul_comm] using quotient_remainder_eq k a
     have eb : z*k+h = b := by simpa [z,h,Int.mul_comm] using quotient_remainder_eq k b
     rw [← ea, ← eb] at hm ⊢
-    rw [candidateValueInt_eq_blockValue k w z t h hk ht hh, candidateValueInt_eq_blockValue k u v r s hk hr hs]
-    exact hmex.1 w z t h ((intMove_iff_blockMove k u v r s w z t h hk hr hs ht hh).1 hm)
+    rw [infiniteGrundyFormulaInt_eq_blockValue k w z t h hk ht hh, infiniteGrundyFormulaInt_eq_blockValue k u v r s hk hr hs]
+    exact hmex.1 w z t h ((intMove_iff_isBlockMove k u v r s w z t h hk hr hs ht hh).1 hm)
   · intro m hm0 hm
-    rw [candidateValueInt_eq_blockValue k u v r s hk hr hs] at hm
+    rw [infiniteGrundyFormulaInt_eq_blockValue k u v r s hk hr hs] at hm
     obtain ⟨w,z,t,h,hmove,hwt,hzh,hval⟩ := hmex.2 m hm0 hm
     have ht := hmove.2.2.1
     have hh := hmove.2.2.2.1
-    refine ⟨w*k+t,z*k+h,(intMove_iff_blockMove k u v r s w z t h hk hr hs ht hh).2 hmove,?_,?_⟩
+    refine ⟨w*k+t,z*k+h,(intMove_iff_isBlockMove k u v r s w z t h hk hr hs ht hh).2 hmove,?_,?_⟩
     · have hw := (blockCoord_le_iff_lexLE k w capq t capr hk ht hcap).2 hwt
       have hz := (blockCoord_le_iff_lexLE k z capq h capr hk hh hcap).2 hzh
       omega
-    · rw [candidateValueInt_eq_blockValue k w z t h hk ht hh, hval]
+    · rw [infiniteGrundyFormulaInt_eq_blockValue k w z t h hk ht hh, hval]
 
 theorem toInt_mex_at_source_height (k u v r s : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)

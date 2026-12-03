@@ -1,1 +1,1 @@
-import CastleNim.Correctness.Grundy
+import CastleNim.Correctness.Comparison
