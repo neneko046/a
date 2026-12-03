@@ -14,7 +14,9 @@ def infiniteCastleGraph (k : Nat) : GameGraph (Nat × Nat) where
   moves _ p := {q | IsMove k p q}
 
 instance (k : Nat) : (infiniteCastleGraph k).WellFounded where
-  wf := Subrelation.wf (fun ⟨_, h⟩ => h) (wellFounded_isMove_flip k)
+  wf := Subrelation.wf
+    (fun ⟨_, h⟩ => IsMove.sum_lt k _ _ h)
+    (measure fun p : Nat × Nat => p.1 + p.2).wf
 
 noncomputable def infiniteCastleGame (k : Nat) (p : Nat × Nat) : IGame.{0} :=
   (infiniteCastleGraph k).toIGame p

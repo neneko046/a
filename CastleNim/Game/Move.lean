@@ -43,9 +43,4 @@ theorem IntPosition.IsMove.target_nonneg (k a b a' b' : Int) (hm : IntPosition.I
 theorem IsMove.sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
     q.1 + q.2 < p.1 + p.2 := h.2
 
-theorem wellFounded_isMove_flip (k : Nat) :
-    WellFounded (fun q p : Nat × Nat => IsMove k p q) :=
-  Subrelation.wf (fun h => IsMove.sum_lt k _ _ h)
-    (measure fun p : Nat × Nat => p.1 + p.2).wf
-
 end CastleNim
