@@ -10,15 +10,42 @@ theorem ridge_top (k q a b m : Int) (hq : 3≤q ∧ q≤8)
     (hn : 1≤k+2-b ∧ k+2-b≤3) (hm : 7≤m ∧ k-4≤m)
     (hlt : m<orderedChordOffset k q a b) : orderedChordOffset k (q-1) (a-1) (b-1) = m := by
   unfold IsValidChord at hv
-  have hqs : q=3 ∨ q=4 ∨ q=5 ∨ q=6 ∨ q=7 ∨ q=8 := by omega
-  have hns : k+2-b=1 ∨ k+2-b=2 ∨ k+2-b=3 := by omega
-  rcases hqs with h|h|h|h|h|h <;> subst q <;>
-    rcases hns with hn'|hn'|hn'
-  all_goals
-    unfold orderedChordOffset bandOffsetWithStep at hlt ⊢
-    try dsimp only at hlt ⊢
-    unfold CastleNim.stripBaseOffset CastleNim.AdjacentStrip.Periodic.bandOffset CastleNim.earlyRidgeOffset at hlt ⊢
-    repeat' first | omega | split at hlt | split
+  unfold orderedChordOffset bandOffsetWithStep at hlt ⊢
+  rw [hg] at hlt
+  rw [show b-1-(a-1)=6 by omega, show k+2-(b-1)=k+2-b+1 by omega]
+  by_cases hq3 : q≤3
+  · rw [ite_eq_left (by omega)] at hlt
+    simp [stripBaseOffset, show k+2-b≤5 by omega] at hlt
+    omega
+  rw [ite_eq_right (by omega)] at hlt
+  by_cases he : q-1≤a ∧ q+(k+2-b)≤7
+  · rw [ite_eq_left (by omega)] at hlt
+    have hq5 : 5≤q := by
+      by_cases h : q=4
+      · subst q
+        simp [earlyRidgeOffset] at hlt
+        omega
+      · omega
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+    have hq56 : q=5 ∨ q=6 := by omega
+    rcases hq56 with rfl | rfl
+    · simp [earlyRidgeOffset] at hlt ⊢
+      omega
+    · simp [earlyRidgeOffset] at hlt ⊢
+      split at hlt <;> omega
+  · rw [ite_eq_right (by omega)] at hlt
+    unfold Periodic.bandOffset at hlt
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)] at hlt
+    have ha3 : 3≤a := by
+      by_cases h : a=2
+      · rw [h] at hlt
+        split at hlt <;> omega
+      · omega
+    have hq5 : 5≤q := by omega
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+    unfold Periodic.bandOffset
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+    split at hlt <;> split <;> omega
 
 theorem ridge_six (k q a b : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
     (hv : IsValidChord k a b) (ha : 2≤a) (hg : b-a=6)
