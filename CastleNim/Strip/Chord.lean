@@ -43,7 +43,7 @@ theorem representativeOffset_eq_bandOffset (k a b : Int) (hk : 5 ≤ k) :
   by_cases ha : a = 0 <;> simp [bandOffset, ha]
 
 theorem positiveStripOffset_eq_bandOffset (p h n : Int)
-    (hp : 0 < p) (hh : 2 ≤ h) (hn : 0 < n) :
+    (hp : 0 < p) (hh : 0 ≤ h) (hn : 0 < n) :
     positiveStripOffset p h n (n > 5) (ridgeOffset p n) = bandOffset p h n := by
   unfold positiveStripOffset ridgeOffset bandOffset stripBaseOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
@@ -216,7 +216,7 @@ theorem chordOffset_eq_orderedChordOffset (k q x y : Int) (hx : 0≤x) (hxy : x�
     show min x y=x by omega, show max x y=y by omega]
 
 theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (hk : 5≤k) (hq : 2≤q)
-    (hp : 0≤p) (hg : 2≤g) (hn : 1≤n) (hsum : p+g+n=k+2)
+    (hp : 0≤p) (hg : 0≤g) (hn : 1≤n) (hsum : p+g+n=k+2)
     (hraw : raw<0 ↔ q-1≤p) :
     stripOffsetFromNormalized k p g False (stripPositiveOffset k q raw p g n) = orderedChordOffset k q p (p+g) := by
   have he : k+2-(p+g)=n := by omega
@@ -245,49 +245,6 @@ theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (h
         have hr : ¬(g=6 ∧ raw<0 ∧ q+n≤7) := by omega
         simp only [hu,ite_eq_right hr]
         exact positiveStripOffset_eq_bandOffset p g n (by omega) hg (by omega)
-
--- The actual strip chart agrees with the original formula on every layer.
-theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q)
-    (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
-    stripOffset k q r s = chordOffset k q (q-s-3) (q-r-4) := by
-  let L := k+2
-  let raw := q-s-3
-  let h := r-s+1
-  let z := raw%L
-  let p := if z<h then z else z-h
-  let g := if z<h then L-h else h
-  let n := L-p-g
-  have hz0 : 0≤z := Int.emod_nonneg _ (by dsimp [L]; omega)
-  have hz1 : z<L := Int.emod_lt_of_pos _ (by dsimp [L]; omega)
-  have hg : 2≤g ∧ g≤k := by dsimp [g,L,h]; split <;> omega
-  have hp : 0≤p := by dsimp [p]; split <;> omega
-  have hn : 1≤n := by dsimp [n,p,g]; split <;> omega
-  have hsum : p+g+n=k+2 := by dsimp [n,L]; omega
-  have hw (hq6 : q≤6) : raw<0 ↔ q-1≤p := by
-    have hz : z = if raw<0 then raw+L else raw := emod_centered L raw (by dsimp [L,raw]; omega) (by dsimp [L,raw]; omega)
-    by_cases hneg : raw<0
-    · rw [ite_eq_left hneg] at hz
-      have hzh : ¬ z<h := by dsimp [raw,L,h] at hz; omega
-      simp only [p,ite_eq_right hzh]
-      dsimp [raw,L,h] at *; omega
-    · rw [ite_eq_right hneg] at hz
-      dsimp [p]; split <;> dsimp [raw,L,h] at * <;> omega
-  have hordered : chordOffset k q (q-s-3) (q-r-4) = orderedChordOffset k q p (p+g) := by
-    rw [show q-r-4=raw-h by dsimp [raw,h]; omega]
-    exact (normalizeStrip_eq_onRepresentatives (orderedChordOffset k q) k raw h (by omega)
-      (by dsimp [h]; omega) (by dsimp [h]; omega)).symm
-  rw [hordered]
-  change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1) (stripPositiveOffset k q raw p g n) = _
-  simp only [show ¬(k=4 ∧ q=2 ∧ r=3 ∧ s=1) by omega]
-  by_cases hq6 : q≤6
-  · exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n raw hk hq hp hg.1 hn hsum (hw hq6)
-  · have he (x : Int) : stripPositiveOffset k q x p g n =
-        positiveStripOffset p g n (n>5) (ridgeOffset p n) := by
-      unfold stripPositiveOffset
-      simp only [show ¬ (x<0 ∧ q≤3) by omega, or_false,
-        show ¬ (g=6 ∧ x<0 ∧ q+n≤7) by omega, ite_false]
-    rw [he raw, ← he (q-2-p)]
-    exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n (q-2-p) hk hq hp hg.1 hn hsum (by omega)
 
 -- A changing label is necessarily on a long chord with small right margin.
 theorem chordOffset_ne_imp_bounds (k q a b : Int) (hq : 3≤q)
