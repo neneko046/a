@@ -1,0 +1,7 @@
+# Unified strip-layer transfer
+
+Use the normalized chord chart for every q >= 2 at k >= 5. The original early-layer conversion proof extends to later layers because both raw-coordinate correction tests are then false, so the raw coordinate can be replaced by q-2-p. The layer mex theorem is extended from q=3..8 to all q >= 3 by stationarity at q >= 7. Same-layer comparison uses the existing early lemma or exact stationarity. At small widths the positive offset equals the margin, and only the isolated k=4 initial correction must be excluded.
+
+Remove the separate periodic transfer and keep the small-width conversion private in Small.lean. Original five modules: 842 lines; replacement four modules: 785 lines (-57). No change to Formula.lean or the final correctness/challenge statements. Three internal theorem hypotheses are generalized (and layerMexAt too); obsolete periodic-transfer helper definitions and theorem are removed. The original stationary certificate remains. Experimental FormulaChart/AllLayerChart modules are not imported or added.
+
+Verification: the modified Chord.lean compiled locally with Leanlab WASM 4.36.0; its blob matches the current-main candidate. The local dependency tree is older than main, so native CI must verify the exact integrated revision. No performance improvement is claimed. The native branch is based on main after PR #11 and excludes PR #12 changes.
