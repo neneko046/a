@@ -29,7 +29,7 @@ theorem isMex_finiteGrundyFormula (k N : Nat) (hk : 0 < k) (p : Nat × Nat) (hp 
 
 
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/
-theorem grundy_finiteCastleGame (k N : Nat) (hk : 0 < k)
+theorem grundy_finiteCastleGame_certificate (k N : Nat) (hk : 0 < k)
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (finiteGrundyFormula k N p.1.val p.2.val) := by
@@ -46,14 +46,14 @@ theorem grundy_finiteCastleGame (k N : Nat) (hk : 0 < k)
     obtain ⟨q, ⟨_, hmove, hq₁, hq₂⟩, hvalue⟩ := witness n hn
     exact ⟨(⟨q.1, hq₁⟩, ⟨q.2, hq₂⟩), hmove, hvalue⟩
 
-theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat) (hk : 0 < k)
+theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula_certificate (k N : Nat) (hk : 0 < k)
     (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
     (p : Fin N × Fin N) :
     IGame.Impartial.grundy (finiteCastleGame k p) =
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
   have h1 : ¬ (2 ≤ k ∧ N = 3 * k + 1) := fun h => hN (Or.inl h)
   have h2 : ¬ (4 ≤ k ∧ N = 3 * k + 2) := fun h => hN (Or.inr h)
-  rw [grundy_finiteCastleGame k N hk p]
+  rw [grundy_finiteCastleGame_certificate k N hk p]
   simp only [finiteGrundyFormula, ite_eq_right h1, ite_eq_right h2]
 
 end CastleNim

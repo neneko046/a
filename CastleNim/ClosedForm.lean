@@ -1,6 +1,13 @@
 import Init
 
-namespace CastleNim.SpecCandidate
+/-!
+# Closed Grundy formulas
+
+The quotient/remainder chart uses opening layers and rotating circular bands.
+All functions are explicit, with no recursion or search.
+-/
+
+namespace CastleNim.ClosedForm
 
 /-- The first two strip layers use the original remainders, not circular endpoints. -/
 def opening (k q r s : Int) : Int :=
@@ -10,8 +17,8 @@ def opening (k q r s : Int) : Int :=
     if q = 2 then (if s = 1 then 3 else 1+s/2)
     else if s = 2 then 3 else s
   else
-    let n := s+3-q
-    if n = 0 then 0 else if n ≤ 5 then max n (r-q-1) else n-5
+    let t := s+3-q
+    if t = 0 then 0 else if t ≤ 5 then max t (r-q-1) else t-5
 
 /-- The six-gap ridge: a short transient followed by even-height bands. -/
 def sixGap (q p n : Int) : Int :=
@@ -41,6 +48,7 @@ def strip (k q r s : Int) : Int :=
     let p := min x y
     let g := max x y-p
     mature k q p g (L-max x y)
+
 
 /-- The exceptional quotient-one row, with its tail given by parity. -/
 def quotientOne (k v r s : Int) : Int :=
@@ -76,4 +84,4 @@ def finiteFormula (k N a b : Nat) : Nat :=
     (if r ≤ s then 1 else max (3+c+s) (r+1)).toNat
   else infiniteFormula k a b
 
-end CastleNim.SpecCandidate
+end CastleNim.ClosedForm

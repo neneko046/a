@@ -1,6 +1,4 @@
-import CastleNim.Formula
-import CastleNim.SpecPublicExperiment
-import CastleNim.SpecCandidate
+import CastleNim.ClosedFormProof
 
 /-!
 # Castle Nim regression tests
@@ -21,7 +19,7 @@ private def sample : List (Nat × Nat × Nat) :=
    (5, 26, 41), (8, 89, 88)]
 
 private def sampleGrundy : List Nat :=
-  sample.map fun (k, x, y) => finiteGrundyFormula k (10^15) (x - 1) (y - 1)
+  sample.map fun (k, x, y) => ClosedForm.finiteFormula k (10^15) (x - 1) (y - 1)
 
 private def prefixWinners (nimSum : Nat) : List Nat → List String
   | [] => []
@@ -39,32 +37,18 @@ private def prefixWinners (nimSum : Nat) : List Nat → List String
    "Adriana", "Adriana"]
 
 -- Both exceptional board families, with coordinate symmetry.
-#guard finiteGrundyFormula 2 7 5 6 == 3
-#guard finiteGrundyFormula 2 7 6 5 == 3
-#guard infiniteGrundyFormula 2 5 6 == 4
+#guard ClosedForm.finiteFormula 2 7 5 6 == 3
+#guard ClosedForm.finiteFormula 2 7 6 5 == 3
+#guard ClosedForm.infiniteFormula 2 5 6 == 4
 
-#guard finiteGrundyFormula 4 14 9 12 == 4
-#guard finiteGrundyFormula 4 14 12 9 == 4
-#guard infiniteGrundyFormula 4 9 12 == 5
+#guard ClosedForm.finiteFormula 4 14 9 12 == 4
+#guard ClosedForm.finiteFormula 4 14 12 9 == 4
+#guard ClosedForm.infiniteFormula 4 9 12 == 5
 
 -- A strip position whose value is unchanged, and a small nonexceptional board.
-#guard finiteGrundyFormula 5 16 14 15 == 5
-#guard infiniteGrundyFormula 5 14 15 == 5
-#guard finiteGrundyFormula 3 11 7 9 == 4
-#guard infiniteGrundyFormula 3 7 9 == 4
-
--- The proposed readable specification must compile and agree on the regressions.
-#guard sample.map (fun (k, x, y) => SpecExperiment.finiteFormula k (10^15) (x - 1) (y - 1)) == sampleGrundy
-#guard SpecExperiment.finiteFormula 2 7 5 6 == 3
-#guard SpecExperiment.finiteFormula 4 14 9 12 == 4
-#guard SpecExperiment.infiniteFormula 4 9 12 == 5
-
--- New closed-form candidate: sample, symmetry, and exceptional board families.
-#guard sample.map (fun (k, x, y) => SpecCandidate.finiteFormula k (10^15) (x - 1) (y - 1)) == sampleGrundy
-#guard SpecCandidate.finiteFormula 2 7 5 6 == 3
-#guard SpecCandidate.finiteFormula 2 7 6 5 == 3
-#guard SpecCandidate.finiteFormula 4 14 9 12 == 4
-#guard SpecCandidate.finiteFormula 4 14 12 9 == 4
-#guard SpecCandidate.infiniteFormula 4 9 12 == 5
+#guard ClosedForm.finiteFormula 5 16 14 15 == 5
+#guard ClosedForm.infiniteFormula 5 14 15 == 5
+#guard ClosedForm.finiteFormula 3 11 7 9 == 4
+#guard ClosedForm.infiniteFormula 3 7 9 == 4
 
 end CastleNimTest
