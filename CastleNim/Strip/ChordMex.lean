@@ -211,42 +211,6 @@ private theorem smallChordOffset_eq_of_ne_two (k q : Int) (hq : q≠2) :
   unfold smallChordOffset onRepresentatives smallOrderedOffset
   simp [hq]
 
-private theorem stripOffset_eq_smallChordOffset (k q r s : Int) (hk : 0<k) (hk4 : k≤4)
-    (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
-    stripOffset k q r s = smallChordOffset k q (q-s-3) (q-r-4) := by
-  unfold smallChordOffset
-  rw [show q-r-4=q-s-3-(r-s+1) by omega,
-    ← normalizeStrip_eq_onRepresentatives (smallOrderedOffset k q) k _ _ hk (by omega) (by omega)]
-  let z := (q-s-3)%(k+2)
-  let h := r-s+1
-  let p := if z<h then z else z-h
-  let g := if z<h then k+2-h else h
-  let n := k+2-p-g
-  have hz0 : 0≤z := Int.emod_nonneg _ (by omega)
-  have hz1 : z<k+2 := Int.emod_lt_of_pos _ (by omega)
-  have hg : 2≤g ∧ g≤k := by dsimp [g,h]; split <;> omega
-  have hn : 1≤n ∧ n≤k := by dsimp [n,p,g]; split <;> omega
-  have he : (k=4 ∧ q=2 ∧ r=3 ∧ s=1) ↔ (k=4 ∧ q=2 ∧ p=1 ∧ p+g=4) := by
-    by_cases H : k=4 ∧ q=2
-    · obtain ⟨hk4,hq2⟩ := H
-      have hz : z = q-s-3+(k+2) := emod_negative _ _ (by omega) (by omega)
-      have hzh : ¬ z<h := by dsimp [h]; omega
-      simp only [p,g,ite_eq_right hzh,hk4,hq2,true_and]
-      dsimp [h] at *; omega
-    · omega
-  have hb : stripBaseOffset g n = n := by
-    unfold stripBaseOffset
-    rw [ite_eq_left (by omega), show max g 5 = 5 by omega]
-    omega
-  have hv : stripPositiveOffset k q (q-s-3) p g n = n := by
-    simp [stripPositiveOffset, positiveStripOffset, hb,
-      show ¬ (n≤4 ∧ min p (g-4)=2) by omega]
-  change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
-    (stripPositiveOffset k q (q-s-3) p g n) = smallOrderedOffset k q p (p+g)
-  rw [hv]
-  unfold smallOrderedOffset
-  simp only [he, show p+g-p=g by omega, show k+2-(p+g)=n by dsimp [n]; omega]
-
 private theorem small_layer_mex (k q t h : Int) (hk : k≤4) (hq : 3≤q)
     (hh : 2≤h) (hhk : h≤k) : ChordMexAt (smallChordOffset k q) (smallChordOffset k (q-1)) k t h := by
   have hcases : k=2 ∨ k=3 ∨ k=4 := by omega
@@ -273,33 +237,70 @@ private theorem small_same_layer (k q r s t : Int) (hk : k≤4) (hq : 3≤q)
     · simp [smallChordOffset,onRepresentatives,smallOrderedOffset,h4]
   · rw [smallChordOffset_eq_of_ne_two k q (by omega),smallChordOffset_eq_of_ne_two k (q-1) (by omega)]
 
--- A common circular chart for every width and layer.
+-- Every layer uses the same normalized label as the closed strip formula.
 def layerOffset (k q : Int) : Int → Int → Int :=
-  onRepresentatives k (if k≤4 then smallOrderedOffset k q else Chord.orderedChordOffset k q)
+  onRepresentatives k (fun a b => normalizedLayerOffset k q a (b-a) (k+2-b))
 
-private theorem layerOffset_small (k q : Int) (hk : k≤4) :
-    layerOffset k q = smallChordOffset k q := by simp [layerOffset,smallChordOffset,hk]
+private theorem layerOffset_small (k q : Int) (hk0 : 2≤k) (hk : k≤4) :
+    layerOffset k q = smallChordOffset k q := by
+  funext x y
+  unfold layerOffset smallChordOffset onRepresentatives smallOrderedOffset normalizedLayerOffset
+  dsimp only
+  let a := min (x%(k+2)) (y%(k+2))
+  let b := max (x%(k+2)) (y%(k+2))
+  have hx0 := Int.emod_nonneg x (show k+2≠0 by omega)
+  have hy0 := Int.emod_nonneg y (show k+2≠0 by omega)
+  have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
+  have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
+  have ha : 0≤a := by dsimp [a]; omega
+  have hab : a≤b := by dsimp [a,b]; omega
+  have hb : b<k+2 := by dsimp [b]; omega
+  change stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b-a=3)
+    (stripPositiveOffset k q (q-2-a) a (b-a) (k+2-b)) =
+    stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b=4) (k+2-b)
+  have he : (k=4 ∧ q=2 ∧ a=1 ∧ b-a=3) ↔ (k=4 ∧ q=2 ∧ a=1 ∧ b=4) := by omega
+  simp only [he]
+  by_cases h0 : a=0
+  · simp [h0,stripOffsetFromNormalized]
+  · have hbase : stripBaseOffset (b-a) (k+2-b) = k+2-b := by unfold stripBaseOffset; rw [ite_eq_left (by omega),show max (b-a) 5=5 by omega]; omega
+    simp [stripPositiveOffset,positiveStripOffset,hbase,show ¬ (k+2-b≤4 ∧ min a (b-a-4)=2) by omega]
 
-private theorem layerOffset_large (k q : Int) (hk : 5≤k) :
+private theorem layerOffset_large (k q : Int) (hk : 5≤k) (hq : 2≤q) :
     layerOffset k q = Chord.chordOffset k q := by
-  rw [layerOffset, ite_eq_right (show ¬ k≤4 by omega)]
-  rfl
+  funext x y
+  unfold layerOffset Chord.chordOffset onRepresentatives normalizedLayerOffset
+  dsimp only
+  let a := min (x%(k+2)) (y%(k+2))
+  let b := max (x%(k+2)) (y%(k+2))
+  have hx0 := Int.emod_nonneg x (show k+2≠0 by omega)
+  have hy0 := Int.emod_nonneg y (show k+2≠0 by omega)
+  have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
+  have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
+  have ha : 0≤a := by dsimp [a]; omega
+  have hab : a≤b := by dsimp [a,b]; omega
+  have hb : b<k+2 := by dsimp [b]; omega
+  change stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b-a=3)
+    (stripPositiveOffset k q (q-2-a) a (b-a) (k+2-b)) = Chord.orderedChordOffset k q a b
+  simp only [show ¬(k=4 ∧ q=2 ∧ a=1 ∧ b-a=3) by omega]
+  have H := Chord.stripOffsetFromNormalized_eq_orderedChordOffset k q a (b-a) (k+2-b) (q-2-a) hk hq ha (by omega) (by omega) (by omega) (by omega)
+  simpa only [show a+(b-a)=b by omega] using H
 
 theorem stripOffset_eq_layerOffset (k q r s : Int) (hq : 2≤q)
     (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
     stripOffset k q r s = layerOffset k q (q-s-3) (q-r-4) := by
-  by_cases hk4 : k≤4
-  · rw [layerOffset_small k q hk4]
-    exact stripOffset_eq_smallChordOffset k q r s (by omega) hk4 hs hrs hrk
-  · rw [layerOffset_large k q (by omega)]
-    exact Chord.stripOffset_eq_chordOffset k q r s (by omega) hq hs hrs hrk
+  rw [stripOffset_eq_normalizedLayer k q r s hq hs hrs hrk, show q-r-4=q-s-3-(r-s+1) by omega]
+  unfold layerOffset
+  rw [← normalizeStrip_eq_onRepresentatives (fun a b => normalizedLayerOffset k q a (b-a) (k+2-b)) k _ _ (by omega) (by omega) (by omega)]
+  unfold normalizeStrip
+  dsimp only
+  congr 1 <;> omega
 
 theorem layerMexAt (k q t h : Int) (hq : 3≤q) (hh : 2≤h) (hhk : h≤k) :
     ChordMexAt (layerOffset k q) (layerOffset k (q-1)) k t h := by
   by_cases hk4 : k≤4
-  · rw [layerOffset_small k q hk4,layerOffset_small k (q-1) hk4]
+  · rw [layerOffset_small k q (by omega) hk4,layerOffset_small k (q-1) (by omega) hk4]
     exact small_layer_mex k q t h hk4 hq hh hhk
-  · rw [layerOffset_large k q (by omega),layerOffset_large k (q-1) (by omega)]
+  · rw [layerOffset_large k q (by omega) (by omega),layerOffset_large k (q-1) (by omega) (by omega)]
     exact Chord.layerMexAt k q t h (by omega) hq hh hhk
 
 private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hq : 3≤q)
@@ -310,9 +311,9 @@ private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hq : 
     new=old ∨ (src<new ∧ src<old) := by
   dsimp only
   by_cases hk4 : k≤4
-  · rw [layerOffset_small k q hk4,layerOffset_small k (q-1) hk4]
+  · rw [layerOffset_small k q (by omega) hk4,layerOffset_small k (q-1) (by omega) hk4]
     exact Or.inl (small_same_layer k q r s z hk4 hq hz hzs hsr hr)
-  · rw [layerOffset_large k q (by omega),layerOffset_large k (q-1) (by omega)]
+  · rw [layerOffset_large k q (by omega) (by omega),layerOffset_large k (q-1) (by omega) (by omega)]
     by_cases hq7 : q≤7
     · exact Chord.chordOffset_eq_or_lt_of_same_layer_move k q r s z (by omega) ⟨hq,hq7⟩ hz hzs hsr hr
     · exact Or.inl (by rw [Chord.chordOffset_eq_periodicOffset k q _ _ (by omega) (by omega),
