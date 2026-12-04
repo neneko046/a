@@ -1,5 +1,6 @@
 import CastleNim.Formula
 import CastleNim.SpecPublicExperiment
+import CastleNim.SpecCandidate
 
 /-!
 # Castle Nim regression tests
@@ -57,5 +58,13 @@ private def prefixWinners (nimSum : Nat) : List Nat → List String
 #guard SpecExperiment.finiteFormula 2 7 5 6 == 3
 #guard SpecExperiment.finiteFormula 4 14 9 12 == 4
 #guard SpecExperiment.infiniteFormula 4 9 12 == 5
+
+-- New closed-form candidate: sample, symmetry, and exceptional board families.
+#guard sample.map (fun (k, x, y) => SpecCandidate.finiteFormula k (10^15) (x - 1) (y - 1)) == sampleGrundy
+#guard SpecCandidate.finiteFormula 2 7 5 6 == 3
+#guard SpecCandidate.finiteFormula 2 7 6 5 == 3
+#guard SpecCandidate.finiteFormula 4 14 9 12 == 4
+#guard SpecCandidate.finiteFormula 4 14 12 9 == 4
+#guard SpecCandidate.infiniteFormula 4 9 12 == 5
 
 end CastleNimTest
