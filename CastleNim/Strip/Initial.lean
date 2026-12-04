@@ -129,32 +129,46 @@ theorem low_witness (k r s cap m : Int) (hs : 0 ≤ s)
 
 open Block
 
+/-- One inverse witness rule for all initial-layer widths. -/
+private theorem initial_witness (k r s m : Int) (hk : 2 ≤ k)
+    (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) (hm0 : 0 ≤ m)
+    (hm : m < blockValue k 2 3 r s) :
+    ∃ w z t h, IsBlockMove k 2 3 r s w z t h ∧
+      LexLE w t 3 (max s (if k≤3 then 1 else 2)) ∧
+      LexLE z h 3 (max s (if k≤3 then 1 else 2)) ∧ blockValue k w z t h = m := by
+  have hc : s ≤ max s (if k≤3 then 1 else 2) := Int.le_max_left _ _
+  have hcap : max s (if k≤3 then 1 else 2) < k := by split <;> omega
+  rw [block_value k r s hk (by omega) (by omega), ite_eq_left hrs] at hm
+  by_cases hl : m≤3 ∨ (m=4 ∧ 4≤k)
+  · exact low_witness k r s _ m hs hrs hrk hc hcap hm0 (by omega)
+      (by split <;> omega) (by omega)
+  by_cases h12 : (k≤4 ∧ m=k+2) ∨ (5≤k ∧ s≤4 ∧ s+5≤m)
+  · let t := if k≤4 then 1 else m-1
+    have ht : s≤t ∧ t<r := by
+      dsimp [t]; unfold value smallKValue at hm
+      repeat' first | omega | split | split at hm
+    refine ⟨1,2,r,t,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
+    rw [blockValue_quotientOne k 2 r t (by omega)]
+    dsimp [t]; unfold quotientOneValue value smallKValue at *
+    simp only [Int.reduceEq, ite_true, ite_false]
+    repeat' first | omega | split | split at hm
+  · let t := if k≤4 then 0 else if s≤4 then m-5 else m
+    have ht : 0≤t ∧ t<s := by
+      dsimp [t]; unfold value smallKValue at hm
+      repeat' first | omega | split | split at hm
+    refine ⟨3,2,t,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
+    change blockValue k 2 3 s t=m
+    rw [block_value k s t hk (by omega) (by omega), ite_eq_left ht.2]
+    dsimp [t]; unfold value smallKValue at hm ⊢
+    repeat' first | omega | split | split at hm
+
 theorem mex_with_height_bound_small (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < r) :
     Block.MexWithHeightBound k 2 3 r s 3 ((if k≤3 then 1 else 2)) := by
   refine ⟨fun w z t h hm => no_hit k r s w z t h hk hs.1 hs.2 hr.2 hm, ?_⟩
   intro m hm0 hm
-  rw [small_boundary_value k r s hk hk4 hr (by omega)] at hm
-  have hs2 : s ≤ (if k≤3 then 1 else 2) := by split <;> omega
-  by_cases hlow : m≤3 ∨ (m=4 ∧ k=4)
-  · exact low_witness k r s (if k≤3 then 1 else 2) m hs.1 hs.2 hr.2 hs2
-      (by split <;> omega) hm0 (by omega) (by split <;> omega) (by omega)
-  by_cases hlast : m=k+2
-  · have hh : s=1 := by
-      unfold smallKValue at hm
-      repeat' first | omega | split at hm
-    refine ⟨1,2,r,1,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
-    rw [blockValue_quotientOne k 2 r 1 (by omega)]
-    simp [quotientOneValue, show 1 < r by omega] <;> omega
-  · have hs1 : 0 < s := by
-      unfold smallKValue at hm
-      repeat' first | omega | split at hm
-    refine ⟨3,2,0,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
-    change blockValue k 2 3 s 0=m
-    rw [small_boundary_value k s 0 hk hk4 (by omega) (by omega)]
-    simp [smallKValue, show ¬ s ≤ 0 by omega]
-    unfold smallKValue at hm
-    repeat' first | omega | split | split at hm
+  have hcap : max s (if k≤3 then 1 else 2) = (if k≤3 then 1 else 2) := by split <;> omega
+  simpa only [hcap] using initial_witness k r s m hk hs.1 hs.2 hr.2 hm0 hm
 
 theorem small_boundary_int_mex (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < r) :
@@ -178,44 +192,13 @@ theorem mex_at_witness_cap_small (k r s : Nat) (hk : 0 < k) (hk4 : k ≤ 4)
 
 open Block
 
-private theorem boundary_block_witness (k r s m : Int) (hk : 5 ≤ k)
-    (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
-    (hm0 : 0 ≤ m) (hm : m < blockValue k 2 3 r s) :
-    ∃ w z t h, IsBlockMove k 2 3 r s w z t h ∧
-      LexLE w t 3 (max s 2) ∧ LexLE z h 3 (max s 2) ∧ blockValue k w z t h = m := by
-  rw [boundary_block_value k r s hk (by omega) (by omega), ite_eq_left hrs] at hm
-  have hcap0 := Int.le_max_left s 2
-  have hcap2 := Int.le_max_right s 2
-  by_cases hsmall : m ≤ 4
-  · exact low_witness k r s (max s 2) m hs hrs hrk hcap0
-      (by omega) hm0 hsmall (by omega) (by omega)
-  by_cases hs4 : s ≤ 4
-  · by_cases hml : m < s+5
-    · refine ⟨3,2,m-5,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
-      change blockValue k 2 3 s (m-5)=m
-      rw [boundary_block_value k s (m-5) hk (by omega) (by omega), ite_eq_left (by omega)]
-      unfold value
-      simp only [Int.max_def]
-      repeat' first | omega | split
-    · have hmr : m < r+1 := by
-        unfold value at hm
-        rw [ite_eq_left hs4, Int.max_def] at hm
-        split at hm <;> omega
-      refine ⟨1,2,r,m-1,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
-      rw [blockValue_quotientOne k 2 r (m-1) (by omega)]
-      simp only [quotientOneValue, Int.reduceEq, ite_true, ite_false]
-      repeat' first | omega | split
-  · have hms : m<s := by simpa [value, hs4] using hm
-    refine ⟨3,2,m,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
-    change blockValue k 2 3 s m=m
-    rw [boundary_block_value k s m hk (by omega) (by omega), ite_eq_left hms]
-    simp [value, show ¬ m ≤ 4 by omega]
-
 theorem mex_with_height_bound (k r s : Int) (hk : 5 ≤ k)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
-    Block.MexWithHeightBound k 2 3 r s 3 (max s 2) :=
-  ⟨fun w z t h hm => no_hit k r s w z t h (by omega) hs hrs hrk hm,
-    fun m hm0 hm => boundary_block_witness k r s m hk hs hrs hrk hm0 hm⟩
+    Block.MexWithHeightBound k 2 3 r s 3 (max s 2) := by
+  refine ⟨fun w z t h hm => no_hit k r s w z t h (by omega) hs hrs hrk hm, ?_⟩
+  intro m hm0 hm
+  simpa only [ite_eq_right (show ¬ k≤3 by omega)] using
+    initial_witness k r s m (by omega) hs hrs hrk hm0 hm
 
 theorem mex_at_witness_cap (k r s : Nat) (hk : 5 ≤ k)
     (hrs : s < r) (hrk : r < k) :
