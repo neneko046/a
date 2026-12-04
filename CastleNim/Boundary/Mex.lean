@@ -39,30 +39,20 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
   have hu : InsideBoundary k c u r := (insideBoundary_iff k c u r (by omega) (by omega) hr).2 (by omega)
   have hv : InsideBoundary k c v s := (insideBoundary_iff k c v s (by omega) (by omega) hs).2 (by omega)
   obtain ⟨hn,hw⟩ := isMex_boundaryBlockValue k c u v r s hk hc hcase hu hv huv ho
-  rw [← ea, ← eb, boundaryValueInt_eq_boundaryBlockValue k c u v r s (by omega) hr hs]
+  have H m := hits_iff k u v r s 3 c m (by omega) hr hs (by omega)
+    (boundaryValueInt k c) (boundaryBlockValue k c) True
+    (fun w z t h => boundaryValueInt_eq_boundaryBlockValue k c w z t h (by omega))
+  rw [← ea,← eb, boundaryValueInt_eq_boundaryBlockValue k c u v r s (by omega) hr hs]
   constructor
   · intro x y hm hx hy he
-    let w := x/k; let z := y/k; let t := x%k; let h := y%k
-    have ht := remainder_bounds k x (by omega)
-    have hh := remainder_bounds k y (by omega)
-    have ex : w*k+t=x := by simpa [w,t,Int.mul_comm] using quotient_remainder_eq k x
-    have ey : z*k+h=y := by simpa [z,h,Int.mul_comm] using quotient_remainder_eq k y
-    obtain ⟨hx0,hy0⟩ := IntPosition.IsMove.target_nonneg _ _ _ _ _ hm
-    rw [← ex,← ey] at hm he
-    rw [boundaryValueInt_eq_boundaryBlockValue k c w z t h (by omega) ht hh] at he
-    have hm' := (intMove_iff_isBlockMove k u v r s w z t h (by omega) hr hs ht hh).1 hm
-    have hwt := (insideBoundary_iff k c w t (by omega) (by omega) ht).2 (by omega)
-    have hzh := (insideBoundary_iff k c z h (by omega) (by omega) hh).2 (by omega)
-    exact hn ⟨w,z,t,h,⟨hwt,hzh,hm'.2.2.2.2⟩,he⟩
+    obtain ⟨w,z,t,h,hmv,hcap,hval⟩ := (H _).1 ⟨x,y,hm,fun _ => by omega,he⟩
+    exact hn ⟨w,z,t,h,(isBoundaryBlockMove_iff k c u v r s w z t h).2 ⟨hmv,hcap trivial⟩,hval⟩
   · intro m hm0 hm
     obtain ⟨w,z,t,h,hmv,he⟩ := hw m hm0 hm
-    have ht : 0≤t ∧ t<k := ⟨hmv.1.2.1,hmv.1.2.2.1⟩
-    have hh : 0≤h ∧ h<k := ⟨hmv.2.1.2.1,hmv.2.1.2.2.1⟩
-    have hmv' := (isBoundaryBlockMove_iff k c u v r s w z t h).1 hmv
-    refine ⟨w*k+t,z*k+h,(intMove_iff_isBlockMove k u v r s w z t h (by omega) hr hs ht hh).2 hmv'.1,?_,?_,?_⟩
-    · exact ((insideBoundary_iff k c w t (by omega) (by omega) ht).1 hmv.1).2
-    · exact ((insideBoundary_iff k c z h (by omega) (by omega) hh).1 hmv.2.1).2
-    · rw [boundaryValueInt_eq_boundaryBlockValue k c w z t h (by omega) ht hh,he]
+    obtain ⟨hmv,hw,hz⟩ := (isBoundaryBlockMove_iff k c u v r s w z t h).1 hmv
+    obtain ⟨x,y,hmv,hcap,hval⟩ := (H m).2 ⟨w,z,t,h,hmv,fun _ => ⟨hw,hz⟩,he⟩
+    have hc' := hcap trivial
+    exact ⟨x,y,hmv,by omega,by omega,hval⟩
 
 theorem isMex_boundaryValue (k c : Nat) (hk : 2≤k) (hc : c≤1)
     (hcase : c=0 ∨ 4≤k) (p : Nat × Nat) (hp : InsideBoard (3*k+1+c) p) :
