@@ -60,10 +60,6 @@ theorem positiveStripOffset_eq_bandOffset (p h n : Int)
   repeat' first | omega | split
 
 
-def MexAt (f : Int → Int → Int) (k t h : Int) : Prop :=
-  ChordMexAt f f k t h
-
-
 theorem onRepresentatives_comm (k : Int) (f : Int → Int → Int) (x y : Int) :
     onRepresentatives k f x y = onRepresentatives k f y x := by
   simp only [onRepresentatives, Int.min_comm, Int.max_comm]
@@ -90,12 +86,10 @@ theorem offset_add_offsets_emod (k t a b : Int) :
   onRepresentatives_add_offsets_emod k _ t a b
 
 -- Source and successor labels can differ; only their common circular normalization matters.
-theorem offsetMex_emod_iff (f g : Int → Int → Int) (k t h : Int)
+theorem chordMexAt_emod_iff (f g : Int → Int → Int) (k t h : Int)
     (hf : ∀ t a b : Int, f (t+a) (t+b) = f (t%(k+2)+a) (t%(k+2)+b))
     (hg : ∀ t a b : Int, g (t+a) (t+b) = g (t%(k+2)+a) (t%(k+2)+b)) :
-    OffsetMex k h (f t (t-h)) (fun j => g (t-h-1) (t-h-1+j)) (fun j => g (t-1) (t-1-j)) ↔
-    OffsetMex k h (f (t%(k+2)) (t%(k+2)-h))
-      (fun j => g (t%(k+2)-h-1) (t%(k+2)-h-1+j)) (fun j => g (t%(k+2)-1) (t%(k+2)-1-j)) := by
+    ChordMexAt f g k t h ↔ ChordMexAt f g k (t%(k+2)) h := by
   have hc : f t (t-h) = f (t%(k+2)) (t%(k+2)-h) := by
     simpa only [Int.add_zero, Int.sub_eq_add_neg] using hf t 0 (-h)
   have ha (j : Int) : g (t-h-1) (t-h-1+j) =
@@ -109,12 +103,7 @@ theorem offsetMex_emod_iff (f g : Int → Int → Int) (k t h : Int)
       _ = g (t+(-1)) (t+(-1-j)) := by congr 1 <;> omega
       _ = g (t%(k+2)+(-1)) (t%(k+2)+(-1-j)) := hg t (-1) (-1-j)
       _ = _ := by congr 1 <;> omega
-  simp only [OffsetMex, HitsOffset, hc, ha, hb]
-
-theorem mexAt_emod_iff (f : Int → Int → Int) (k t h : Int)
-    (hoff : ∀ t a b : Int, f (t+a) (t+b) = f (t%(k+2)+a) (t%(k+2)+b)) :
-    MexAt f k (t%(k+2)) h ↔ MexAt f k t h :=
-  (offsetMex_emod_iff f f k t h hoff hoff).symm
+  simp only [ChordMexAt, OffsetMex, HitsOffset, hc, ha, hb]
 
 theorem normalizeStrip_eq_onRepresentatives (f : Int → Int → Int) (k raw h : Int)
     (hk : 0 < k) (hhlo : 2 ≤ h) (hhhi : h ≤ k) :

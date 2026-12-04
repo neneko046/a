@@ -46,7 +46,7 @@ theorem strip_mex_four_three (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 
 
 theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4) (hq : 3 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
-    (hm : Stationary.MexAt (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
+    (hm : ChordMexAt (Stationary.offset k) (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
   by_cases he : k=4 ∧ q=3
   · obtain ⟨rfl,rfl⟩ := he
     exact strip_mex_four_three r s hs hrs hrk

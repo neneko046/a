@@ -8,9 +8,6 @@ open CastleNim
 open CastleNim.Strip
 open CastleNim.Strip.Stationary
 
-def LayerMexAt (k q t h : Int) : Prop :=
-  ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h
-
 theorem chordOffset_comm (k q x y : Int) : chordOffset k q x y=chordOffset k q y x := by
   exact onRepresentatives_comm k _ x y
 theorem chordOffset_add_period_right (k q x y : Int) : chordOffset k q x (y+(k+2))=chordOffset k q x y := by
@@ -19,7 +16,7 @@ theorem chordOffset_add_period_left (k q x y : Int) : chordOffset k q (x+(k+2)) 
   rw [chordOffset_comm k q (x+(k+2)) y,chordOffset_add_period_right,chordOffset_comm]
 
 theorem layerMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (nh : NoHit k q)
-    (hw : ∀ m, 0≤m → m<orderedChordOffset k q a b → HitsChordOffset k q a b m) : LayerMexAt k q b (b-a) := by
+    (hw : ∀ m, 0≤m → m<orderedChordOffset k q a b → HitsChordOffset k q a b m) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k b (b-a) := by
   have hv' := hv
   unfold IsValidChord at hv'
   have ha (j : Int) (hj : 2≤j) (hjh : j≤b-a) (hp : 1≤a) :
@@ -37,7 +34,7 @@ theorem layerMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (nh : No
       chordOffset k (q-1) (b-1) (y-(k+2))=orderedChordOffset k (q-1) (b-1) y := by
     rw [← chordOffset_add_period_right k (q-1),show y-(k+2)+(k+2)=y by omega]
     exact chordOffset_eq_orderedChordOffset k (q-1) _ _ (by omega) (by omega) hy'
-  simp only [LayerMexAt,ChordMexAt,OffsetMex,HitsOffset]
+  simp only [ChordMexAt,OffsetMex,HitsOffset]
   rw [show b-(b-a)=a by omega,chordOffset_comm k q b a,chordOffset_eq_orderedChordOffset k q a b (by omega) (by omega) (by omega)]
   refine ⟨?_,?_,?_⟩
   · intro j hj hjh
@@ -69,10 +66,10 @@ theorem chordOffset_add_offsets_emod (k q t u v : Int) :
     chordOffset k q (t+u) (t+v)=chordOffset k q (t%(k+2)+u) (t%(k+2)+v) := by
   exact onRepresentatives_add_offsets_emod k _ t u v
 
-theorem layerMexAt_emod_iff (k q t h : Int) : LayerMexAt k q t h ↔ LayerMexAt k q (t%(k+2)) h :=
-  offsetMex_emod_iff (chordOffset k q) (chordOffset k (q-1)) k t h (chordOffset_add_offsets_emod k q) (chordOffset_add_offsets_emod k (q-1))
+theorem layerMexAt_emod_iff (k q t h : Int) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h ↔ ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k (t%(k+2)) h :=
+  chordMexAt_emod_iff (chordOffset k q) (chordOffset k (q-1)) k t h (chordOffset_add_offsets_emod k q) (chordOffset_add_offsets_emod k (q-1))
 
-theorem layerMexAt_swap_iff (k q t h : Int) : LayerMexAt k q (t-h) (k+2-h) ↔ LayerMexAt k q t h := by
+theorem layerMexAt_swap_iff (k q t h : Int) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k (t-h) (k+2-h) ↔ ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h := by
   have hc : chordOffset k q (t-h) (t-h-(k+2-h))=chordOffset k q t (t-h) := by
     rw [show t-h-(k+2-h)=t-(k+2) by omega, ← chordOffset_add_period_right k q (t-h),
       show t-(k+2)+(k+2)=t by omega, chordOffset_comm]
@@ -84,7 +81,7 @@ theorem layerMexAt_swap_iff (k q t h : Int) : LayerMexAt k q (t-h) (k+2-h) ↔ L
   have hb (j : Int) : chordOffset k (q-1) (t-h-1) (t-h-1-j)=
       chordOffset k (q-1) (t-h-1) (t-h-1+(k+2-j)) := by
     rw [← chordOffset_add_period_right k (q-1) (t-h-1)]; congr 1 <;> omega
-  simp only [LayerMexAt,ChordMexAt,OffsetMex,HitsOffset,hc,ha,hb]
+  simp only [ChordMexAt,OffsetMex,HitsOffset,hc,ha,hb]
   constructor
   · rintro ⟨ha,hb,hw⟩
     refine ⟨?_,?_,?_⟩
@@ -102,12 +99,12 @@ theorem layerMexAt_swap_iff (k q t h : Int) : LayerMexAt k q (t-h) (k+2-h) ↔ L
       · exact Or.inl ⟨k+2-j,by omega,by omega,by simpa only [show k+2-(k+2-j)=j by omega] using he⟩
 
 theorem layerMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5≤k) (hh : 2≤h) (hh' : h≤k) (nh : NoHit k q)
-    (hw : ∀ a b m, IsValidChord k a b → 0≤m → m<orderedChordOffset k q a b → HitsChordOffset k q a b m) : LayerMexAt k q t h := by
+    (hw : ∀ a b m, IsValidChord k a b → 0≤m → m<orderedChordOffset k q a b → HitsChordOffset k q a b m) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h := by
   apply (layerMexAt_emod_iff k q t h).mpr
   let z := t%(k+2)
   have hz0 : 0≤z := Int.emod_nonneg _ (by omega)
   have hz1 : z<k+2 := Int.emod_lt_of_pos _ (by omega)
-  change LayerMexAt k q z h
+  change ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k z h
   by_cases hz : h≤z
   · have hv : IsValidChord k (z-h) z := by unfold IsValidChord; omega
     have H := layerMexAt_of_ordered k q (z-h) z hv nh (fun m hm hlt => hw _ _ m hv hm hlt)
@@ -122,7 +119,7 @@ theorem layerMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5≤k) (hh : 2≤h)
 -- Directly deliver the original OffsetMex interface; no alternative game semantics.
 theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤7)
     (hs : 0≤s) (hrs : s<r) (hrk : r<k)
-    (hm : LayerMexAt k q (q-s-3) (r-s+1)) : StripMexAt k q r s := by
+    (hm : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
   have hc := stripOffset_eq_chordOffset k q r s hk (by omega) hs hrs hrk
   apply strip_mex_of_chord_successors k q r s (chordOffset k q) (chordOffset k (q-1))
     (chordOffset_comm k (q-1)) (chordOffset_add_period_right k (q-1))
@@ -141,7 +138,7 @@ open CastleNim.Strip.Stationary
 
 -- One layer-to-layer mex theorem covers the transient and stationary transitions.
 theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
-    (hh : 2≤h) (hhk : h≤k) : LayerMexAt k q t h :=
+    (hh : 2≤h) (hhk : h≤k) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h :=
   layerMexAt_of_noHit_of_witness k q t h hk hh hhk (noHit k q hq.1) (fun a b m hv hm hlt => hitsChordOffset_of_lt k q a b m hk hq hv hm hlt)
 
 -- Exact original early-layer interface.
@@ -160,9 +157,9 @@ theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) 
 
 -- The original mature mex theorem is a specialization of the layer theorem.
 theorem periodic_mexAt (k t h : Int) (hk : 5≤k) (hh : 2≤h) (hhk : h≤k) :
-    Stationary.MexAt (Stationary.offset k) k t h := by
+    ChordMexAt (Stationary.offset k) (Stationary.offset k) k t h := by
   have H := layerMexAt k 8 t h hk (by omega) hh hhk
-  simpa only [LayerMexAt, Stationary.MexAt, ChordMexAt, show (8:Int)-1=7 by decide,
+  simpa only [ChordMexAt, show (8:Int)-1=7 by decide,
     chordOffset_eq_periodicOffset k 8 _ _ hk (by omega), chordOffset_eq_periodicOffset k 7 _ _ hk (by omega)] using H
 
 end CastleNim.Strip.Chord
@@ -194,8 +191,8 @@ def cellCertificate (k t h : Int) : Bool :=
   vs.all (fun w => decide (w ≠ v)) && (List.range v.toNat).all (fun (m : Nat) => vs.any (fun w => decide (w = (m:Int))))
 
 theorem cellCertificate_iff (k t h : Int) :
-    cellCertificate k t h = true ↔ MexAt (offset k) k t h := by
-  unfold cellCertificate MexAt ChordMexAt OffsetMex HitsOffset
+    cellCertificate k t h = true ↔ ChordMexAt (offset k) (offset k) k t h := by
+  unfold cellCertificate ChordMexAt OffsetMex HitsOffset
   simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq, List.mem_range]
   constructor
   · rintro ⟨hn,hw⟩
@@ -225,8 +222,9 @@ def certificate (k : Nat) : Bool :=
 
 theorem mex_of_certificate (k : Nat) (t h : Int) (hk : 2 ≤ k)
     (hh0 : 2 ≤ h) (hh1 : h ≤ k) (hc : certificate k = true) :
-    MexAt (offset k) k t h := by
-  apply (mexAt_emod_iff (offset k) k t h (offset_add_offsets_emod k)).1
+    ChordMexAt (offset k) (offset k) k t h := by
+  apply (chordMexAt_emod_iff (offset k) (offset k) k t h
+    (offset_add_offsets_emod k) (offset_add_offsets_emod k)).mpr
   have hz0 := Int.emod_nonneg t (show (k:Int)+2 ≠ 0 by omega)
   have hz1 := Int.emod_lt_of_pos t (show 0 < (k:Int)+2 by omega)
   unfold certificate at hc
@@ -243,7 +241,7 @@ private theorem certificate_of_small (k : Nat) (hk : 2 ≤ k) (hsmall : k ≤ 4)
   have hcases : k = 2 ∨ k = 3 ∨ k = 4 := by omega
   rcases hcases with rfl | rfl | rfl <;> decide
 
-theorem mex (k t h : Int) (hh0 : 2 ≤ h) (hh1 : h ≤ k) : MexAt (offset k) k t h := by
+theorem mex (k t h : Int) (hh0 : 2 ≤ h) (hh1 : h ≤ k) : ChordMexAt (offset k) (offset k) k t h := by
   by_cases hk : 5 ≤ k
   · exact CastleNim.Strip.Chord.periodic_mexAt k t h hk hh0 hh1
   · have hkN : 2 ≤ k.toNat := by omega

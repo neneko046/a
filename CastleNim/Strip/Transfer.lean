@@ -90,7 +90,7 @@ theorem strip_mex_of_periodic_successors (k q r s : Int)
       (stripOffset k Q R S = Stationary.offset k (Q-S-3) (Q-R-4) ∨
        (stripOffset k q r s < stripOffset k Q R S ∧
         stripOffset k q r s < Stationary.offset k (Q-S-3) (Q-R-4))))
-    (hm : Stationary.MexAt (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s :=
+    (hm : ChordMexAt (Stationary.offset k) (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s :=
   strip_mex_of_chord_successors k q r s (Stationary.offset k) (Stationary.offset k)
     (Stationary.offset_comm k) (Stationary.offset_add_period_right k)
     hq hs hrs hrk hc hcmp hm
