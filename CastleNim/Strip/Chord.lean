@@ -71,8 +71,7 @@ end CastleNim.Strip.Periodic
 namespace CastleNim.Strip.Periodic
 
 def MexAt (f : Int → Int → Int) (k t h : Int) : Prop :=
-  OffsetMex k h (f t (t-h))
-    (fun j => f (t-h-1) (t-h-1+j)) (fun j => f (t-1) (t-1-j))
+  ChordMexAt f f k t h
 
 end CastleNim.Strip.Periodic
 
