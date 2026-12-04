@@ -25,7 +25,7 @@ def laterLabel (k q p g n : Int) : Int :=
     else if p=2 then max base 6
     else base
 
-private theorem sixRidge_eq (k q p n : Int) (hp : 2≤p) (hn : 1≤n ∧ n≤4)
+private theorem sixRidge_eq (k q p n : Int) (_hq : 4≤q) (hp : 2≤p) (hn : 1≤n ∧ n≤4)
     (hk : p+6+n=k+2) :
     sixRidge q p n = (if (6:Int)=6 ∧ q-2-p<0 ∧ q+n≤7 then earlyRidgeOffset k q p
       else ridgeOffset p n (n+1)) := by
@@ -71,18 +71,18 @@ theorem laterLabel_eq (k q p g n : Int) (hq : 3≤q) (hp : 0≤p)
       split <;> omega
   rw [ite_eq_right hshort,show max g 5=g by omega]
   by_cases hq3 : q=3
-  · rw [ite_eq_left (Or.inl hq3),ite_eq_left (by omega)]; omega
+  · rw [ite_eq_left (Or.inl hq3 : q=3 ∨ n=5),ite_eq_left (show n>5 ∨ q-2-p<0 ∧ q≤3 by omega)]; omega
   by_cases hn' : n=5
-  · rw [ite_eq_left (Or.inr hn')]
+  · rw [ite_eq_left (Or.inr hn' : q=3 ∨ n=5)]
     simp (disch := omega) only [ite_eq_right]; omega
   rw [ite_eq_right (show ¬ (q=3 ∨ n=5) by omega),ite_eq_right (show ¬ (n>5 ∨ q-2-p<0 ∧ q≤3) by omega),ite_eq_right (show ¬ p=1 by omega)]
   by_cases hg6 : g=6
   · subst g
     rw [ite_eq_left (show (6:Int)=6 by rfl),ite_eq_left (show n≤4 ∧ min p (6-4)=2 by omega),show n-5+6=n+1 by omega]
-    exact sixRidge_eq k q p n (by omega) (by omega) hk
+    exact sixRidge_eq k q p n (by omega) (by omega) (by omega) hk
   rw [ite_eq_right hg6]
   by_cases hp2 : p=2
-  · rw [ite_eq_left hp2,ite_eq_left (by omega),ite_eq_right (by omega)]
+  · rw [ite_eq_left hp2,ite_eq_left (show n≤4 ∧ min p (g-4)=2 by omega),ite_eq_right (show ¬ (g=6 ∧ q-2-p<0 ∧ q+n≤7) by omega)]
     unfold ridgeOffset
     have H : p+n+n%2+(if p≤4 ∧ n≤2 then 2 else 0)=6 := by split <;> omega
     rw [H]; congr 1 <;> omega

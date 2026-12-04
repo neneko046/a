@@ -1,5 +1,4 @@
 import CastleNim.SpecExperiment
-import CastleNim.Strip.Chord
 
 namespace CastleNim.SpecExperiment
 
@@ -21,11 +20,25 @@ theorem circularLabel_eq (k q r s : Int) (hq : 2≤q) (hs : 0≤s) (hrs : s<r) (
   · rw [ite_eq_left h,ite_eq_left h]
   · rw [ite_eq_right h,ite_eq_right h]
     rw [show q-r-4=q-s-3-(r-s+1) by omega]
-    change Strip.Stationary.onRepresentatives k (fun a b => laterLabel k q a (b-a) (k+2-b)) (q-s-3) (q-s-3-(r-s+1)) = _
-    rw [← Strip.Stationary.normalizeStrip_eq_onRepresentatives _ _ _ _ (by omega) (by omega) (by omega)]
-    unfold normalizeStrip
-    dsimp only
-    congr 1 <;> omega
+    let L := k+2
+    let raw := q-s-3
+    let hgap := r-s+1
+    let z := raw % L
+    have hL : 0 < L := by dsimp [L]; omega
+    have hz0 : 0 ≤ z := Int.emod_nonneg raw (by omega)
+    have hzU : z < L := Int.emod_lt_of_pos raw hL
+    have hmod : (raw-hgap)%L = (z-hgap)%L := (Int.emod_sub_emod raw L hgap).symm
+    change laterLabel k q (min z ((raw-hgap)%L))
+      (max z ((raw-hgap)%L) - min z ((raw-hgap)%L)) (L-max z ((raw-hgap)%L)) =
+      laterLabel k q (if z<hgap then z else z-hgap)
+        (if z<hgap then L-hgap else hgap)
+        (L-(if z<hgap then z else z-hgap)-(if z<hgap then L-hgap else hgap))
+    rw [hmod, emod_centered L (z-hgap) (by dsimp [hgap,L] at *; omega) (by dsimp [hgap,L] at *; omega)]
+    by_cases hz : z<hgap
+    · simp only [ite_eq_left hz, ite_eq_left (show z-hgap<0 by omega)]
+      congr 1 <;> omega
+    · simp only [ite_eq_right hz, ite_eq_right (show ¬ z-hgap<0 by omega)]
+      congr 1 <;> omega
 
 def blockLabel (k u v r s : Int) : Int :=
   if u=1 then quotientOneValue k v r s
@@ -37,14 +50,14 @@ theorem blockLabel_eq (k u v r s : Int) (hu : 0≤u) (hs : 0≤s) (hr : r<k) :
     blockLabel k u v r s = orderedBlockValue k u v r s := by
   unfold blockLabel orderedBlockValue adjacentStripValue
   by_cases h1 : u=1
-  · rw [ite_eq_left h1,ite_eq_left h1]
-  rw [ite_eq_right h1,ite_eq_right h1]
+  · simp only [h1,ite_true]
+  simp only [h1,ite_false]
   by_cases h : v=u+1 ∧ r>s
-  · rw [ite_eq_left h,ite_eq_left h]
+  · simp only [ite_eq_left h]
     by_cases h0 : u=0
-    · rw [ite_eq_left h0,ite_eq_left h0]
-    · rw [ite_eq_right h0,ite_eq_right h0,circularLabel_eq k u r s (by omega) hs h.2 hr]
-  · rw [ite_eq_right h,ite_eq_right h]
+    · simp only [ite_eq_left h0]
+    · simp only [ite_eq_right h0, circularLabel_eq k u r s (by omega) hs h.2 hr]
+  · simp only [ite_eq_right h]
 
 def infiniteLabel (k a b : Int) : Int :=
   let x := min a b

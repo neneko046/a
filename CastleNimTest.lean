@@ -1,4 +1,5 @@
 import CastleNim.Formula
+import CastleNim.SpecPublicExperiment
 
 /-!
 # Castle Nim regression tests
@@ -50,5 +51,11 @@ private def prefixWinners (nimSum : Nat) : List Nat → List String
 #guard infiniteGrundyFormula 5 14 15 == 5
 #guard finiteGrundyFormula 3 11 7 9 == 4
 #guard infiniteGrundyFormula 3 7 9 == 4
+
+-- The proposed readable specification must compile and agree on the regressions.
+#guard sample.map (fun (k, x, y) => SpecExperiment.finiteFormula k (10^15) (x - 1) (y - 1)) == sampleGrundy
+#guard SpecExperiment.finiteFormula 2 7 5 6 == 3
+#guard SpecExperiment.finiteFormula 4 14 9 12 == 4
+#guard SpecExperiment.infiniteFormula 4 9 12 == 5
 
 end CastleNimTest
