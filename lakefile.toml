@@ -3,7 +3,7 @@ version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["CastleNim"]
 testDriver = "CastleNimTest"
-lintDriver = "batteries/runLinter"
+lintDriver = "Lint"
 
 [leanOptions]
 pp.unicode.fun = true
@@ -29,3 +29,8 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "CastleNimTest"
+
+[[lean_exe]]
+name = "Lint"
+srcDir = "scripts"
+supportInterpreter = true
