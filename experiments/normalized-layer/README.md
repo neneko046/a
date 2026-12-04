@@ -1,0 +1,9 @@
+# Coordinate-only strip layer formula
+
+The original strip formula's raw-coordinate negativity tests can be replaced, after normalization, by q-1<=p whenever the tests are active. The small-width correction k=4,q=2,r=3,s=1 is exactly k=4,q=2,p=1,g=3 in normalized coordinates. FormulaChart.lean proves the equivalence for every valid strip position. AllLayerChart.lean extends the chord correspondence to all q>=2 for k>=5, with no upper restriction on q.
+
+Local Leanlab WASM Lean 4.36.0, Node 24.11.1: FormulaChart.lean check-only 19.85 s, exit 0; AllLayerChart.lean check-only 21.07 s, exit 0. Both used cached imports and reported no errors or warnings. Original Formula, Chord and Offset blob hashes were checked against main. The two new source hashes are 05c3feecd227912d7657697e729f769e7448eea9 and de2d5217c73233a3e63aa6bc12b5219917e30686, respectively. No production formula is changed; experimental imports in the root module ensure native CI checks both results. No performance or source-size improvement has been demonstrated.
+
+Numerical test: python3 experiments/normalized-layer/test_chart.py. Valid strip positions for k=2..80 and q=2..2*(k+2)+8: 11,262,240 checks, no discrepancy. Exact support candidate tested all 707,840 valid normalized triples for k=2..80, q=2..9; 1,247 labels differ from the stationary layer, with counts q=2:662, q=3:296, q=4:146, q=5:72, q=6:71. The support predicate in the Python script is a finite-tested conjecture, not a verified theorem: two Lean proof attempts hit the default heartbeat limit; the second also left trivial small-width goals. The unverified theorem is not included in the Lean sources.
+
+Next possible use: factor the early-layer and periodic correspondence proofs through the coordinate-only chart. Do not merge the additional modules unless that reduces the production proof or otherwise provides a concrete benefit.
