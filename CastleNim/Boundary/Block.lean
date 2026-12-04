@@ -1,6 +1,5 @@
-import CastleNim.Boundary.Strip
+import CastleNim.Formula
 import CastleNim.Block.NonStrip
-import CastleNim.Strip.Initial
 
 namespace CastleNim.Finite
 open Block
@@ -20,48 +19,50 @@ def IsBoundaryBlockMove (k c u v r s w z t h : Int) : Prop :=
 def HitsBlockValue (k c u v r s m : Int) : Prop :=
   ∃ w z t h : Int, IsBoundaryBlockMove k c u v r s w z t h ∧ boundaryBlockValue k c w z t h=m
 
-theorem hitsBlockValue_iff_hitsStripValue (k c r s m : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
+/-- The boundary-strip successor image consists of an initial interval and two possible outliers. -/
+def StripValueImage (k c r s m : Int) : Prop :=
+  (0≤m ∧ m<max (3+c+s) (r+1)) ∨ (r≥2 ∧ m=k+2) ∨ (s=0 ∧ m=k+3)
+
+theorem hitsBlockValue_iff_stripValueImage (k c r s m : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
     (hs : 0≤s ∧ s≤c) (hr : s<r ∧ r<k) :
-    HitsBlockValue k c 2 3 r s m ↔ HitsStripValue k c r s m := by
+    HitsBlockValue k c 2 3 r s m ↔ StripValueImage k c r s m := by
   constructor
   · rintro ⟨w,z,t,h,⟨hw,hz,hm⟩,hv⟩
+    unfold InsideBoundary at hw hz
     unfold IsBlockShift at hm
-    rcases hm with ⟨hw1,ht,⟨hz2,hsh⟩ | hz3 | ⟨hz4,hhs⟩⟩ | ⟨hz2,hh,⟨hw1,hrt⟩ | hw2 | ⟨hw3,htr⟩⟩
-    · have hw1' : w=1 := by omega
-      have hz2' : z=2 := by omega
-      subst w; subst z; subst t
-      left; exact ⟨h,hsh,hz.2.2.1,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using hv⟩
-    · have hw1' : w=1 := by omega
-      subst w; subst z; subst t
-      right; left; exact ⟨h,hz.2.1,by unfold InsideBoundary at hz; omega,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using hv⟩
-    · unfold InsideBoundary at hz; omega
-    · have hw1' : w=1 := by omega
-      have hz2' : z=2 := by omega
-      subst w; subst z; subst h
-      right; right; left; exact ⟨t,hrt,hw.2.2.1,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using hv⟩
-    · have hz2' : z=2 := by omega
-      subst w; subst z; subst h
-      right; right; right; left
-      simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity] using hv.symm
-    · have hz2' : z=2 := by omega
-      have hw3' : w=3 := by omega
-      subst w; subst z; subst h
-      right; right; right; right
-      exact ⟨t,hw.2.1,by unfold InsideBoundary at hw; omega,htr,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using hv⟩
-  · intro h
-    unfold HitsStripValue at h
-    rcases h with ⟨a,ha,hak,he⟩ | ⟨a,ha,hac,he⟩ | ⟨a,ha,hak,he⟩ | he | ⟨a,ha,hac,har,he⟩
-    · refine ⟨1,2,r,a,?_,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using he⟩
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-    · refine ⟨1,3,r,a,?_,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using he⟩
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-    · refine ⟨1,2,a,s,?_,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using he⟩
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-    · refine ⟨2,2,0,s,?_,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using he.symm⟩
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-    · refine ⟨3,2,a,s,?_,by simpa [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, boundaryStripValue] using he⟩
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-
+    have hg : (w=1 ∧ z=2 ∧ ((t=r ∧ s≤h) ∨ (h=s ∧ r≤t))) ∨
+        (w=1 ∧ z=3 ∧ t=r) ∨ (w=2 ∧ z=2) ∨ (w=3 ∧ z=2 ∧ h=s ∧ t<r) := by omega
+    unfold StripValueImage
+    rcases hg with ⟨rfl,rfl,H⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl,rfl,H⟩ <;>
+      simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, quotientOneValue,
+        boundaryStripValue, Int.max_def] at hv ⊢ <;>
+      (repeat' first | omega | split at hv | split)
+  · intro hm
+    unfold StripValueImage at hm
+    simp only [Int.max_def] at hm
+    by_cases h0 : m=0
+    · refine ⟨2,2,0,s,?_,?_⟩
+      · unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
+      · simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity,h0]
+    by_cases hrev : m=1 ∨ (m=4 ∧ s=1)
+    · let j := if m=1 then s else 0
+      refine ⟨3,2,j,s,?_,?_⟩
+      · unfold IsBoundaryBlockMove InsideBoundary IsBlockShift
+        dsimp [j]; split <;> omega
+      · simp [boundaryBlockValue, boundaryStripValue, Int.max_def]
+        dsimp [j]; repeat' first | omega | split
+    by_cases hlo : m=2 ∨ (m=3 ∧ c=1)
+    · refine ⟨1,3,r,m-2,?_,?_⟩
+      · unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
+      · simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientOneValue]
+        repeat' first | omega | split
+    let j := if m=k+3 then 0 else if m=k+2 then 1 else m-1
+    have hj : s≤j ∧ j<r := by
+      dsimp [j]; repeat' first | omega | split | split at hm
+    refine ⟨1,2,r,j,?_,?_⟩
+    · unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
+    · simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientOneValue]
+      dsimp [j]; repeat' first | omega | split | split at hm
 
 -- The finite target restriction is exactly the original block move with a cap.
 theorem isBoundaryBlockMove_iff (k c u v r s w z t h : Int) :
@@ -94,13 +95,12 @@ private theorem nonstrip_source_value_le_two (k u v r s : Int)
 
 -- Both value functions exceed two on an accessible corrected strip target.
 private theorem strip_target_values_gt_two (k c r s : Int)
-    (hk : 2≤k) (hc : 0≤c ∧ c≤1)
-    (hr : 0≤r ∧ r<k) (hs : 0≤s ∧ s≤c ∧ s<r) :
+    (hk : 0<k) (hc : 0≤c) (hs : 0≤s) (hrs : s<r) :
     2 < blockValue k 2 3 r s ∧ 2 < boundaryStripValue c r s := by
-  rw [Strip.Initial.block_value k r s hk hr (by omega)]
-  simp [boundaryStripValue, show ¬ r≤s by omega, Strip.Initial.smallKValue,
-    Strip.Initial.value, hs.2.2, show s≤4 by omega, Int.max_def]
-  repeat' first | omega | split
+  have hn := Formula.stripOffset_nonneg k 2 r s hk
+  simp [blockValue, orderedBlockValue, adjacentStripValue, boundaryStripValue, hrs,
+    show ¬ r≤s by omega]
+  omega
 
 -- Any change accessible from a nonstrip source is above its mex.
 theorem blockValue_le_two_of_boundaryBlockValue_ne (k c u v r s w z t h : Int)
@@ -126,30 +126,17 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne (k c u v r s w z t h : Int)
         · exact hlt
         · exact False.elim (hd (by simp [blockValue, orderedBlockValue, quotientParity, boundaryStripValue, hlt, show h≤t by omega]))
       · exact False.elim (hd rfl)
+  have hsrc : (u=2 ∧ v=3 ∧ r≤s) ∨ (u=3 ∧ v=3) := by
+    unfold IsBoundaryBlockMove InsideBoundary IsBlockShift at hm
+    unfold InsideBoundary at hu hv
+    omega
+  refine ⟨nonstrip_source_value_le_two k u v r s hsrc, ?_⟩
   rcases hstrip with ⟨rfl,rfl,hlt⟩ | ⟨rfl,rfl,hlt⟩
-  · have hsrc : (u=2 ∧ v=3 ∧ r≤s) ∨ (u=3 ∧ v=3) := by
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift at hm
-      unfold InsideBoundary at hu hv
-      omega
-    have hh := hm.2.1
-    have hhc : h≤c := by unfold InsideBoundary at hh; omega
-    have hvals := strip_target_values_gt_two k c t h hk hc
-      ⟨hm.1.2.1, hm.1.2.2.1⟩ ⟨hm.2.1.2.1, hhc, hlt⟩
-    exact ⟨nonstrip_source_value_le_two k u v r s hsrc, hvals.1,
-      by simpa [boundaryBlockValue] using hvals.2⟩
-  · have hsrc : (u=2 ∧ v=3 ∧ r≤s) ∨ (u=3 ∧ v=3) := by
-      unfold IsBoundaryBlockMove InsideBoundary IsBlockShift at hm
-      unfold InsideBoundary at hu hv
-      omega
-    have ht := hm.1
-    have htc : t≤c := by unfold InsideBoundary at ht; omega
-    have hvals := strip_target_values_gt_two k c h t hk hc
-      ⟨hm.2.1.2.1, hm.2.1.2.2.1⟩ ⟨hm.1.2.1, htc, hlt⟩
-    refine ⟨nonstrip_source_value_le_two k u v r s hsrc, ?_, ?_⟩
-    · have he : blockValue k 3 2 t h = blockValue k 2 3 h t := by simp [blockValue]
-      rw [he]
-      exact hvals.1
-    · simpa [boundaryBlockValue] using hvals.2
+  · have hvals := strip_target_values_gt_two k c t h (by omega) hc.1 hm.2.1.2.1 hlt
+    simpa [boundaryBlockValue] using hvals
+  · have hvals := strip_target_values_gt_two k c h t (by omega) hc.1 hm.1.2.1 hlt
+    have he : blockValue k 3 2 t h = blockValue k 2 3 h t := by simp [blockValue]
+    simpa [boundaryBlockValue, he] using hvals
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.
 theorem isMex_boundaryBlockValue (k c u v r s : Int) (hk : 2≤k) (hc : 0≤c ∧ c≤1)
@@ -161,10 +148,13 @@ theorem isMex_boundaryBlockValue (k c u v r s : Int) (hk : 2≤k) (hc : 0≤c �
   · obtain ⟨rfl,rfl,hrs⟩ := hstrip
     have hs : 0≤s ∧ s≤c := by unfold InsideBoundary at hv; omega
     have hr : s<r ∧ r<k := ⟨hrs,hu.2.2.1⟩
-    obtain ⟨hno,hw⟩ := boundaryStripValue_mex k c r s hk hc hcase hs hr
-    have he : boundaryBlockValue k c 2 3 r s = boundaryStripValue c r s := by simp [boundaryBlockValue]
-    rw [he,hitsBlockValue_iff_hitsStripValue k c r s _ hk hc hs hr]
-    exact ⟨hno,fun m hm0 hm => (hitsBlockValue_iff_hitsStripValue k c r s m hk hc hs hr).2 (hw m hm0 hm)⟩
+    have he : boundaryBlockValue k c 2 3 r s = max (3+c+s) (r+1) := by
+      simp [boundaryBlockValue, boundaryStripValue, show ¬ r≤s by omega]
+    rw [he,hitsBlockValue_iff_stripValueImage k c r s _ hk hc hs hr]
+    constructor
+    · unfold StripValueImage; simp only [Int.max_def]; split <;> omega
+    · intro m hm0 hm
+      exact (hitsBlockValue_iff_stripValueImage k c r s m hk hc hs hr).2 (Or.inl ⟨hm0,hm⟩)
   · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c u v r s ho hstrip]
     have hn : ¬(2≤u ∧ v=u+1 ∧ s<r) := by unfold InsideBoundary at hu hv; omega
     obtain ⟨hno,hw⟩ := Block.NonStrip.mex_at_source_height k u v r s (by omega) hu.1 ho hsort
