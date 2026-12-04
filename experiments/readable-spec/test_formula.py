@@ -1,3 +1,4 @@
+"""Compare the internal strip certificate with the final public closed form."""
 def old(k,q,r,s):
     L=k+2;raw=q-s-3;h=r-s+1;z=raw%L
     p,g=(z,L-h) if z<h else (z-h,h)
@@ -15,29 +16,42 @@ def old(k,q,r,s):
         return max(b,p+n+n%2+(2 if p<=4 and n<=2 else 0))
     return b
 
-def six(q,p,n):
-    S=p+n
-    if q<=p+1 and q+n<=7:
-        return S+(2 if p==5 else 0) if q==6 else max(q+2,S+q%2)
-    return S+n%2+(2 if p<=4 and n<=2 else 0)
+def six(q, p, n):
+    if q <= p + 1 and q + n <= 7:
+        return max(q + 2, p + n + q % 2) if q <= 5 else p + n + (2 if p == 5 else 0)
+    return p + (4 if p <= 4 else n + n % 2)
 
-def new(k,q,r,s):
-    if q==2:
-        if k==2:return 0
-        if k==3:return 2*s
-        if k==4:return (1,3,2)[s]
-        return max(s+1,r-3) if s<=4 else s-4
-    L=k+2;a,b=sorted(((q-s-3)%L,(q-r-4)%L));p,g,n=a,b-a,L-b
-    if k<=3:return 1 if p==0 else 2 if k==3 and p==1 and g==2 else 0
-    if p==0:return 0
-    if k==4 and g==2 and p<=2:return p+1
-    if n>5:return n-5
-    if p==1 or g<=5:return n
-    base=n+g-5
-    if q==3 or n==5:return base
-    if g==6:return six(q,p,n)
-    if p==2:return max(base,6)
-    return base
+
+def new(k, q, r, s):
+    # CastleNim.ClosedForm.opening
+    if q <= 3:
+        if k <= 3:
+            return 2 * s if q == 2 else (1 if s == 0 else 0)
+        if k == 4:
+            return (3 if s == 1 else 1 + s // 2) if q == 2 else (3 if s == 2 else s)
+        t = s + 3 - q
+        return 0 if t == 0 else max(t, r - q - 1) if t <= 5 else t - 5
+
+    # CastleNim.ClosedForm.strip and mature
+    L = k + 2
+    a, b = sorted(((q - s - 3) % L, (q - r - 4) % L))
+    p, g, n = a, b - a, L - b
+    if k <= 3:
+        return 1 if p == 0 else 2 if k == 3 and p == 1 and g == 2 else 0
+    if p == 0:
+        return 0
+    if k == 4 and g == 2:
+        return 1 + p % 3
+    if n > 5:
+        return n - 5
+    if p == 1 or g <= 5:
+        return n
+    if n <= 4 and g == 6:
+        return six(q, p, n)
+    if n <= 4 and p == 2:
+        return max(n + g - 5, 6)
+    return n + g - 5
+
 
 if __name__=='__main__':
     count=0
