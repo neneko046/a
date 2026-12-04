@@ -1,6 +1,12 @@
 import CastleNim.Finite
 import CastleNim.Strip.Initial
 
+/-!
+# Comparison of finite and infinite games
+
+Exact boundary discrepancies of the explicit formulas and the associated Grundy nimbers.
+-/
+
 namespace CastleNim
 
 /-- The positions where truncating the board changes the infinite-board formula.
@@ -20,11 +26,11 @@ private theorem boundaryStripValue_ne_blockValue_iff (k c r s : Int)
   rw [Strip.QuotientTwo.block_value k r s hk hr (by omega)]
   unfold boundaryStripValue Strip.QuotientTwo.smallKValue Strip.QuotientTwo.value
   simp only [Int.max_def]
-  repeat' first | omega | split
+  omega
 
 private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
-    (hab : a ≤ b) (hb : b ≤ 3*k+c) :
+    (hab : a ≤ b) (hb : b ≤ 3 * k + c) :
     boundaryValueInt k c a b ≠ infiniteGrundyFormulaInt k a b ↔
       a/k=2 ∧ b/k=3 ∧ b%k<a%k ∧ a%k≤b%k+3 := by
   let u := a/k; let v := b/k; let r := a%k; let s := b%k
@@ -34,7 +40,8 @@ private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
   have eb : v*k+s=b := by simpa [v,s,Int.mul_comm] using quotient_remainder_eq k b
   have ho : LexLE u r v s := (blockCoord_le_iff_lexLE k u v r s (by omega) hr hs).1 (by omega)
   have huv : u≤v := by unfold LexLE at ho; omega
-  have hc' : LexLE v s 3 c := (blockCoord_le_iff_lexLE k v 3 s c (by omega) hs (by omega)).1 (by omega)
+  have hc' : LexLE v s 3 c :=
+    (blockCoord_le_iff_lexLE k v 3 s c (by omega) hs (by omega)).1 (by omega)
   unfold boundaryValueInt
   by_cases h : a/k=2 ∧ b/k=3
   · have h' : v=3 := h.2
@@ -56,10 +63,11 @@ private theorem boundaryValueInt_ne_infiniteGrundyFormulaInt_iff (k c a b : Int)
 
 private theorem boundaryValue_ne_infiniteGrundyFormula_iff (k c a b : Nat)
     (hk : 2 ≤ k) (hc : c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
-    (hab : a ≤ b) (hb : b < 3*k+1+c) :
+    (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
     boundaryValue k c a b ≠ infiniteGrundyFormula k a b ↔
       a/k=2 ∧ b/k=3 ∧ b%k<a%k ∧ a%k≤b%k+3 := by
-  have h := boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b (by omega) (by omega) (by omega) (by omega) (by omega)
+  have h := boundaryValueInt_ne_infiniteGrundyFormulaInt_iff k c a b
+    (by omega) (by omega) (by omega) (by omega) (by omega)
   have hnonneg := boundaryValueInt_nonneg k c a b (by omega) (by omega)
   have hn := Formula.infiniteGrundyFormulaInt_nonneg k a b (by omega)
   rw [infiniteGrundyFormula_eq_toNat]
@@ -76,26 +84,26 @@ theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : Nat)
     (ha : a < N) (hb : b < N) :
     finiteGrundyFormula k N a b ≠ infiniteGrundyFormula k a b ↔ IsBoundaryDiscrepancy k N a b := by
   have ordered (x y : Nat) (hxy : x ≤ y) (hy : y < N) :
-      finiteGrundyFormula k N x y ≠ infiniteGrundyFormula k x y ↔ IsBoundaryDiscrepancy k N x y := by
+      finiteGrundyFormula k N x y ≠ infiniteGrundyFormula k x y ↔
+        IsBoundaryDiscrepancy k N x y := by
     unfold finiteGrundyFormula IsBoundaryDiscrepancy
     rw [Nat.min_eq_left hxy,Nat.max_eq_right hxy]
     by_cases h1 : 2≤k ∧ N=3*k+1
     · rw [ite_eq_left h1]
       simp only [h1,true_or,true_and]
-      exact Finite.boundaryValue_ne_infiniteGrundyFormula_iff k 0 x y h1.1 (by omega) (by omega) hxy (by omega)
+      exact Finite.boundaryValue_ne_infiniteGrundyFormula_iff k 0 x y
+        h1.1 (by omega) (by omega) hxy (by omega)
     · by_cases h2 : 4≤k ∧ N=3*k+2
       · rw [ite_eq_right h1,ite_eq_left h2]
         simp only [h2,or_true,true_and]
-        exact Finite.boundaryValue_ne_infiniteGrundyFormula_iff k 1 x y (by omega) (by omega) (by omega) hxy (by omega)
+        exact Finite.boundaryValue_ne_infiniteGrundyFormula_iff k 1 x y
+          (by omega) (by omega) (by omega) hxy (by omega)
       · simp [h1,h2]
   by_cases hab : a≤b
   · exact ordered a b hab hb
   · rw [finiteGrundyFormula_comm k N a b, infiniteGrundyFormula_comm k a b]
     simpa only [IsBoundaryDiscrepancy,Nat.min_comm,Nat.max_comm] using ordered b a (by omega) ha
 
-end CastleNim
-
-namespace CastleNim
 theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
     (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k p) ≠
@@ -118,15 +126,6 @@ theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
   exact (finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
     p.1.isLt p.2.isLt).2 hd (Nat.cast_injective (Nimber.of.injective he))
 
-end CastleNim
-
-/-!
-# Pointwise comparison of finite and infinite games
-
-The exact boundary positions where the two games have different Grundy nimbers.
--/
-
-namespace CastleNim
 
 /-- Exact positions where the finite and infinite games have different Grundy nimbers. -/
 theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff

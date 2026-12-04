@@ -4,9 +4,9 @@ import CombinatorialGames.Game.Impartial.Grundy
 import CastleNim.Mex
 
 /-!
-# Castle Nim game graphs
+# Castle Nim game graphs and Grundy numbers
 
-The infinite and finite move graphs, their well-foundedness, and the associated impartial games.
+Well-founded move graphs and transfer of mex certificates to Grundy nimbers.
 -/
 
 namespace CastleNim
@@ -39,15 +39,6 @@ noncomputable def finiteCastleGame (k : Nat) {N : Nat} (p : Fin N × Fin N) : IG
 instance (k : Nat) {N : Nat} (p : Fin N × Fin N) : IGame.Impartial (finiteCastleGame k p) :=
   (finiteCastleGraph k N).impartial_toIGame rfl p
 
-end CastleNim
-
-/-!
-# Grundy numbers from mex certificates
-
-Transfer of natural-number mex certificates to the Grundy nimbers of well-founded game graphs.
--/
-
-namespace CastleNim
 
 theorem grundyAux_eq_of_isMex {α : Type} (graph : GameGraph α) [graph.WellFounded]
     (value : α → Nat)

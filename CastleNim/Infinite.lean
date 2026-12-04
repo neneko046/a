@@ -2,6 +2,12 @@ import CastleNim.Strip.Mex
 import CastleNim.Block.NonStrip
 import CastleNim.Grundy
 
+/-!
+# Infinite-board correctness
+
+Bounded mex witnesses and the infinite-board Grundy formula.
+-/
+
 namespace CastleNim
 
 theorem mexAtWitnessCap_infiniteGrundyFormula (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
@@ -28,18 +34,10 @@ theorem mexAtWitnessCap_infiniteGrundyFormula (k : Nat) (hk : 0 < k) (p : Nat ×
   · exact mexAtWitnessCap_swap k b a (sorted b a (by omega))
 
 theorem isMex_infiniteGrundyFormula (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
-    IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2) (infiniteGrundyFormula k p.1 p.2) :=
+    IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2)
+      (infiniteGrundyFormula k p.1 p.2) :=
   MexWithHeightBound.toIsMex k p (witnessCap k p) (mexAtWitnessCap_infiniteGrundyFormula k hk p)
 
-end CastleNim
-
-/-!
-# Infinite-board correctness and finite-board agreement
-
-The infinite-board Grundy formula and the original finite-board agreement and discrepancy results.
--/
-
-namespace CastleNim
 
 theorem grundy_infiniteCastleGame (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
     IGame.Impartial.grundy (infiniteCastleGame k p) = Nimber.of (infiniteGrundyFormula k p.1 p.2) :=
