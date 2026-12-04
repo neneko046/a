@@ -2,36 +2,95 @@ import CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Chord
 
-private theorem residual_small (q p n m : Int) (hq : 4≤q ∧ q≤8)
-    (hp : 2≤p ∧ p≤6) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
-    (hlt : m<bandOffset q p 6 n) :
-    (4≤p ∧ bandOffset (q-1) 2 (p+3) (n+1)=m) ∨
-      (3≤p ∧ bandOffset (q-1) (p-1) 6 (n+1)=m) := by
-  have hq' : q=4 ∨ q=5 ∨ q=6 ∨ q=7 ∨ q=8 := by omega
-  have hn' : n=1 ∨ n=2 ∨ n=3 ∨ n=4 := by omega
-  have hp' : p=2 ∨ p=3 ∨ p=4 ∨ p=5 ∨ p=6 := by omega
-  rcases hq' with rfl|rfl|rfl|rfl|rfl <;> rcases hn' with rfl|rfl|rfl|rfl <;>
-    rcases hp' with rfl|rfl|rfl|rfl|rfl <;>
-    simp [bandOffset, bandOffsetWithStep, stripBaseOffset, earlyRidgeOffset, Stationary.bandOffset] at hm hlt ⊢ <;> omega
+-- The first residual value is reached by the column's exceptional plateau.
+private theorem residual_first (q p n : Int) (hq : 5≤q) (hp : 4≤p)
+    (hn : 1≤n ∧ n≤4) : bandOffset (q-1) 2 (p+3) (n+1) = max 6 (p+n-1) := by
+  unfold bandOffset bandOffsetWithStep Stationary.bandOffset
+  simp (disch := omega) only [ite_eq_right, true_and]
+  split <;> omega
 
-private theorem residual_large (q p n m : Int) (hq : 4≤q ∧ q≤8)
-    (hp : 7≤p) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
-    (hlt : m<bandOffset q p 6 n) :
-    (4≤p ∧ bandOffset (q-1) 2 (p+3) (n+1)=m) ∨
-      (3≤p ∧ bandOffset (q-1) (p-1) 6 (n+1)=m) := by
-  have hq' : q=4 ∨ q=5 ∨ q=6 ∨ q=7 ∨ q=8 := by omega
-  have hn' : n=1 ∨ n=2 ∨ n=3 ∨ n=4 := by omega
-  rcases hq' with rfl|rfl|rfl|rfl|rfl <;> rcases hn' with rfl|rfl|rfl|rfl <;>
-    simp (disch := omega) [bandOffset, bandOffsetWithStep, stripBaseOffset, earlyRidgeOffset, Stationary.bandOffset] at hlt ⊢ <;> omega
+-- The early correction condition is preserved by the diagonal move.
+private theorem residual_next (q p n m : Int) (hq : 5≤q) (hp : 4≤p)
+    (hn : 1≤n ∧ n≤4) (hm : max 6 (p+n-1)<m)
+    (hlt : m<bandOffset q p 6 n) : bandOffset (q-1) (p-1) 6 (n+1)=m := by
+  have hn3 : n≤3 := by
+    by_cases h : n≤3
+    · exact h
+    ·
+      have h4 : n=4 := by omega
+      subst n
+      unfold bandOffset bandOffsetWithStep Stationary.bandOffset at hlt
+      simp (disch := omega) only [ite_eq_right, true_and] at hlt
+      omega
+  unfold bandOffset bandOffsetWithStep at hlt ⊢
+  rw [ite_eq_right (by omega : ¬ (q≤3 ∧ q-1≤p))] at hlt
+  rw [ite_eq_right (by omega : ¬ (q-1≤3 ∧ q-1-1≤p-1))]
+  by_cases he : q-1≤p ∧ q+n≤7
+  · rw [ite_eq_left (by omega : 4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7)] at hlt
+    rw [ite_eq_left (by omega : 4≤q-1 ∧ q-1-1≤p-1 ∧ (6:Int)=6 ∧ q-1+(n+1)≤7)]
+    unfold earlyRidgeOffset at hlt ⊢
+    by_cases hq5 : q=5
+    · subst q
+      simp at hlt ⊢
+      omega
+    · have hq6 : q=6 := by omega
+      subst q
+      simp at hlt ⊢
+      omega
+  · rw [ite_eq_right (by omega : ¬ (4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7))] at hlt
+    rw [ite_eq_right (by omega : ¬ (4≤q-1 ∧ q-1-1≤p-1 ∧ (6:Int)=6 ∧ q-1+(n+1)≤7))]
+    unfold Stationary.bandOffset at hlt ⊢
+    simp (disch := omega) only [ite_eq_right, true_and] at hlt ⊢
+    repeat' first | omega | split at hlt | split
 
 private theorem residual_band (q p n m : Int) (hq : 4≤q ∧ q≤8)
     (hp : 2≤p) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
     (hlt : m<bandOffset q p 6 n) :
     (4≤p ∧ bandOffset (q-1) 2 (p+3) (n+1)=m) ∨
       (3≤p ∧ bandOffset (q-1) (p-1) 6 (n+1)=m) := by
-  by_cases h : p≤6
-  · exact residual_small q p n m hq ⟨hp,h⟩ hn hm hlt
-  · exact residual_large q p n m hq (by omega) hn hm hlt
+  have hp3 : 3≤p := by
+    by_cases h : 3≤p
+    · exact h
+    ·
+      have h2 : p=2 := by omega
+      subst p
+      unfold bandOffset bandOffsetWithStep Stationary.bandOffset at hlt
+      simp (disch := omega) only [ite_eq_right, true_and] at hlt
+      omega
+  by_cases h3 : p=3
+  · subst p
+    right
+    refine ⟨by omega,?_⟩
+    by_cases h4 : q=4
+    · subst q
+      by_cases h : n≤3
+      · have hf : bandOffset 4 3 6 n = max 6 (3+n) := by
+          unfold bandOffset bandOffsetWithStep earlyRidgeOffset
+          simp (disch := omega)
+          omega
+        rw [hf] at hlt
+        omega
+      · have hn4 : n=4 := by omega
+        subst n
+        simp [bandOffset, bandOffsetWithStep, Stationary.bandOffset, stripBaseOffset] at hlt ⊢
+        omega
+    · have hq5 : 5≤q := by omega
+      unfold bandOffset bandOffsetWithStep Stationary.bandOffset at hlt ⊢
+      simp (disch := omega) only [ite_eq_right, true_and] at hlt ⊢
+      repeat' first | omega | split at hlt | split
+  have hp4 : 4≤p := by omega
+  by_cases h4 : q=4
+  · subst q
+    left
+    refine ⟨hp4,?_⟩
+    unfold bandOffset bandOffsetWithStep Stationary.bandOffset at hlt ⊢
+    unfold stripBaseOffset earlyRidgeOffset at hlt ⊢
+    simp (disch := omega) only [ite_eq_right, true_and] at hlt ⊢
+    repeat' first | omega | split at hlt | split
+  have hq5 : 5≤q := by omega
+  by_cases h : m=max 6 (p+n-1)
+  · exact Or.inl ⟨hp4,(residual_first q p n hq5 hp4 hn).trans h.symm⟩
+  · exact Or.inr ⟨hp3,residual_next q p n m hq5 hp4 hn (by omega) hlt⟩
 
 private theorem residual (k q a b m : Int) (hq : 4≤q ∧ q≤8)
     (ha : 2≤a) (hg : b-a=6) (hn : 1≤k+2-b ∧ k+2-b≤4)
