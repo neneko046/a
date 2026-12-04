@@ -3,11 +3,11 @@ import CastleNim.Arithmetic
 
 namespace CastleNim
 
-def ridgeOffset (pos n base : Int) : Int :=
-  max base (pos+n+n%2+(if pos≤4 ∧ n≤2 then 2 else 0))
-
 def stripBaseOffset (g n : Int) : Int :=
   if n ≤ 5 then n - 5 + max g 5 else n - 5
+
+def ridgeOffset (pos n base : Int) : Int :=
+  max base (pos + n + n % 2 + (if pos ≤ 4 ∧ n ≤ 2 then 2 else 0))
 
 def earlyRidgeOffset (k q p : Int) : Int :=
   if q ≤ 5 then max (q + 2) (k - 4 + q % 2)
@@ -52,7 +52,7 @@ def stripOffset (k q r s : Int) : Int :=
   let pos := if z < h then z else z - h
   let gap := if z < h then L - h else h
   let n := L - pos - gap
-  let base := if n ≤ 5 then n - 5 + max gap 5 else n - 5
+  let base := stripBaseOffset gap n
   if k ≤ 3 then
     if pos = 0 then 1
     else if k = 3 ∧ pos = 1 ∧ gap = 2 then 2 else 0
@@ -63,10 +63,9 @@ def stripOffset (k q r s : Int) : Int :=
   else if pos = 1 then n
   else if n ≤ 4 ∧ min pos (gap - 4) = 2 then
     if gap = 6 ∧ raw < 0 ∧ q + n ≤ 7 then
-      if q ≤ 5 then max (q + 2) (k - 4 + q % 2)
-      else k - 4 + (if pos = 5 then 2 else 0)
+      earlyRidgeOffset k q pos
     else
-      max base (pos + n + n % 2 + (if pos ≤ 4 ∧ n ≤ 2 then 2 else 0))
+      ridgeOffset pos n base
   else base
 
 theorem stripOffset_eq_normalized (k q r s : Int) :
