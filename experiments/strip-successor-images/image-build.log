@@ -1,0 +1,6 @@
+[cache] CastleNim.Arithmetic
+[cache] CastleNim.Formula
+[cache] CastleNim.Strip.Offset
+[cache] CastleNim.Strip.Chord
+[build] CastleNim.Strip.Image
+Build complete: 1 compiled, 4 cached.
