@@ -82,17 +82,4 @@ theorem stripOffset_eq_periodicOffset (k q r s : Int)
           show ¬ n>5 by omega, show g≤5 by omega, stripBaseOffset]
     simp [stripOffsetFromNormalized, Stationary.representativeOffset, hgap, hnn, hnot, hp, he]
 
-theorem strip_mex_of_periodic_successors (k q r s : Int)
-    (hq : 3 ≤ q) (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
-    (hc : stripOffset k q r s = Stationary.offset k (q-s-3) (q-r-4))
-    (hcmp : ∀ Q R S : Int, 2 ≤ Q → 0 ≤ S → S < R → R < k →
-      ((Q=q-1 ∧ r=R ∧ s≤S) ∨ (Q=q-1 ∧ s=S ∧ r≤R) ∨ (Q=q ∧ s=R)) →
-      (stripOffset k Q R S = Stationary.offset k (Q-S-3) (Q-R-4) ∨
-       (stripOffset k q r s < stripOffset k Q R S ∧
-        stripOffset k q r s < Stationary.offset k (Q-S-3) (Q-R-4))))
-    (hm : ChordMexAt (Stationary.offset k) (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s :=
-  strip_mex_of_chord_successors k q r s (Stationary.offset k) (Stationary.offset k)
-    (Stationary.offset_comm k) (Stationary.offset_add_period_right k)
-    hq hs hrs hrk hc hcmp hm
-
 end CastleNim.Strip

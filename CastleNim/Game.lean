@@ -43,9 +43,6 @@ theorem IntPosition.IsMove.target_nonneg (k a b a' b' : Int) (hm : IntPosition.I
 theorem IsMove.sum_lt (k : Nat) (p q : Nat × Nat) (h : IsMove k p q) :
     q.1 + q.2 < p.1 + p.2 := h.2
 
-end CastleNim
-
-namespace CastleNim
 
 def InsideBoard (N : Nat) (p : Nat × Nat) : Prop :=
   p.1 < N ∧ p.2 < N

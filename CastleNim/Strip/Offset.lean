@@ -28,9 +28,6 @@ theorem OffsetMex.transport {k h n : Int} {first second first' second' : Int →
     · exact Or.inl ⟨j,hj0,hj1,(ha j hj0 hj1 m (by omega)).mpr hv⟩
     · exact Or.inr ⟨j,hj0,hj1,(hb j hj0 hj1 m (by omega)).mpr hv⟩
 
-end CastleNim.Strip
-
-namespace CastleNim.Strip
 
 def firstSuccessorOffset (k q r j : Int) : Int :=
   stripOffset k (q-1) r (r+1-j)
@@ -67,9 +64,6 @@ theorem strip_hit_low_coord (k q r s m u : Int) (hs : 0 ≤ s)
   unfold secondSuccessorOffset
   rw [ite_eq_left (by omega : u-s+1 ≤ k-s), show s+(u-s+1)-1=u by omega, hv]
 
-end CastleNim.Strip
-
-namespace CastleNim.Strip
 
 -- Both transient and stationary transitions use the same successor geometry.
 def ChordMexAt (f g : Int → Int → Int) (k t h : Int) : Prop :=

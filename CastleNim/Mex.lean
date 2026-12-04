@@ -8,9 +8,6 @@ def IsMex {α : Type} (move : α → Prop) (value : α → Nat) (n : Nat) : Prop
   (∀ q, move q → value q ≠ n) ∧
   (∀ m, m < n → ∃ q, move q ∧ value q = m)
 
-end CastleNim
-
-namespace CastleNim
 
 def witnessCap (k : Nat) (p : Nat × Nat) : Nat :=
   let height := max p.1 p.2
@@ -43,9 +40,6 @@ theorem MexWithHeightBound.toIsMex (k : Nat) (p : Nat × Nat) (cap : Nat)
     obtain ⟨q, hmove, hvalue, _⟩ := h.2 m hm
     exact ⟨q, hmove, hvalue⟩
 
-end CastleNim
-
-namespace CastleNim
 
 theorem mexAtWitnessCap_swap (k x y : Nat)
     (h : MexAtWitnessCap k (x,y)) :
@@ -63,9 +57,6 @@ theorem mexAtWitnessCap_swap (k x y : Nat)
     · simpa only [infiniteGrundyFormula_comm] using hv
     · simpa only [hcap, Nat.max_comm] using hh
 
-end CastleNim
-
-namespace CastleNim
 
 def IntPosition.MexWithHeightBound (k a b cap : Int) : Prop :=
   (∀ c d, IntPosition.IsMove k a b c d → infiniteGrundyFormulaInt k c d ≠ infiniteGrundyFormulaInt k a b) ∧
@@ -118,9 +109,6 @@ theorem IntPosition.MexWithHeightBound.toWitnessCap (k x y : Nat) (cap : Int) (h
     MexAtWitnessCap k (x,y) :=
   IntPosition.MexWithHeightBound.toNat k x y cap (witnessCap k (x,y)) hk hc hm
 
-end CastleNim
-
-namespace CastleNim
 
 theorem finite_mex_of_height_bound (k N : Nat) (p : Nat × Nat) (cap : Nat)
     (hp : InsideBoard N p) (h : CastleNim.MexWithHeightBound k p cap)

@@ -8,7 +8,9 @@ namespace CastleNim.Strip
 
 private theorem strip_mex_of_periodic (k q r s : Int) (hk : 0 < k) (hq : 8 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) : StripMexAt k q r s := by
-  apply strip_mex_of_periodic_successors k q r s (by omega) hs hrs hrk
+  apply strip_mex_of_chord_successors k q r s (Stationary.offset k) (Stationary.offset k)
+    (Stationary.offset_comm k) (Stationary.offset_add_period_right k)
+    (by omega) hs hrs hrk
     (stripOffset_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
       (Or.inl (strip_corrections_excluded_of_seven_le k q r s (by omega)))) _
     (Stationary.mex k (q-s-3) (r-s+1) (by omega) (by omega))

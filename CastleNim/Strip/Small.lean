@@ -50,7 +50,9 @@ theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4)
   by_cases he : k=4 ∧ q=3
   · obtain ⟨rfl,rfl⟩ := he
     exact strip_mex_four_three r s hs hrs hrk
-  · apply strip_mex_of_periodic_successors k q r s hq hs hrs hrk
+  · apply strip_mex_of_chord_successors k q r s (Stationary.offset k) (Stationary.offset k)
+      (Stationary.offset_comm k) (Stationary.offset_add_period_right k)
+      hq hs hrs hrk
       (stripOffset_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
         (Or.inr ⟨hk4,by omega⟩)) _ hm
     intro Q R S hQ hS hSR hRk hmv
