@@ -28,6 +28,12 @@ Mex witnesses have height at most `H = max a b` below `3*k`, and at most `max H 
 This bound gives finite-board transfer outside the exceptional sizes.
 For the two boundary sizes, the truncated strip has its own mex certificate; the remaining positions retain their infinite-board values.
 
+## Source organization
+
+`Game`, `Formula`, `Mex`, and `Grundy` provide the definitions and transfer lemmas.
+`Block/` handles quotient coordinates and non-strip cases, `Strip/` the initial and chord-based strip proofs, and `Boundary/` the truncated-board analysis.
+`Infinite`, `Finite`, and `Comparison` assemble the final theorems.
+
 ## Build
 
 Use the pinned `lean-toolchain`.

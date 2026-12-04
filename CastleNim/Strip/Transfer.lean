@@ -1,0 +1,85 @@
+import CastleNim.Strip.Offset
+import CastleNim.Strip.Chord
+
+namespace CastleNim.Strip
+
+theorem normalized_representative_eq_offset (k raw h : Int)
+    (hk : 0 < k) (hhlo : 2 ≤ h) (hhhi : h ≤ k) :
+    normalizeStrip k raw h (fun p g _ => Stationary.representativeOffset k p (p+g)) =
+      Stationary.offset k raw (raw-h) :=
+  Stationary.normalizeStrip_eq_onRepresentatives _ k raw h hk hhlo hhhi
+
+def StripCorrectionsExcluded (k q r s : Int) : Prop :=
+  ¬ (k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1) ∧
+  ¬ (q-s-3 < 0 ∧ q ≤ 3) ∧
+  ¬ (r-s = 5 ∧ q-s-3 < 0 ∧ s ≤ 4)
+
+theorem strip_corrections_excluded_of_seven_le (k q r s : Int) (hq : 7 ≤ q) :
+    StripCorrectionsExcluded k q r s := by
+  unfold StripCorrectionsExcluded
+  omega
+
+def PeriodicFormulaApplies (k q r s : Int) : Prop :=
+  StripCorrectionsExcluded k q r s ∨ (k ≤ 4 ∧ ¬ (k=4 ∧ q=2 ∧ r=3 ∧ s=1))
+
+theorem stripOffset_eq_periodicOffset (k q r s : Int)
+    (hk : 0 < k) (hq : 2 ≤ q) (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
+    (hc : PeriodicFormulaApplies k q r s) :
+    stripOffset k q r s = Stationary.offset k (q-s-3) (q-r-4) := by
+  rw [show q-r-4=q-s-3-(r-s+1) by omega,
+    ← normalized_representative_eq_offset k _ _ hk (by omega) (by omega)]
+  let L := k+2
+  let raw := q-s-3
+  let h := r-s+1
+  let z := raw%L
+  let p := if z<h then z else z-h
+  let g := if z<h then L-h else h
+  let n := L-p-g
+  have hz0 : 0 ≤ z := Int.emod_nonneg raw (by dsimp [L]; omega)
+  have hz1 : z < L := Int.emod_lt_of_pos raw (by dsimp [L]; omega)
+  have hg : 2 ≤ g ∧ g ≤ k := by dsimp [g,L,h]; split <;> omega
+  have hn : n ≤ k := by
+    by_cases hz : z<h <;> simp only [n,p,g,hz,ite_true,ite_false,L] <;> dsimp [h] <;> omega
+  have hnot : ¬ (k=4 ∧ q=2 ∧ r=3 ∧ s=1) := hc.elim And.left And.right
+  have hspecial : ¬ (g=6 ∧ raw<0 ∧ q+n≤7) := by
+    rintro ⟨hg6, hraw, hqn⟩
+    rcases hc with hc | ⟨hk4,_⟩
+    · have hw : z = raw+L := emod_negative L raw (by dsimp [raw,L]; omega) hraw
+      have hz : ¬ z<h := by dsimp [raw,L,h] at hw ⊢; omega
+      have hg' : g=h := ite_eq_right hz
+      have hn' : n=s-q+3 := by
+        dsimp [n,p,g]
+        rw [ite_eq_right hz,ite_eq_right hz,hw]
+        dsimp [raw,L,h]
+        omega
+      apply hc.2.2
+      dsimp [raw,h] at hg' hraw
+      omega
+    · omega
+  change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
+    (stripPositiveOffset k q raw p g n) = Stationary.representativeOffset k p (p+g)
+  have hgap : p+g-p=g := by omega
+  have hnn : k+2-(p+g)=n := by dsimp [n,L]; omega
+  have hp0 : 0 ≤ p := by dsimp [p]; split <;> omega
+  have hn0 : 0 < n := by
+    by_cases hz : z<h <;> simp only [n,p,g,hz,ite_true,ite_false,L] <;> omega
+  by_cases hp : p=0
+  · simp [stripOffsetFromNormalized, Stationary.representativeOffset, hnot, hp]
+  · have he : stripPositiveOffset k q raw p g n = Stationary.bandOffset p g n := by
+      unfold stripPositiveOffset
+      simp only [hspecial, ite_false]
+      rcases hc with hc | ⟨hk4,_⟩
+      · have he : ¬ (raw<0 ∧ q≤3) := hc.2.1
+        have h := Stationary.positiveStripOffset_eq_bandOffset p g n (by omega) hg.1 hn0
+        unfold positiveStripOffset at h ⊢
+        simp only [he, or_false]
+        exact h
+      · have hb : (if n≤5 then n-5+max g 5 else n-5)=n := by
+          rw [ite_eq_left (by omega),show max g 5=5 by omega]
+          omega
+        have hr : ¬ (n≤4 ∧ min p (g-4)=2) := by omega
+        simp [positiveStripOffset, Stationary.bandOffset, hb, hr, hp,
+          show ¬ n>5 by omega, show g≤5 by omega, stripBaseOffset]
+    simp [stripOffsetFromNormalized, Stationary.representativeOffset, hgap, hnn, hnot, hp, he]
+
+end CastleNim.Strip

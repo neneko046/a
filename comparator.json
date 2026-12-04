@@ -1,6 +1,6 @@
 {
   "challenge_module": "Challenge",
-  "solution_module": "CastleNim.Correctness.Comparison",
+  "solution_module": "CastleNim.Comparison",
   "theorem_names": [
     "CastleNim.grundy_infiniteCastleGame",
     "CastleNim.grundy_finiteCastleGame_eq_infiniteGrundyFormula",

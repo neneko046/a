@@ -1,4 +1,4 @@
-import CastleNim.Formula.Value
+import CastleNim.Formula
 import CastleNim.Block.Coordinates
 
 namespace CastleNim.Block

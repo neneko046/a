@@ -1,6 +1,6 @@
 import CastleNim.Block.Move
 import CastleNim.Block.Value
-import CastleNim.Mex.Transfer
+import CastleNim.Mex
 
 namespace CastleNim.Block
 
