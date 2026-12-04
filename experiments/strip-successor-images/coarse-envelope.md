@@ -1,0 +1,5 @@
+# Coarse exceptional label envelope
+
+The previous six-way classification is replaced by five classes. ExceptionalValue merges the plateau and ridge using lower bounds and a conditional upper bound away from the ridge. The independent overlap lemma forces any common candidate value in the source and target envelopes onto a valid ridge diagonal. The unit-step theorem then excludes equality of the actual labels. No changes to coverage or public formula.
+
+Python sweep k=5..60, q=3..10: 301952 chords, 13675760 transitions, 1872 envelope overlaps, all ridge diagonals. Lean WASM check-only, imports cached, Node 24.11.1, exit 0: previous 90 lines / 26.79 s, five-class inline variant 85 lines / 31.72 s, extracted overlap lemma 95 lines / 34.18 s / 2127500 KiB. These are single runs including startup, not reliable native performance benchmarks. This is a mathematical decomposition, not a measured performance win. The previous baseline passed both push CI checks. Full native checks for this revision are pending.

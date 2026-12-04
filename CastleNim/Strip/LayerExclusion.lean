@@ -4,31 +4,30 @@ namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
 open CastleNim.Strip.Stationary
 
-private theorem ridge_bounds (q p n : Int) (hq : 4≤q) (hp : 2≤p) (hn : 1≤n) (hn4 : n≤4) :
-    6≤invariantRidge (p+n) (q+n) n ∧ p+n≤invariantRidge (p+n) (q+n) n ∧
-    (5≤q ∧ 4≤p → 7≤invariantRidge (p+n) (q+n) n) := by
-  unfold invariantRidge
-  repeat' first | omega | split
+/-- Exceptional labels need bounds, not their exact values. -/
+def ExceptionalValue (q p h n m : Int) : Prop :=
+  4≤q ∧ 2≤p ∧ 6≤h ∧ n≤4 ∧ (p=2 ∨ h=6) ∧
+  6≤m ∧ p+n≤m ∧ h+n-5≤m ∧ (5≤q ∧ 4≤p → 7≤m) ∧
+  (h≠6 → m≤max 6 (h+n-5))
 
--- All ordinary cases are affine, and ridge bounds replace its internal formula.
 def ValueCases (q p h n m : Int) : Prop :=
   (p=0 ∧ m=0) ∨
   (1≤p ∧ 5<n ∧ m=n-5) ∨
   (1≤p ∧ n≤5 ∧ (h≤5 ∨ p=1 ∧ 3≤q) ∧ m=n) ∨
   (1≤p ∧ n≤5 ∧ 6≤h ∧ m=h+n-5 ∧ ((q≤3 ∧ q-1≤p) ∨ (2≤p ∧ (h≠6 ∨ 5≤n) ∧ (p≠2 ∨ 5≤n)))) ∨
-  (4≤q ∧ p=2 ∧ 7≤h ∧ n≤4 ∧ m=max (h+n-5) 6) ∨
-  (4≤q ∧ 2≤p ∧ h=6 ∧ n≤4 ∧ 6≤m ∧ p+n≤m ∧ (5≤q ∧ 4≤p → 7≤m) ∧ m=invariantRidge (p+n) (q+n) n)
+  ExceptionalValue q p h n m
 
 private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) (hh : 2≤h) (hn : 1≤n) :
     ValueCases q p h n (bandOffset q p h n) := by
   by_cases hr : 4≤q ∧ 2≤p ∧ h=6 ∧ n≤4
-  · have H := ridge_bounds q p n hr.1 hr.2.1 hn hr.2.2.2
-    have E : bandOffset q p h n = invariantRidge (p+n) (q+n) n := by
+  · have E : bandOffset q p h n = invariantRidge (p+n) (q+n) n := by
       rw [hr.2.2.1]
       exact ridge_invariant q p n hr.1 hr.2.1 ⟨hn,hr.2.2.2⟩
     rw [E]
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hr.1,hr.2.1,hr.2.2.1,hr.2.2.2,H.1,H.2.1,H.2.2,rfl⟩))))
-  · unfold ValueCases bandOffset bandOffsetWithStep
+    right; right; right; right
+    unfold ExceptionalValue invariantRidge
+    repeat' first | omega | split
+  · unfold ValueCases ExceptionalValue bandOffset bandOffsetWithStep
     by_cases hb : q≤3 ∧ q-1≤p
     · rw [ite_eq_left hb]
       unfold stripBaseOffset
@@ -57,34 +56,40 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
           · rw [ite_eq_right hs,ite_eq_right (by omega : ¬(h=6 ∧ n≤4))]
             by_cases hc : p=2 ∧ n≤4
             · rw [ite_eq_left hc]
-              exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,hc.1,by omega,hc.2,by omega⟩))))
+              right; right; right; right
+              omega
             · rw [ite_eq_right hc]
               exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by omega,by omega,by omega⟩⟩)))
 
-/-- Separate labels in ordered coordinates, using the same coarse value partition for every move. -/
-theorem noHit (k q : Int) (hq : 3≤q) : NoHit k q := by
-  intro a b x y hv hm he
+/-- The arithmetic envelope can overlap only on a valid ridge diagonal. -/
+private theorem overlap (k q a b x y m : Int) (hq : 3≤q)
+    (hv : IsValidChord k a b) (hm : IsChordMove k a b x y)
+    (A : ValueCases q a (b-a) (k+2-b) m)
+    (B : ValueCases (q-1) x (y-x) (k+2-y) m) :
+    x=a-1 ∧ y=b-1 ∧ b-a=6 ∧ y-x=6 ∧ 5≤q ∧ 3≤a ∧ 1≤k+2-b ∧ k+2-b≤3 := by
   unfold IsValidChord at hv
   unfold IsChordMove at hm
+  unfold ValueCases ExceptionalValue at A B
+  rcases hm with H|H|H|H <;> rcases A with A|A|A|A|A <;>
+    rcases B with B|B|B|B|B <;> omega
+
+/-- Exclusion follows from geometric overlap and the unit-step ridge invariant. -/
+theorem noHit (k q : Int) (hq : 3≤q) : NoHit k q := by
+  intro a b x y hv hm he
+  have hv' := hv
+  have hm' := hm
+  unfold IsValidChord at hv'
+  unfold IsChordMove at hm'
+  have A := valueCases_bandOffset q a (b-a) (k+2-b) (by omega) (by omega) (by omega) (by omega)
   have hx : 0≤x := by omega
   have hg : 2≤y-x := by omega
   have hn : 1≤k+2-y := by omega
-  rw [orderedChordOffset_eq_bandOffset, orderedChordOffset_eq_bandOffset] at he
-  have A := valueCases_bandOffset q a (b-a) (k+2-b) (by omega) (by omega) (by omega) (by omega)
   have B := valueCases_bandOffset (q-1) x (y-x) (k+2-y) (by omega) hx hg hn
+  rw [orderedChordOffset_eq_bandOffset, orderedChordOffset_eq_bandOffset] at he
   rw [he] at B
-  unfold ValueCases at A B
-  rcases hm with H|H|H|H <;> rcases A with A|A|A|A|A|A <;>
-    rcases B with B|B|B|B|B|B <;> try omega
-  all_goals
-    have hdiag : x=a-1 ∧ y=b-1 := by omega
-    have Hstep := invariantRidge_adjacent (a+(k+2-b)) (q+(k+2-b)) (k+2-b)
-      (by omega) (by omega) (by omega)
-    rcases A with ⟨_,_,_,_,_,_,_,ha⟩
-    rcases B with ⟨_,_,_,_,_,_,_,hb⟩
-    rw [hdiag.1,show k+2-y=k+2-b+1 by omega,
-      show a-1+(k+2-b+1)=a+(k+2-b) by omega,
-      show q-1+(k+2-b+1)=q+(k+2-b) by omega] at hb
-    omega
+  obtain ⟨hdx,hdy,hgap,hgap',hq5,ha,hn1,hn3⟩ := overlap k q a b x y _ hq hv hm A B
+  have Hne := ridge_diagonal_ne q a (k+2-b) hq5 ha ⟨hn1,hn3⟩
+  rw [hgap,hgap',hdx,hdy,show k+2-(b-1)=k+2-b+1 by omega] at he
+  exact Hne he
 
 end CastleNim.Strip.Chord.Direct
