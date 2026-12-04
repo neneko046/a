@@ -4,74 +4,59 @@ namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
 open CastleNim.Strip.Stationary
 
+/-- The ordinary label is a clipped affine function. -/
+def baseline (q p h n : Int) : Int :=
+  if p=0 then 0 else if 5<n then n-5 else
+    n + (if p=1 ∧ 3≤q then 0 else max 0 (h-5))
+
+def exceptional (q p h n : Int) : Prop :=
+  4≤q ∧ 2≤p ∧ 6≤h ∧ n≤4 ∧ (h=6 ∨ p=2 ∧ h+n<11)
+
 /-- Exceptional labels need bounds, not their exact values. -/
 def ExceptionalValue (q p h n m : Int) : Prop :=
-  4≤q ∧ 2≤p ∧ 6≤h ∧ n≤4 ∧ (p=2 ∨ h=6) ∧
-  6≤m ∧ p+n≤m ∧ h+n-5≤m ∧ (5≤q ∧ 4≤p → 7≤m) ∧
-  (h≠6 → m≤max 6 (h+n-5))
+  exceptional q p h n ∧ 6≤m ∧ p+n≤m ∧ h+n-5≤m ∧
+  (5≤q ∧ 4≤p → 7≤m) ∧ (h≠6 → m=6)
 
 def ValueCases (q p h n m : Int) : Prop :=
-  (p=0 ∧ m=0) ∨
-  (1≤p ∧ 5<n ∧ m=n-5) ∨
-  (1≤p ∧ n≤5 ∧ (h≤5 ∨ p=1 ∧ 3≤q) ∧ m=n) ∨
-  (1≤p ∧ n≤5 ∧ 6≤h ∧ m=h+n-5 ∧ ((q≤3 ∧ q-1≤p) ∨ (2≤p ∧ (h≠6 ∨ 5≤n) ∧ (p≠2 ∨ 5≤n)))) ∨
-  ExceptionalValue q p h n m
+  (¬ exceptional q p h n ∧ m=baseline q p h n) ∨ ExceptionalValue q p h n m
+
+private theorem baseline_eq (q p h n : Int) (hq : 2≤q) (hp : 0≤p)
+    (hh : 2≤h) (hn : 1≤n) (he : ¬ exceptional q p h n) :
+    bandOffset q p h n = baseline q p h n := by
+  unfold exceptional at he
+  unfold bandOffset bandOffsetWithStep baseline stripBaseOffset Stationary.bandOffset
+  repeat' first | omega | split
 
 private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) (hh : 2≤h) (hn : 1≤n) :
     ValueCases q p h n (bandOffset q p h n) := by
-  by_cases hr : 4≤q ∧ 2≤p ∧ h=6 ∧ n≤4
-  · have E : bandOffset q p h n = invariantRidge (p+n) (q+n) n := by
-      rw [hr.2.2.1]
-      exact ridge_invariant q p n hr.1 hr.2.1 ⟨hn,hr.2.2.2⟩
-    rw [E]
-    right; right; right; right
-    unfold ExceptionalValue invariantRidge
-    repeat' first | omega | split
-  · unfold ValueCases ExceptionalValue bandOffset bandOffsetWithStep
-    by_cases hb : q≤3 ∧ q-1≤p
-    · rw [ite_eq_left hb]
-      unfold stripBaseOffset
-      by_cases hf : 5<n
-      · rw [ite_eq_right (by omega : ¬n≤5)]
-        exact Or.inr (Or.inl ⟨by omega,hf,rfl⟩)
-      · rw [ite_eq_left (by omega : n≤5)]
-        by_cases hs : h≤5
-        · rw [show max h 5=5 by omega]
-          exact Or.inr (Or.inr (Or.inl ⟨by omega,by omega,Or.inl hs,by omega⟩))
-        · rw [show max h 5=h by omega]
-          exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inl hb⟩)))
-    · rw [ite_eq_right hb,ite_eq_right (by omega : ¬(4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7))]
-      unfold Stationary.bandOffset
-      by_cases hz : p=0
-      · rw [ite_eq_left hz]
-        exact Or.inl ⟨hz,rfl⟩
-      · rw [ite_eq_right hz]
-        by_cases hf : 5<n
-        · rw [ite_eq_left hf]
-          exact Or.inr (Or.inl ⟨by omega,hf,rfl⟩)
-        · rw [ite_eq_right hf]
-          by_cases hs : p=1 ∨ h≤5
-          · rw [ite_eq_left hs]
-            exact Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,rfl⟩))
-          · rw [ite_eq_right hs,ite_eq_right (by omega : ¬(h=6 ∧ n≤4))]
-            by_cases hc : p=2 ∧ n≤4
-            · rw [ite_eq_left hc]
-              right; right; right; right
-              omega
-            · rw [ite_eq_right hc]
-              exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inr ⟨by omega,by omega,by omega⟩⟩)))
+  by_cases he : exceptional q p h n
+  · right
+    refine ⟨he,?_⟩
+    unfold exceptional at he
+    by_cases hr : h=6
+    · subst h
+      rw [ridge_invariant q p n (by omega) (by omega) (by omega)]
+      unfold invariantRidge
+      repeat' first | omega | split
+    · unfold bandOffset bandOffsetWithStep Stationary.bandOffset
+      simp (disch := omega) only [ite_eq_right, ite_eq_left]
+      omega
+  · exact Or.inl ⟨he,baseline_eq q p h n hq hp hh hn he⟩
 
 /-- The arithmetic envelope can overlap only on a valid ridge diagonal. -/
-private theorem overlap (k q a b x y m : Int) (hq : 3≤q)
+private theorem overlap (k q a b x y m : Int) (_hq : 3≤q)
     (hv : IsValidChord k a b) (hm : IsChordMove k a b x y)
     (A : ValueCases q a (b-a) (k+2-b) m)
     (B : ValueCases (q-1) x (y-x) (k+2-y) m) :
     x=a-1 ∧ y=b-1 ∧ b-a=6 ∧ y-x=6 ∧ 5≤q ∧ 3≤a ∧ 1≤k+2-b ∧ k+2-b≤3 := by
   unfold IsValidChord at hv
   unfold IsChordMove at hm
-  unfold ValueCases ExceptionalValue at A B
-  rcases hm with H|H|H|H <;> rcases A with A|A|A|A|A <;>
-    rcases B with B|B|B|B|B <;> omega
+  unfold ValueCases at A B
+  rcases hm with H|H|H|H <;> rcases A with ⟨hA,A⟩|A <;> rcases B with ⟨hB,B⟩|B <;>
+    (try unfold exceptional at hA) <;> (try unfold exceptional at hB) <;>
+    (try unfold ExceptionalValue exceptional at A) <;> (try unfold ExceptionalValue exceptional at B) <;>
+    (try unfold baseline at A) <;> (try unfold baseline at B) <;>
+    repeat' first | split at A | split at B | omega
 
 /-- Exclusion follows from geometric overlap and the unit-step ridge invariant. -/
 theorem noHit (k q : Int) (hq : 3≤q) : NoHit k q := by
