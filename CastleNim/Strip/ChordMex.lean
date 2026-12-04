@@ -126,29 +126,6 @@ theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) 
   have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
   omega
 
--- Directly deliver the original OffsetMex interface; no alternative game semantics.
-theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q)
-    (hs : 0≤s) (hrs : s<r) (hrk : r<k)
-    (hm : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
-  have hc := stripOffset_eq_chordOffset k q r s hk (by omega) hs hrs hrk
-  apply strip_mex_of_chord_successors k q r s (chordOffset k q) (chordOffset k (q-1))
-    (chordOffset_comm k (q-1)) (chordOffset_add_period_right k (q-1))
-    (by omega) hs hrs hrk hc _ hm
-  intro Q R S hQ hS hSR hRk hmv
-  rcases hmv with h | h | h
-  · rw [h.1]
-    exact Or.inl (stripOffset_eq_chordOffset k (q-1) R S hk (by omega) hS hSR hRk)
-  · rw [h.1]
-    exact Or.inl (stripOffset_eq_chordOffset k (q-1) R S hk (by omega) hS hSR hRk)
-  · rw [h.1, ← h.2]
-    rw [stripOffset_eq_chordOffset k q s S hk (by omega) hS (by omega) (by omega), hc]
-    by_cases hq7 : q≤7
-    · exact chordOffset_eq_or_lt_of_same_layer_move k q r s S hk ⟨hq,hq7⟩ hS (by omega) hrs hrk
-    · exact Or.inl (by rw [chordOffset_eq_periodicOffset k q _ _ hk (by omega),
-        chordOffset_eq_periodicOffset k (q-1) _ _ hk (by omega)])
-
-open CastleNim.Strip.Stationary
-
 -- One layer-to-layer mex theorem covers all transitions.
 theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q)
     (hh : 2≤h) (hhk : h≤k) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h := by
@@ -162,11 +139,6 @@ theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q)
     simpa only [ChordMexAt, chordOffset_eq_periodicOffset k q _ _ hk (by omega),
       chordOffset_eq_periodicOffset k (q-1) _ _ hk (by omega)] using H
 
--- Direct strip mex at every layer after the initial one.
-theorem stripMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q)
-    (hs : 0≤s) (hrs : s<r) (hrk : r<k) : StripMexAt k q r s :=
-  stripMexAt_of_layerMexAt k q r s hk hq hs hrs hrk (layerMexAt k q _ _ hk (by omega) (by omega) (by omega))
-
 -- The original mature mex theorem is a specialization of the layer theorem.
 theorem periodic_mexAt (k t h : Int) (hk : 5≤k) (hh : 2≤h) (hhk : h≤k) :
     ChordMexAt (Stationary.offset k) (Stationary.offset k) k t h := by
@@ -178,14 +150,14 @@ end CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Stationary
 
-def successorOffsets (k t h : Int) : List Int :=
-  (List.range (h-1).toNat).map (fun (i : Nat) => offset k (t-h-1) (t-h-1+(i:Int)+2)) ++
-  (List.range (k-h+1).toNat).map (fun (i : Nat) => offset k (t-1) (t-1-((i:Int)+h)))
+def successorOffsets (g : Int → Int → Int) (k t h : Int) : List Int :=
+  (List.range (h-1).toNat).map (fun (i : Nat) => g (t-h-1) (t-h-1+(i:Int)+2)) ++
+  (List.range (k-h+1).toNat).map (fun (i : Nat) => g (t-1) (t-1-((i:Int)+h)))
 
-theorem mem_successorOffsets_iff (k t h m : Int) :
-    m ∈ successorOffsets k t h ↔
-      (∃ j : Int, 2 ≤ j ∧ j ≤ h ∧ offset k (t-h-1) (t-h-1+j) = m) ∨
-      (∃ j : Int, h ≤ j ∧ j ≤ k ∧ offset k (t-1) (t-1-j) = m) := by
+theorem mem_successorOffsets_iff (g : Int → Int → Int) (k t h m : Int) :
+    m ∈ successorOffsets g k t h ↔
+      (∃ j : Int, 2 ≤ j ∧ j ≤ h ∧ g (t-h-1) (t-h-1+j) = m) ∨
+      (∃ j : Int, h ≤ j ∧ j ≤ k ∧ g (t-1) (t-1-j) = m) := by
   simp only [successorOffsets, List.mem_append, List.mem_map, List.mem_range]
   constructor
   · rintro (⟨i,hi,he⟩ | ⟨i,hi,he⟩)
@@ -197,70 +169,196 @@ theorem mem_successorOffsets_iff (k t h m : Int) :
     · refine Or.inr ⟨(j-h).toNat,by omega,?_⟩
       rw [← he]; congr 1 <;> omega
 
-def cellCertificate (k t h : Int) : Bool :=
-  let v := offset k t (t-h)
-  let vs := successorOffsets k t h
+def cellCertificate (f g : Int → Int → Int) (k t h : Int) : Bool :=
+  let v := f t (t-h)
+  let vs := successorOffsets g k t h
   vs.all (fun w => decide (w ≠ v)) && (List.range v.toNat).all (fun (m : Nat) => vs.any (fun w => decide (w = (m:Int))))
 
-theorem cellCertificate_iff (k t h : Int) :
-    cellCertificate k t h = true ↔ ChordMexAt (offset k) (offset k) k t h := by
+theorem cellCertificate_iff (f g : Int → Int → Int) (k t h : Int) :
+    cellCertificate f g k t h = true ↔ ChordMexAt f g k t h := by
   unfold cellCertificate ChordMexAt OffsetMex HitsOffset
   simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq, List.mem_range]
   constructor
   · rintro ⟨hn,hw⟩
     refine ⟨?_,?_,?_⟩
     · intro j hj0 hj1 he
-      exact hn _ ((mem_successorOffsets_iff k t h _).2 (Or.inl ⟨j,hj0,hj1,rfl⟩)) he
+      exact hn _ ((mem_successorOffsets_iff g k t h _).2 (Or.inl ⟨j,hj0,hj1,rfl⟩)) he
     · intro j hj0 hj1 he
-      exact hn _ ((mem_successorOffsets_iff k t h _).2 (Or.inr ⟨j,hj0,hj1,rfl⟩)) he
+      exact hn _ ((mem_successorOffsets_iff g k t h _).2 (Or.inr ⟨j,hj0,hj1,rfl⟩)) he
     · intro m hm0 hm
       obtain ⟨w,hw,he⟩ := hw m.toNat (by omega)
       have hc : (m.toNat:Int) = m := by omega
       rw [hc] at he
       rw [he] at hw
-      exact (mem_successorOffsets_iff k t h m).1 hw
+      exact (mem_successorOffsets_iff g k t h m).1 hw
   · rintro ⟨ha,hb,hw⟩
     constructor
     · intro w hn he
       rw [he] at hn
-      rcases (mem_successorOffsets_iff k t h _).1 hn with ⟨j,h0,h1,he'⟩ | ⟨j,h0,h1,he'⟩
+      rcases (mem_successorOffsets_iff g k t h _).1 hn with ⟨j,h0,h1,he'⟩ | ⟨j,h0,h1,he'⟩
       · exact ha j h0 h1 he'
       · exact hb j h0 h1 he'
     · intro m hm
-      exact ⟨m,(mem_successorOffsets_iff k t h (m:Int)).2 (hw m (by omega) (by omega)),rfl⟩
+      exact ⟨m,(mem_successorOffsets_iff g k t h (m:Int)).2 (hw m (by omega) (by omega)),rfl⟩
 
-def certificate (k : Nat) : Bool :=
-  (List.range (k+2)).all (fun (t : Nat) => (List.range (k-1)).all (fun (i : Nat) => cellCertificate k t ((i:Int)+2)))
+def certificate (f g : Int → Int → Int) (k : Nat) : Bool :=
+  (List.range (k+2)).all (fun (t : Nat) => (List.range (k-1)).all (fun (i : Nat) => cellCertificate f g k t ((i:Int)+2)))
 
-theorem mex_of_certificate (k : Nat) (t h : Int) (hk : 2 ≤ k)
-    (hh0 : 2 ≤ h) (hh1 : h ≤ k) (hc : certificate k = true) :
-    ChordMexAt (offset k) (offset k) k t h := by
-  apply (chordMexAt_emod_iff (offset k) (offset k) k t h
-    (offset_add_offsets_emod k) (offset_add_offsets_emod k)).mpr
+theorem mex_of_certificate (f g : Int → Int → Int) (k : Nat) (t h : Int) (hk : 2 ≤ k)
+    (hh0 : 2 ≤ h) (hh1 : h ≤ k)
+    (hf : ∀ t a b : Int, f (t+a) (t+b) = f (t%(k+2)+a) (t%(k+2)+b))
+    (hg : ∀ t a b : Int, g (t+a) (t+b) = g (t%(k+2)+a) (t%(k+2)+b))
+    (hc : certificate f g k = true) :
+    ChordMexAt f g k t h := by
+  apply (chordMexAt_emod_iff f g k t h hf hg).mpr
   have hz0 := Int.emod_nonneg t (show (k:Int)+2 ≠ 0 by omega)
   have hz1 := Int.emod_lt_of_pos t (show 0 < (k:Int)+2 by omega)
   unfold certificate at hc
   simp only [List.all_eq_true,List.mem_range] at hc
   have hp := hc (t%((k:Int)+2)).toNat (by omega) (h-2).toNat (by omega)
-  apply (cellCertificate_iff _ _ _).1
+  apply (cellCertificate_iff _ _ _ _ _).1
   have he : ((t%((k:Int)+2)).toNat:Int) = t%((k:Int)+2) := by omega
   have hh : ((h-2).toNat:Int)+2 = h := by omega
   simpa only [he,hh] using hp
 
 
-private theorem certificate_of_small (k : Nat) (hk : 2 ≤ k) (hsmall : k ≤ 4) :
-    certificate k = true := by
-  have hcases : k = 2 ∨ k = 3 ∨ k = 4 := by omega
-  rcases hcases with rfl | rfl | rfl <;> decide
-
-theorem mex (k t h : Int) (hh0 : 2 ≤ h) (hh1 : h ≤ k) : ChordMexAt (offset k) (offset k) k t h := by
-  by_cases hk : 5 ≤ k
-  · exact CastleNim.Strip.Chord.periodic_mexAt k t h hk hh0 hh1
-  · have hkN : 2 ≤ k.toNat := by omega
-    have hsmall : k.toNat ≤ 4 := by omega
-    have hcast : (k.toNat:Int) = k := by omega
-    have hm := mex_of_certificate k.toNat t h hkN hh0 (by omega)
-      (certificate_of_small k.toNat hkN hsmall)
-    simpa only [hcast] using hm
-
 end CastleNim.Strip.Stationary
+
+namespace CastleNim.Strip
+open Stationary
+
+-- The small-width chart has only one transient label.
+def smallOrderedOffset (k q a b : Int) : Int :=
+  stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b=4) (k+2-b)
+
+def smallChordOffset (k q : Int) : Int → Int → Int :=
+  onRepresentatives k (smallOrderedOffset k q)
+
+private theorem smallChordOffset_eq_of_ne_two (k q : Int) (hq : q≠2) :
+    smallChordOffset k q = smallChordOffset k 4 := by
+  funext x y
+  unfold smallChordOffset onRepresentatives smallOrderedOffset
+  simp [hq]
+
+private theorem stripOffset_eq_smallChordOffset (k q r s : Int) (hk : 0<k) (hk4 : k≤4)
+    (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
+    stripOffset k q r s = smallChordOffset k q (q-s-3) (q-r-4) := by
+  unfold smallChordOffset
+  rw [show q-r-4=q-s-3-(r-s+1) by omega,
+    ← normalizeStrip_eq_onRepresentatives (smallOrderedOffset k q) k _ _ hk (by omega) (by omega)]
+  let z := (q-s-3)%(k+2)
+  let h := r-s+1
+  let p := if z<h then z else z-h
+  let g := if z<h then k+2-h else h
+  let n := k+2-p-g
+  have hz0 : 0≤z := Int.emod_nonneg _ (by omega)
+  have hz1 : z<k+2 := Int.emod_lt_of_pos _ (by omega)
+  have hg : 2≤g ∧ g≤k := by dsimp [g,h]; split <;> omega
+  have hn : 1≤n ∧ n≤k := by dsimp [n,p,g]; split <;> omega
+  have he : (k=4 ∧ q=2 ∧ r=3 ∧ s=1) ↔ (k=4 ∧ q=2 ∧ p=1 ∧ p+g=4) := by
+    by_cases H : k=4 ∧ q=2
+    · obtain ⟨hk4,hq2⟩ := H
+      have hz : z = q-s-3+(k+2) := emod_negative _ _ (by omega) (by omega)
+      have hzh : ¬ z<h := by dsimp [h]; omega
+      simp only [p,g,ite_eq_right hzh,hk4,hq2,true_and]
+      dsimp [h] at *; omega
+    · omega
+  have hb : stripBaseOffset g n = n := by
+    unfold stripBaseOffset
+    rw [ite_eq_left (by omega), show max g 5 = 5 by omega]
+    omega
+  have hv : stripPositiveOffset k q (q-s-3) p g n = n := by
+    simp [stripPositiveOffset, positiveStripOffset, hb,
+      show ¬ (n≤4 ∧ min p (g-4)=2) by omega]
+  change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
+    (stripPositiveOffset k q (q-s-3) p g n) = smallOrderedOffset k q p (p+g)
+  rw [hv]
+  unfold smallOrderedOffset
+  simp only [he, show p+g-p=g by omega, show k+2-(p+g)=n by dsimp [n]; omega]
+
+private theorem small_layer_mex (k q t h : Int) (hk : k≤4) (hq : 3≤q)
+    (hh : 2≤h) (hhk : h≤k) : ChordMexAt (smallChordOffset k q) (smallChordOffset k (q-1)) k t h := by
+  have hcases : k=2 ∨ k=3 ∨ k=4 := by omega
+  have early (Q : Int) (hQ : Q=3 ∨ Q=4) : ChordMexAt (smallChordOffset k Q) (smallChordOffset k (Q-1)) k t h := by
+    rcases hcases with rfl | rfl | rfl <;> rcases hQ with rfl | rfl <;>
+      exact mex_of_certificate _ _ _ t h (by decide) hh hhk
+        (onRepresentatives_add_offsets_emod _ _) (onRepresentatives_add_offsets_emod _ _) (by decide)
+  by_cases h3 : q=3
+  · exact early q (Or.inl h3)
+  · rw [smallChordOffset_eq_of_ne_two k q (by omega),smallChordOffset_eq_of_ne_two k (q-1) (by omega)]
+    have H := early 4 (Or.inr rfl)
+    rwa [smallChordOffset_eq_of_ne_two k (4-1) (by omega)] at H
+
+private theorem small_same_layer (k q r s t : Int) (hk : k≤4) (hq : 3≤q)
+    (ht : 0≤t) (hts : t<s) (hsr : s<r) (hr : r<k) :
+    smallChordOffset k q (q-t-3) (q-s-4) = smallChordOffset k (q-1) (q-t-3) (q-s-4) := by
+  by_cases h3 : q=3
+  · subst q
+    by_cases h4 : k=4
+    · subst k
+      unfold smallChordOffset onRepresentatives smallOrderedOffset
+      have H : ¬ (min ((3-t-3)%6) ((3-s-4)%6)=1 ∧ max ((3-t-3)%6) ((3-s-4)%6)=4) := by omega
+      simp [H]
+    · simp [smallChordOffset,onRepresentatives,smallOrderedOffset,h4]
+  · rw [smallChordOffset_eq_of_ne_two k q (by omega),smallChordOffset_eq_of_ne_two k (q-1) (by omega)]
+
+-- A common circular chart for every width and layer.
+def layerOffset (k q : Int) : Int → Int → Int :=
+  onRepresentatives k (if k≤4 then smallOrderedOffset k q else Chord.orderedChordOffset k q)
+
+private theorem layerOffset_small (k q : Int) (hk : k≤4) :
+    layerOffset k q = smallChordOffset k q := by simp [layerOffset,smallChordOffset,hk]
+
+private theorem layerOffset_large (k q : Int) (hk : 5≤k) :
+    layerOffset k q = Chord.chordOffset k q := by
+  rw [layerOffset, ite_eq_right (show ¬ k≤4 by omega)]
+  rfl
+
+theorem stripOffset_eq_layerOffset (k q r s : Int) (hq : 2≤q)
+    (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
+    stripOffset k q r s = layerOffset k q (q-s-3) (q-r-4) := by
+  by_cases hk4 : k≤4
+  · rw [layerOffset_small k q hk4]
+    exact stripOffset_eq_smallChordOffset k q r s (by omega) hk4 hs hrs hrk
+  · rw [layerOffset_large k q (by omega)]
+    exact Chord.stripOffset_eq_chordOffset k q r s (by omega) hq hs hrs hrk
+
+theorem layerMexAt (k q t h : Int) (hq : 3≤q) (hh : 2≤h) (hhk : h≤k) :
+    ChordMexAt (layerOffset k q) (layerOffset k (q-1)) k t h := by
+  by_cases hk4 : k≤4
+  · rw [layerOffset_small k q hk4,layerOffset_small k (q-1) hk4]
+    exact small_layer_mex k q t h hk4 hq hh hhk
+  · rw [layerOffset_large k q (by omega),layerOffset_large k (q-1) (by omega)]
+    exact Chord.layerMexAt k q t h (by omega) hq hh hhk
+
+private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hq : 3≤q)
+    (hz : 0≤z) (hzs : z<s) (hsr : s<r) (hr : r<k) :
+    let old := layerOffset k (q-1) (q-z-3) (q-s-4)
+    let new := layerOffset k q (q-z-3) (q-s-4)
+    let src := layerOffset k q (q-s-3) (q-r-4)
+    new=old ∨ (src<new ∧ src<old) := by
+  dsimp only
+  by_cases hk4 : k≤4
+  · rw [layerOffset_small k q hk4,layerOffset_small k (q-1) hk4]
+    exact Or.inl (small_same_layer k q r s z hk4 hq hz hzs hsr hr)
+  · rw [layerOffset_large k q (by omega),layerOffset_large k (q-1) (by omega)]
+    by_cases hq7 : q≤7
+    · exact Chord.chordOffset_eq_or_lt_of_same_layer_move k q r s z (by omega) ⟨hq,hq7⟩ hz hzs hsr hr
+    · exact Or.inl (by rw [Chord.chordOffset_eq_periodicOffset k q _ _ (by omega) (by omega),
+        Chord.chordOffset_eq_periodicOffset k (q-1) _ _ (by omega) (by omega)])
+
+theorem stripMexAt (k q r s : Int) (hq : 3≤q) (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
+    StripMexAt k q r s := by
+  have hc := stripOffset_eq_layerOffset k q r s (by omega) hs hrs hrk
+  apply strip_mex_of_chord_successors k q r s (layerOffset k q) (layerOffset k (q-1))
+    (onRepresentatives_comm k _) (onRepresentatives_add_period_right k _) hq hs hrs hrk hc _
+    (layerMexAt k q _ _ hq (by omega) (by omega))
+  intro Q R S hQ hS hSR hRk hmv
+  rw [stripOffset_eq_layerOffset k Q R S hQ hS hSR hRk]
+  rcases hmv with h | h | h
+  · rw [h.1]; exact Or.inl rfl
+  · rw [h.1]; exact Or.inl rfl
+  · rw [h.1,← h.2,hc]
+    exact layerOffset_eq_or_lt_of_same_layer_move k q r s S hq hS (by omega) hrs hrk
+
+end CastleNim.Strip
