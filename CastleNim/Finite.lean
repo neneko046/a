@@ -1,6 +1,5 @@
 import CastleNim.Infinite
 import CastleNim.Boundary.Mex
-import CastleNim.Boundary.Small
 
 /-!
 # Finite-board correctness
@@ -24,9 +23,9 @@ theorem isMex_finiteGrundyFormula (k N : Nat) (hk : 0 < k) (p : Nat × Nat) (hp 
         Finite.isMex_boundaryValue k 1 (by omega) (by omega) (by omega) p
           (by simpa only [h2.2, show 3*k+1+1=3*k+2 by omega] using hp)
     · simp only [finiteGrundyFormula, ite_eq_right h1, ite_eq_right h2]
-      by_cases h : N≤3*k ∨ 3*k+3≤N
-      · exact finite_mex_of_witness_cap k N p hp h (mexAtWitnessCap_infiniteGrundyFormula k hk p)
-      · exact finite_boundary_mex_of_small k N (by omega) p hp
+      exact finite_mex_of_height_bound k N p (witnessCap k p) hp
+        (mexAtWitnessCap_infiniteGrundyFormula k hk p)
+        (witnessCap_lt_of_regular_board k N p hp (by omega))
 
 
 /-- Closed Grundy formula for every finite board, including the two exceptional sizes. -/
