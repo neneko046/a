@@ -6,9 +6,10 @@ namespace CastleNim.Strip
 
 -- At small widths only the isolated initial correction breaks periodicity.
 private theorem stripOffset_eq_small_periodic (k q r s : Int) (hk : 0<k) (hk4 : k≤4)
-    (hq : 2≤q) (hs : 0≤s) (hrs : s<r) (hrk : r<k)
+    (_hq : 2≤q) (hs : 0≤s) (hrs : s<r) (hrk : r<k)
     (he : ¬ (k=4 ∧ q=2 ∧ r=3 ∧ s=1)) :
     stripOffset k q r s = Stationary.offset k (q-s-3) (q-r-4) := by
+  unfold Stationary.offset
   rw [show q-r-4=q-s-3-(r-s+1) by omega,
     ← Stationary.normalizeStrip_eq_onRepresentatives (Stationary.representativeOffset k) k _ _ hk (by omega) (by omega)]
   let z := (q-s-3)%(k+2)
@@ -23,10 +24,13 @@ private theorem stripOffset_eq_small_periodic (k q r s : Int) (hk : 0<k) (hk4 : 
   have hn : 1≤n ∧ n≤k := by dsimp [n,p,g]; split <;> omega
   change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
     (stripPositiveOffset k q (q-s-3) p g n) = Stationary.representativeOffset k p (p+g)
+  have hb : stripBaseOffset g n = n := by
+    unfold stripBaseOffset
+    rw [ite_eq_left (by omega), show max g 5 = 5 by omega]
+    omega
   have hv : stripPositiveOffset k q (q-s-3) p g n = n := by
-    unfold stripPositiveOffset positiveStripOffset stripBaseOffset
-    simp (disch := omega) only [ite_eq_left, ite_eq_right, Int.max_def]
-    split <;> split <;> omega
+    simp [stripPositiveOffset, positiveStripOffset, hb,
+      show ¬ (n≤4 ∧ min p (g-4)=2) by omega]
   rw [hv]
   simp only [Stationary.representativeOffset, show p+g-p=g by omega, show k+2-(p+g)=n by dsimp [n]; omega]
   unfold stripOffsetFromNormalized Stationary.bandOffset
