@@ -1,4 +1,5 @@
 import CastleNim.Arithmetic
+import CastleNim.ClosedForm
 
 namespace CastleNim
 
@@ -117,15 +118,6 @@ theorem stripOffset_eq_normalizedLayer (k q r s : Int) (hq : 2≤q)
   · simp only [he, show ¬(raw<0 ∧ q≤3) by omega, show ¬(q-2-p<0 ∧ q≤3) by omega,
       show ¬(g=6 ∧ raw<0 ∧ q+n≤7) by omega, show ¬(g=6 ∧ q-2-p<0 ∧ q+n≤7) by omega, or_false, ite_false]
 
-def quotientOneValue (k v r s : Int) : Int :=
-  if v = 1 then max r s + 2
-  else if v = 2 then
-    if r = 0 ∧ s = 0 then k + 2
-    else if s ≤ 1 ∧ r > s then k + 3 - s
-    else if r > s then s + 1 else 2
-  else if v = 3 ∧ s = 2 ∧ k ≥ 4 then 4
-  else 2 * (1 % 2) + (if s = 0 then (1 + v) % 2 else 1 - (1 + v) % 2)
-
 def quotientParity (u v : Int) : Int :=
   2 * (u % 2) + ((u + v) % 2)
 
@@ -133,7 +125,7 @@ def adjacentStripValue (k u r s : Int) : Int :=
   if u = 0 then s + 2 else 4 + stripOffset k u r s
 
 def orderedBlockValue (k u v r s : Int) : Int :=
-  if u = 1 then quotientOneValue k v r s
+  if u = 1 then ClosedForm.quotientOne k v r s
   else if v = u + 1 ∧ r > s then adjacentStripValue k u r s
   else quotientParity u v
 
@@ -208,14 +200,14 @@ theorem quotientParity_bounded (u v : Int) :
 theorem quotientOneValue_ge_two
     (k v r s : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    2 ≤ quotientOneValue k v r s := by
-  unfold quotientOneValue
+    2 ≤ ClosedForm.quotientOne k v r s := by
+  unfold ClosedForm.quotientOne
   repeat' split <;> omega
 
 theorem quotientOneValue_nonneg
     (k v r s : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    0 ≤ quotientOneValue k v r s := by
+    0 ≤ ClosedForm.quotientOne k v r s := by
   have h := quotientOneValue_ge_two k v r s hk hr0 hs0
   omega
 

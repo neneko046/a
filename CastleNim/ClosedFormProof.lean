@@ -115,16 +115,11 @@ private theorem strip_eq (k q r s : Int) (hq : 2≤q) (hs : 0≤s)
     rw [mature_eq k q _ _ _ (by omega) (by omega) (by omega) (by omega) (by dsimp [L] at *; omega)]
     congr 1 <;> omega
 
-private theorem quotientOne_eq (k v r s : Int) :
-    quotientOne k v r s = quotientOneValue k v r s := by
-  unfold quotientOne quotientOneValue
-  repeat' first | omega | split
-
 private theorem block_eq (k u v r s : Int) (hu : 0≤u) (hs : 0≤s) (hr : r<k) :
     block k u v r s = orderedBlockValue k u v r s := by
   unfold block orderedBlockValue adjacentStripValue quotientParity
   by_cases h1 : u=1
-  · simp only [h1,ite_true,quotientOne_eq]
+  · simp only [h1,ite_true]
   simp only [h1,ite_false]
   by_cases h : v=u+1 ∧ r>s
   · simp only [ite_eq_left h]
