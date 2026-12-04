@@ -9,3 +9,9 @@ Production lines: Formula 234 -> 259; Chord 390 -> 347; ChordMex 335 -> 336. Tot
 Numerical test: python3 experiments/normalized-strip-label/test_formula.py. 1,050,010 original strip comparisons and 1,274,650 ordered representative comparisons, all passed, for widths 2..40 and layers 2..3*k+8. Includes all ordered representative pairs.
 
 Local Leanlab WASM 4.36.0: Formula build completed, exit 0 (30.01s). Chord and its dependencies compiled, then an initial ChordMex check failed at the final congruence after unfolding normalizeStrip; adding dsimp only repaired it. The patched ChordMex compiled in the second build, which was rebuilding downstream dependencies when the experiment was saved. Local Formula and Chord blobs are identical to the remote files; the changed ChordMex tail is byte-identical (437cc83d2c56d34a26d623a76325b4e137c2da14), but the prefix uses older NoHit/Witness dependencies. Full native CI and comparator verification required.
+
+## Direct small-width evaluation
+
+Remove smallOrderedOffset and smallChordOffset. The finite certificates now check the shared layerOffset directly, and a pointwise evaluation theorem supplies small-width stationarity and same-layer equality. ChordMex.lean decreases from 336 to 328 lines; total affected production lines relative to PR #14 decrease from 959 to 934 (25 net removed). The large-width band evaluation view is retained because the exclusion and coverage proofs use its explicit cases.
+
+Local Leanlab WASM 4.36.0 integrated build CastleNim.Strip.Mex completed successfully (2 compiled, 14 cached, elapsed 51.97s, RSS 1908576 KiB, exit 0, no reported warnings). The changed ChordMex tail is byte-identical to the tested source (53ab8a5e1392098a53efd16bbb004652dedf663c); the local prefix still uses older NoHit/Witness dependencies. Previous local downstream build for f5dad96 also completed (175.62s, exit 0). Native re-verification required; no speed comparison claimed.
