@@ -10,17 +10,14 @@ def IsMex {α : Type} (move : α → Prop) (value : α → Nat) (n : Nat) : Prop
 
 def witnessCap (k : Nat) (p : Nat × Nat) : Nat :=
   let height := max p.1 p.2
-  if height < 3 * k then height else max height (3 * k + 2)
+  if k ≤ 1 ∨ height < 3 * k then height
+  else max height (3 * k + (if k ≤ 3 then 1 else 2))
 
 theorem height_le_witnessCap (k : Nat) (p : Nat × Nat) :
     max p.1 p.2 ≤ witnessCap k p := by
-  change max p.1 p.2 ≤
-    (if max p.1 p.2 < 3*k then max p.1 p.2
-     else max (max p.1 p.2) (3*k+2))
-  by_cases hh : max p.1 p.2 < 3*k
-  · simp [hh]
-  · simpa only [hh, ite_false] using
-      Nat.le_max_left (max p.1 p.2) (3*k+2)
+  dsimp only [witnessCap]
+  split <;> omega
+
 
 def MexWithHeightBound (k : Nat) (p : Nat × Nat) (cap : Nat) : Prop :=
   (∀ q, IsMove k p q → infiniteGrundyFormula k q.1 q.2 ≠ infiniteGrundyFormula k p.1 p.2) ∧
@@ -118,23 +115,20 @@ theorem finite_mex_of_height_bound (k N : Nat) (p : Nat × Nat) (cap : Nat)
   obtain ⟨q,hmove,hvalue,hheight⟩ := h.2 m hm
   exact ⟨q,⟨hp,hmove,by unfold InsideBoard; constructor <;> omega⟩,hvalue⟩
 
+theorem witnessCap_lt_of_regular_board (k N : Nat) (p : Nat × Nat)
+    (hp : InsideBoard N p)
+    (hN : ¬ ((2 ≤ k ∧ N = 3*k+1) ∨ (4 ≤ k ∧ N = 3*k+2))) :
+    witnessCap k p < N := by
+  have hheight := Nat.max_lt.mpr hp
+  dsimp only [witnessCap]
+  split
+  · exact hheight
+  · split <;> omega
+
 theorem witnessCap_lt_of_good_board (k N : Nat) (p : Nat × Nat)
     (hp : InsideBoard N p)
-    (hN : N ≤ 3 * k ∨ 3 * k + 3 ≤ N) : witnessCap k p < N := by
-  obtain ⟨hp1, hp2⟩ := hp
-  have hheight : max p.1 p.2 < N := Nat.max_lt.mpr ⟨hp1, hp2⟩
-  change (if max p.1 p.2 < 3 * k then max p.1 p.2
-          else max (max p.1 p.2) (3 * k + 2)) < N
-  by_cases hsmall : max p.1 p.2 < 3 * k
-  · simp only [ite_eq_left hsmall]
-    exact hheight
-  · simp only [ite_eq_right hsmall]
-    apply Nat.max_lt.mpr
-    constructor
-    · exact hheight
-    · rcases hN with hN | hN
-      · omega
-      · omega
+    (hN : N ≤ 3 * k ∨ 3 * k + 3 ≤ N) : witnessCap k p < N :=
+  witnessCap_lt_of_regular_board k N p hp (by omega)
 
 theorem finite_mex_of_witness_cap (k N : Nat) (p : Nat × Nat)
     (hp : InsideBoard N p)

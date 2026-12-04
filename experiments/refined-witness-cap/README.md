@@ -1,0 +1,9 @@
+# Width-sensitive mex cap
+
+The stronger global full-successor-image conjecture is false. For k=3, (a,b)=(6,8), the unrestricted image is {2,3,4,5,6}, and the image at the original height cap 8 is {2,4,5,6}. The source value is zero, so this lost value is irrelevant to mex.
+
+Instead refine witnessCap: for height H, use H when k<=1 or H<3*k, otherwise max(H,3*k+(if k<=3 then 1 else 2)). The initial-layer witnesses already satisfy this tighter bound; all other witness proofs use the source height. The new regular-board containment lemma matches precisely the complement of the two exceptional board sizes in finiteGrundyFormula. Remove Boundary/Small.lean and its special dispatch, retaining the old good-board helper theorems for compatibility. No formula or challenge changes. The public witnessCap helper is deliberately tightened and finite_boundary_mex_of_small is removed.
+
+Numerical test k=1..20, all sorted sources with height<10*k: 144550 positions and 7778295 directional move enumerations (duplicates allowed); all required mex witnesses are retained, with no equal-label moves. Exactly 122 positions lose any full-image labels: (2*k+r,2*k+2) for k>=3 and 0<=r<=2 loses only 3; (2*k+r,2*k+3) for k>=4 and 0<=r<=3 loses only 4. This exact classification is a finite observation, not a universal formal theorem. Run python3 experiments/refined-witness-cap/test_cap.py.
+
+Lean production source across Mex, Initial, Finite and Boundary/Small decreases from 520 to 444 lines. The revised Mex and Block.Mex built locally with Leanlab WASM Lean 4.36.0; initial attempts failed because of let unfolding and Nat/Int conditional conversion, addressed in this candidate. Full project compilation and paranoid comparator must be checked via native GitHub CI. This experiment is independent of experiment/initial-unified and based on current main 5335d62.
