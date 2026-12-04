@@ -1,4 +1,3 @@
-import Init
 import CastleNim.Game
 import CastleNim.Formula
 

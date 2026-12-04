@@ -1,4 +1,3 @@
-import Init
 import CastleNim.Formula
 
 namespace CastleNim.Strip
