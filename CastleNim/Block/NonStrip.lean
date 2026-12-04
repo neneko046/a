@@ -100,12 +100,11 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
   by_cases hv2 : v = 2
   · subst v
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
-    have hcase : (2 ≤ s ∧ s < r ∧ m < s+1) ∨
-        (s ≤ 1 ∧ (s < r ∨ (r=0 ∧ s=0)) ∧ m < k+3-s) := by
-      repeat' first | omega | split at hm
-    by_cases hcross : (0 < s ∧ m = 2) ∨ 2 ≤ s ∨ m = k+2
-    · 
-      let t := if m = 2 then s else if m = k+2 then 0 else m-1
+    by_cases hi : s+2 ≤ m ∧ m ≤ k+1
+    · refine ⟨1,1,m-2,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
+      rw [blockValue_quotientOne k 1 (m-2) s (by omega)]
+      simp [quotientOneValue, Int.max_eq_left (show s ≤ m-2 by omega)]
+    · let t := if m = 2 then s else if m = k+2 then 0 else m-1
       have ht : 0 ≤ t ∧ t ≤ s ∧ t < r := by
         dsimp [t]
         repeat' first | omega | split | split at hm
@@ -114,11 +113,8 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
       rw [blockValue_quotientOne k 2 s t (by omega)]
       dsimp [t]
       simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
-      repeat' first | omega | split
-    · refine ⟨1,1,m-2,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
-      rw [blockValue_quotientOne k 1 (m-2) s (by omega)]
-      simp [quotientOneValue, Int.max_eq_left (show s ≤ m-2 by omega)]
-  
+      repeat' first | omega | split | split at hm
+
   let t := if v = 3 then (if m = 2 then 0 else 3) else r
   have ht : 0 ≤ t ∧ t < k := by
     dsimp [t]; unfold quotientOneValue at hm
