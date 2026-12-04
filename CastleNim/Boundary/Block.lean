@@ -122,9 +122,9 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne (k c u v r s w z t h : Int)
     · rcases hsrc with ⟨rfl,rfl,hrs⟩ | ⟨rfl,rfl⟩
       · simp [blockValue, orderedBlockValue, quotientParity, show ¬ s<r by omega]
       · simp [blockValue, orderedBlockValue, quotientParity]
-    · rw [Strip.QuotientTwo.block_value k t h hk (by omega) (by omega)]
-      simp [boundaryBlockValue, boundaryStripValue, show ¬ t≤h by omega, Strip.QuotientTwo.smallKValue,
-        Strip.QuotientTwo.value, hlt, show h≤4 by omega, Int.max_def]
+    · rw [Strip.Initial.block_value k t h hk (by omega) (by omega)]
+      simp [boundaryBlockValue, boundaryStripValue, show ¬ t≤h by omega, Strip.Initial.smallKValue,
+        Strip.Initial.value, hlt, show h≤4 by omega, Int.max_def]
       repeat' first | omega | split
   · have hsrc : u=2 ∧ v=3 ∧ r≤s ∨ u=3 ∧ v=3 := by
       unfold IsBoundaryBlockMove InsideBoundary IsBlockShift at hm
@@ -140,9 +140,9 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne (k c u v r s w z t h : Int)
       · simp [blockValue, orderedBlockValue, quotientParity, show ¬ s<r by omega]
       · simp [blockValue, orderedBlockValue, quotientParity]
     · have he : blockValue k 3 2 t h = blockValue k 2 3 h t := by simp [blockValue]
-      rw [he,Strip.QuotientTwo.block_value k h t hk (by omega) (by omega)]
-      simp [boundaryBlockValue, boundaryStripValue, show ¬ h≤t by omega, Strip.QuotientTwo.smallKValue,
-        Strip.QuotientTwo.value, hlt, show t≤4 by omega, Int.max_def]
+      rw [he,Strip.Initial.block_value k h t hk (by omega) (by omega)]
+      simp [boundaryBlockValue, boundaryStripValue, show ¬ h≤t by omega, Strip.Initial.smallKValue,
+        Strip.Initial.value, hlt, show t≤4 by omega, Int.max_def]
       repeat' first | omega | split
 
 -- No separate nonstrip hypothesis: use the original source-height theorem.

@@ -46,7 +46,7 @@ theorem strip_mex_four_three (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 
 
 theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4) (hq : 3 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
-    (hm : Periodic.MexAt (Periodic.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
+    (hm : Stationary.MexAt (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
   by_cases he : k=4 ∧ q=3
   · obtain ⟨rfl,rfl⟩ := he
     exact strip_mex_four_three r s hs hrs hrk
@@ -67,9 +67,9 @@ theorem mex_at_witness_cap_small_k (k u r s : Nat) (hk : 0 < k) (hsmall : k ≤ 
     apply Strip.mex_at_witness_cap_of_strip_mex k u r s hk hq hs hr
     apply Strip.strip_mex_small_of_periodic k u r s (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-    exact Strip.Periodic.mex k ((u:Int)-s-3) ((r:Int)-s+1) (by omega) (by omega)
+    exact Strip.Stationary.mex k ((u:Int)-s-3) ((r:Int)-s+1) (by omega) (by omega)
   · have he : u=2 := by omega
     subst u
-    exact CastleNim.Strip.QuotientTwo.mex_at_witness_cap_small k r s hk hsmall hs hr
+    exact CastleNim.Strip.Initial.mex_at_witness_cap_small k r s hk hsmall hs hr
 
 end CastleNim.Strip

@@ -5,9 +5,9 @@ namespace CastleNim.Strip
 
 theorem normalized_representative_eq_offset (k raw h : Int)
     (hk : 0 < k) (hhlo : 2 ≤ h) (hhhi : h ≤ k) :
-    normalizeStrip k raw h (fun p g _ => Periodic.representativeOffset k p (p+g)) =
-      Periodic.offset k raw (raw-h) :=
-  Periodic.normalizeStrip_eq_onRepresentatives _ k raw h hk hhlo hhhi
+    normalizeStrip k raw h (fun p g _ => Stationary.representativeOffset k p (p+g)) =
+      Stationary.offset k raw (raw-h) :=
+  Stationary.normalizeStrip_eq_onRepresentatives _ k raw h hk hhlo hhhi
 
 def StripCorrectionsExcluded (k q r s : Int) : Prop :=
   ¬ (k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1) ∧
@@ -25,7 +25,7 @@ def PeriodicFormulaApplies (k q r s : Int) : Prop :=
 theorem stripOffset_eq_periodicOffset (k q r s : Int)
     (hk : 0 < k) (hq : 2 ≤ q) (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
     (hc : PeriodicFormulaApplies k q r s) :
-    stripOffset k q r s = Periodic.offset k (q-s-3) (q-r-4) := by
+    stripOffset k q r s = Stationary.offset k (q-s-3) (q-r-4) := by
   rw [show q-r-4=q-s-3-(r-s+1) by omega,
     ← normalized_representative_eq_offset k _ _ hk (by omega) (by omega)]
   let L := k+2
@@ -57,20 +57,20 @@ theorem stripOffset_eq_periodicOffset (k q r s : Int)
       omega
     · omega
   change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
-    (stripPositiveOffset k q raw p g n) = Periodic.representativeOffset k p (p+g)
+    (stripPositiveOffset k q raw p g n) = Stationary.representativeOffset k p (p+g)
   have hgap : p+g-p=g := by omega
   have hnn : k+2-(p+g)=n := by dsimp [n,L]; omega
   have hp0 : 0 ≤ p := by dsimp [p]; split <;> omega
   have hn0 : 0 < n := by
     by_cases hz : z<h <;> simp only [n,p,g,hz,ite_true,ite_false,L] <;> omega
   by_cases hp : p=0
-  · simp [stripOffsetFromNormalized, Periodic.representativeOffset, hnot, hp]
-  · have he : stripPositiveOffset k q raw p g n = Periodic.bandOffset p g n := by
+  · simp [stripOffsetFromNormalized, Stationary.representativeOffset, hnot, hp]
+  · have he : stripPositiveOffset k q raw p g n = Stationary.bandOffset p g n := by
       unfold stripPositiveOffset
       simp only [hspecial, ite_false]
       rcases hc with hc | ⟨hk4,_⟩
       · have he : ¬ (raw<0 ∧ q≤3) := hc.2.1
-        have h := Periodic.positiveStripOffset_eq_bandOffset p g n (by omega) hg.1 hn0
+        have h := Stationary.positiveStripOffset_eq_bandOffset p g n (by omega) hg.1 hn0
         unfold positiveStripOffset at h ⊢
         simp only [he, or_false]
         exact h
@@ -78,21 +78,21 @@ theorem stripOffset_eq_periodicOffset (k q r s : Int)
           rw [ite_eq_left (by omega),show max g 5=5 by omega]
           omega
         have hr : ¬ (n≤4 ∧ min p (g-4)=2) := by omega
-        simp [positiveStripOffset, Periodic.bandOffset, hb, hr, hp,
+        simp [positiveStripOffset, Stationary.bandOffset, hb, hr, hp,
           show ¬ n>5 by omega, show g≤5 by omega, stripBaseOffset]
-    simp [stripOffsetFromNormalized, Periodic.representativeOffset, hgap, hnn, hnot, hp, he]
+    simp [stripOffsetFromNormalized, Stationary.representativeOffset, hgap, hnn, hnot, hp, he]
 
 theorem strip_mex_of_periodic_successors (k q r s : Int)
     (hq : 3 ≤ q) (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
-    (hc : stripOffset k q r s = Periodic.offset k (q-s-3) (q-r-4))
+    (hc : stripOffset k q r s = Stationary.offset k (q-s-3) (q-r-4))
     (hcmp : ∀ Q R S : Int, 2 ≤ Q → 0 ≤ S → S < R → R < k →
       ((Q=q-1 ∧ r=R ∧ s≤S) ∨ (Q=q-1 ∧ s=S ∧ r≤R) ∨ (Q=q ∧ s=R)) →
-      (stripOffset k Q R S = Periodic.offset k (Q-S-3) (Q-R-4) ∨
+      (stripOffset k Q R S = Stationary.offset k (Q-S-3) (Q-R-4) ∨
        (stripOffset k q r s < stripOffset k Q R S ∧
-        stripOffset k q r s < Periodic.offset k (Q-S-3) (Q-R-4))))
-    (hm : Periodic.MexAt (Periodic.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s :=
-  strip_mex_of_chord_successors k q r s (Periodic.offset k) (Periodic.offset k)
-    (Periodic.offset_comm k) (Periodic.offset_add_period_right k)
+        stripOffset k q r s < Stationary.offset k (Q-S-3) (Q-R-4))))
+    (hm : Stationary.MexAt (Stationary.offset k) k (q-s-3) (r-s+1)) : StripMexAt k q r s :=
+  strip_mex_of_chord_successors k q r s (Stationary.offset k) (Stationary.offset k)
+    (Stationary.offset_comm k) (Stationary.offset_add_period_right k)
     hq hs hrs hrk hc hcmp hm
 
 end CastleNim.Strip

@@ -11,7 +11,7 @@ private theorem strip_mex_of_periodic (k q r s : Int) (hk : 0 < k) (hq : 8 ≤ q
   apply strip_mex_of_periodic_successors k q r s (by omega) hs hrs hrk
     (stripOffset_eq_periodicOffset k q r s hk (by omega) hs hrs hrk
       (Or.inl (strip_corrections_excluded_of_seven_le k q r s (by omega)))) _
-    (Periodic.mex k (q-s-3) (r-s+1) (by omega) (by omega))
+    (Stationary.mex k (q-s-3) (r-s+1) (by omega) (by omega))
   intro Q R S hQ hS hSR hRk hmv
   have hQ7 : 7 ≤ Q := by rcases hmv with h | h | h <;> omega
   exact Or.inl (stripOffset_eq_periodicOffset k Q R S hk hQ hS hSR hRk
@@ -23,7 +23,7 @@ private theorem mex_at_witness_cap_of_large_k (k q r s : Nat)
   apply mex_at_witness_cap_of_strip_mex k q r s (by omega) hq hrs hrk
   by_cases hperiod : 8 ≤ q
   · exact strip_mex_of_periodic k q r s (by omega) (by omega) (by omega) (by omega) (by omega)
-  · exact CastleNim.Strip.Band.stripMexAt k q r s (by omega) (by omega)
+  · exact CastleNim.Strip.Chord.stripMexAt k q r s (by omega) (by omega)
       (by omega) (by omega) (by omega)
 
 theorem mex_at_witness_cap (k q r s : Nat) (hk : 0 < k)
@@ -36,6 +36,6 @@ theorem mex_at_witness_cap (k q r s : Nat) (hk : 0 < k)
   · exact mex_at_witness_cap_of_large_k k q r s (by omega) hq3 hrs hrk
   have he : q=2 := by omega
   subst q
-  exact CastleNim.Strip.QuotientTwo.mex_at_witness_cap k r s (by omega) hrs hrk
+  exact CastleNim.Strip.Initial.mex_at_witness_cap k r s (by omega) hrs hrk
 
 end CastleNim.Strip

@@ -3,7 +3,7 @@ import CastleNim.Formula
 import CastleNim.Strip.Offset
 import CastleNim.Arithmetic
 
-namespace CastleNim.Strip.Band
+namespace CastleNim.Strip.Chord
 
 def IsValidChord (k a b : Int) : Prop := 0≤a ∧ a+2≤b ∧ b<k+2 ∧ b-a≤k
 
@@ -16,9 +16,9 @@ def IsChordMove (k a b x y : Int) : Prop :=
 theorem IsChordMove.isValidChord (k a b x y : Int) (hv : IsValidChord k a b) (he : IsChordMove k a b x y) : IsValidChord k x y := by
   unfold IsValidChord at *; unfold IsChordMove at he; omega
 
-end CastleNim.Strip.Band
+end CastleNim.Strip.Chord
 
-namespace CastleNim.Strip.Periodic
+namespace CastleNim.Strip.Stationary
 
 -- p: left endpoint, h: gap, n: right margin.
 def bandOffset (p h n : Int) : Int :=
@@ -52,13 +52,6 @@ theorem representativeOffset_eq_bandOffset (k a b : Int) (hk : 5 ≤ k) :
 theorem offset_eq_bandModelOffset (k x y : Int) (hk : 5 ≤ k) : offset k x y = bandModelOffset k x y :=
   representativeOffset_eq_bandOffset k _ _ hk
 
-theorem bandModelOffset_ordered (k x y : Int)
-    (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < k+2) :
-    bandModelOffset k x y = bandOffset x (y-x) (k+2-y) := by
-  unfold bandModelOffset onRepresentatives
-  rw [Int.emod_eq_of_lt hx (by omega), Int.emod_eq_of_lt (by omega : 0 ≤ y) hy]
-  rw [show min x y = x by omega, show max x y = y by omega]
-
 theorem positiveStripOffset_eq_bandOffset (p h n : Int)
     (hp : 0 < p) (hh : 2 ≤ h) (hn : 0 < n) :
     positiveStripOffset p h n (n > 5) (ridgeOffset p n) = bandOffset p h n := by
@@ -66,16 +59,10 @@ theorem positiveStripOffset_eq_bandOffset (p h n : Int)
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
-end CastleNim.Strip.Periodic
-
-namespace CastleNim.Strip.Periodic
 
 def MexAt (f : Int → Int → Int) (k t h : Int) : Prop :=
   ChordMexAt f f k t h
 
-end CastleNim.Strip.Periodic
-
-namespace CastleNim.Strip.Periodic
 
 theorem onRepresentatives_comm (k : Int) (f : Int → Int → Int) (x y : Int) :
     onRepresentatives k f x y = onRepresentatives k f y x := by
@@ -132,7 +119,7 @@ theorem mexAt_emod_iff (f : Int → Int → Int) (k t h : Int)
 theorem normalizeStrip_eq_onRepresentatives (f : Int → Int → Int) (k raw h : Int)
     (hk : 0 < k) (hhlo : 2 ≤ h) (hhhi : h ≤ k) :
     normalizeStrip k raw h (fun p g _ => f p (p+g)) =
-      Periodic.onRepresentatives k f raw (raw-h) := by
+      Stationary.onRepresentatives k f raw (raw-h) := by
   let L := k+2
   let z := raw%L
   have hL : 0 < L := by dsimp [L]; omega
@@ -150,15 +137,15 @@ theorem normalizeStrip_eq_onRepresentatives (f : Int → Int → Int) (k raw h :
   · simp only [ite_eq_right hz, ite_eq_right (show ¬ z-h<0 by omega)]
     congr 1 <;> omega
 
-end CastleNim.Strip.Periodic
+end CastleNim.Strip.Stationary
 
-namespace CastleNim.Strip.Band
+namespace CastleNim.Strip.Chord
 
 -- p: left endpoint, h: gap, n: right margin; k = p+h+n-2.
 def bandOffsetWithStep (k q p h n : Int) : Int :=
   if q≤3 ∧ q-1≤p then stripBaseOffset h n
   else if 4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7 then earlyRidgeOffset k q p
-  else Periodic.bandOffset p h n
+  else Stationary.bandOffset p h n
 
 def bandOffset (q p h n : Int) : Int := bandOffsetWithStep (p+h+n-2) q p h n
 
@@ -171,7 +158,7 @@ theorem orderedChordOffset_eq_bandOffset (k q a b : Int) :
   rw [show a+(b-a)+(k+2-b)-2=k by omega]
 
 theorem orderedChordOffset_eq_periodicBandOffset (k q a b : Int) (hq : 7≤q) (hv : IsValidChord k a b) :
-    orderedChordOffset k q a b = CastleNim.Strip.Periodic.bandOffset a (b-a) (k+2-b) := by
+    orderedChordOffset k q a b = CastleNim.Strip.Stationary.bandOffset a (b-a) (k+2-b) := by
   unfold IsValidChord at hv
   unfold orderedChordOffset bandOffsetWithStep
   simp (disch := omega) only [ite_eq_right]
@@ -186,31 +173,31 @@ def NoHit (k q : Int) : Prop := ∀ a b x y, IsValidChord k a b → IsChordMove 
 
 -- Uniform evaluation lemmas, independent of the transition number.
 theorem orderedChordOffset_zero_left (k q b : Int) (hq : 2≤q) : orderedChordOffset k q 0 b = 0 := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_right, ite_true]
 
 theorem orderedChordOffset_eq_margin_sub_five (k q a b : Int) (ha : 1≤a) (hn : 5<k+2-b) :
     orderedChordOffset k q a b = k+2-b-5 := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_margin_of_gap_le_five (k q a b : Int) (ha : 1≤a) (hg : b-a≤5)
     (hn : k+2-b≤5) : orderedChordOffset k q a b = k+2-b := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_one_left (k q b : Int) (hn : k+2-b≤5) (hq : 3≤q) :
     orderedChordOffset k q 1 b = k+2-b := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, true_or]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_of_seven_le_gap (k q a b : Int) (ha : 2≤a) (hg : 7≤b-a)
     (hn : k+2-b≤5) (h : 3≤a ∨ 6≤k-3-a) :
     orderedChordOffset k q a b = k-3-a := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
@@ -219,33 +206,30 @@ theorem orderedChordOffset_eq_of_not_exceptional (k q a b : Int) (ha : 2≤a) (h
     (hr : ¬(4≤q ∧ k+2-b≤4 ∧ (b-a=6 ∨ a=2))) :
     orderedChordOffset k q a b = k-3-a := by
   -- q=3 is necessarily in the initial branch (a≥2).
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset CastleNim.earlyRidgeOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset CastleNim.earlyRidgeOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_max_of_left_eq_two (k q a b : Int) (ha : a=2) (hg : 7≤b-a)
     (hn : k+2-b≤4) (hq : 4≤q) : orderedChordOffset k q a b = max (k-5) 6 := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_six_of_margin_eq_five (k q a b : Int) (ha : 2≤a) (hg : b-a=6)
     (hn : k+2-b=5) : orderedChordOffset k q a b = 6 := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 theorem orderedChordOffset_eq_six_of_step_le_eleven (k q b : Int) (hk : k≤11) (hg : 6≤b-2)
     (hn : 2≤k+2-b ∧ k+2-b≤4) (hq : 4≤q) : orderedChordOffset k q 2 b = 6 := by
-  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset CastleNim.earlyRidgeOffset
+  unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset CastleNim.earlyRidgeOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right, true_and]
   repeat' first | omega | split
 
-end CastleNim.Strip.Band
-
-namespace CastleNim.Strip.Band
 open CastleNim
-open CastleNim.Strip.Periodic
+open CastleNim.Strip.Stationary
 
 def chordOffset (k q x y : Int) : Int := onRepresentatives k (orderedChordOffset k q) x y
 
@@ -267,7 +251,7 @@ theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (h
   simp only [ite_eq_right (show ¬ k≤3 by omega), ite_false, ite_eq_right (show ¬ (k=4 ∧ g=2 ∧ p≤2) by omega)]
   by_cases hz : p=0
   · subst p
-    simp (disch := omega) only [ite_eq_right, ite_true, Periodic.bandOffset]
+    simp (disch := omega) only [ite_eq_right, ite_true, Stationary.bandOffset]
   · rw [ite_eq_right hz]
     by_cases hinit : q≤3 ∧ q-1≤p
     · rw [ite_eq_left hinit]
@@ -352,7 +336,7 @@ theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int)
   unfold IsValidChord at hv
   unfold orderedChordOffset bandOffsetWithStep
   try dsimp only
-  unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset CastleNim.earlyRidgeOffset
+  unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset CastleNim.earlyRidgeOffset
   simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
@@ -419,4 +403,4 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5≤k) (
     have hold := sub_le_orderedChordOffset_of_six_le_gap k (q-1) a b hv ha2 hgeom.2.1 hgeom.2.2
     omega
 
-end CastleNim.Strip.Band
+end CastleNim.Strip.Chord

@@ -3,10 +3,10 @@ import CastleNim.Strip.Offset
 import CastleNim.Strip.NoHit
 import CastleNim.Strip.Witness
 
-namespace CastleNim.Strip.Band
+namespace CastleNim.Strip.Chord
 open CastleNim
 open CastleNim.Strip
-open CastleNim.Strip.Periodic
+open CastleNim.Strip.Stationary
 
 def LayerMexAt (k q t h : Int) : Prop :=
   ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h
@@ -137,10 +137,7 @@ theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
     rw [stripOffset_eq_chordOffset k q s S hk (by omega) hS (by omega) (by omega), hc]
     exact chordOffset_eq_or_lt_of_same_layer_move k q r s S hk hq hS (by omega) hrs hrk
 
-end CastleNim.Strip.Band
-
-namespace CastleNim.Strip.Band
-open CastleNim.Strip.Periodic
+open CastleNim.Strip.Stationary
 
 -- One layer-to-layer mex theorem covers the transient and stationary transitions.
 theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
@@ -154,7 +151,7 @@ theorem stripMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤7)
 
 -- From layer seven onward the ordered chart is stationary on all representatives.
 theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) :
-    chordOffset k q x y = Periodic.offset k x y := by
+    chordOffset k q x y = Stationary.offset k x y := by
   rw [offset_eq_bandModelOffset k x y hk]
   unfold chordOffset bandModelOffset onRepresentatives orderedChordOffset bandOffsetWithStep
   have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
@@ -163,14 +160,14 @@ theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) 
 
 -- The original mature mex theorem is a specialization of the layer theorem.
 theorem periodic_mexAt (k t h : Int) (hk : 5≤k) (hh : 2≤h) (hhk : h≤k) :
-    Periodic.MexAt (Periodic.offset k) k t h := by
+    Stationary.MexAt (Stationary.offset k) k t h := by
   have H := layerMexAt k 8 t h hk (by omega) hh hhk
-  simpa only [LayerMexAt, Periodic.MexAt, ChordMexAt, show (8:Int)-1=7 by decide,
+  simpa only [LayerMexAt, Stationary.MexAt, ChordMexAt, show (8:Int)-1=7 by decide,
     chordOffset_eq_periodicOffset k 8 _ _ hk (by omega), chordOffset_eq_periodicOffset k 7 _ _ hk (by omega)] using H
 
-end CastleNim.Strip.Band
+end CastleNim.Strip.Chord
 
-namespace CastleNim.Strip.Periodic
+namespace CastleNim.Strip.Stationary
 
 def successorOffsets (k t h : Int) : List Int :=
   (List.range (h-1).toNat).map (fun (i : Nat) => offset k (t-h-1) (t-h-1+(i:Int)+2)) ++
@@ -240,9 +237,6 @@ theorem mex_of_certificate (k : Nat) (t h : Int) (hk : 2 ≤ k)
   have hh : ((h-2).toNat:Int)+2 = h := by omega
   simpa only [he,hh] using hp
 
-end CastleNim.Strip.Periodic
-
-namespace CastleNim.Strip.Periodic
 
 private theorem certificate_of_small (k : Nat) (hk : 2 ≤ k) (hsmall : k ≤ 4) :
     certificate k = true := by
@@ -251,7 +245,7 @@ private theorem certificate_of_small (k : Nat) (hk : 2 ≤ k) (hsmall : k ≤ 4)
 
 theorem mex (k t h : Int) (hh0 : 2 ≤ h) (hh1 : h ≤ k) : MexAt (offset k) k t h := by
   by_cases hk : 5 ≤ k
-  · exact CastleNim.Strip.Band.periodic_mexAt k t h hk hh0 hh1
+  · exact CastleNim.Strip.Chord.periodic_mexAt k t h hk hh0 hh1
   · have hkN : 2 ≤ k.toNat := by omega
     have hsmall : k.toNat ≤ 4 := by omega
     have hcast : (k.toNat:Int) = k := by omega
@@ -259,4 +253,4 @@ theorem mex (k t h : Int) (hh0 : 2 ≤ h) (hh1 : h ≤ k) : MexAt (offset k) k t
       (certificate_of_small k.toNat hkN hsmall)
     simpa only [hcast] using hm
 
-end CastleNim.Strip.Periodic
+end CastleNim.Strip.Stationary

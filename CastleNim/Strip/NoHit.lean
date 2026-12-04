@@ -1,7 +1,7 @@
 import CastleNim.Strip.Chord
 
-namespace CastleNim.Strip.Band
-open CastleNim.Strip.Periodic
+namespace CastleNim.Strip.Chord
+open CastleNim.Strip.Stationary
 
 def ridgeBandOffset (q p n : Int) : Int :=
   if q-1≤p ∧ q+n≤7 then earlyRidgeOffset (p+n+4) q p
@@ -34,7 +34,7 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
   · have H := ridge_bounds q p n hr.1 hr.2.1 hn hr.2.2.2
     have E : bandOffset q p h n = ridgeBandOffset q p n := by
       rw [hr.2.2.1]
-      unfold bandOffset bandOffsetWithStep ridgeBandOffset Periodic.bandOffset
+      unfold bandOffset bandOffsetWithStep ridgeBandOffset Stationary.bandOffset
       rw [ite_eq_right (by omega : ¬(q≤3 ∧ q-1≤p))]
       by_cases H : q-1≤p ∧ q+n≤7
       · rw [ite_eq_left (by omega : 4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7),ite_eq_left H]
@@ -57,7 +57,7 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
         · rw [show max h 5=h by omega]
           exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega,by omega,by omega,by omega,Or.inl hb⟩)))
     · rw [ite_eq_right hb,ite_eq_right (by omega : ¬(4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7))]
-      unfold Periodic.bandOffset
+      unfold Stationary.bandOffset
       by_cases hz : p=0
       · rw [ite_eq_left hz]
         exact Or.inl ⟨hz,rfl⟩
@@ -168,4 +168,4 @@ theorem noHit (k q : Int) (hq : 3≤q) : NoHit k q := by
     rw [show a+(b-a)-1=b-1 by omega,show k+2-b+1-(k+2-y)=y-(b-1) by omega] at H
     exact H
 
-end CastleNim.Strip.Band
+end CastleNim.Strip.Chord

@@ -56,9 +56,6 @@ theorem mex_at_source_height_quotient_zero (k v r s : Int) (hk : 0 < k) (hv : 0 
   ⟨fun w z t h hm => quotientZero_no_hit k v r s w z t h hk hv hs hm,
     fun m hm0 hm => quotientZero_witness k v r s m hv hr hs hm0 hm⟩
 
-end CastleNim.Block.NonStrip
-
-namespace CastleNim.Block.NonStrip
 
 private theorem blockValue_quotientOne_two (k v r s : Int) (hv : 2 ≤ v) :
     blockValue k 2 v r s = if v = 3 ∧ s < r then 4+stripOffset k 2 r s else v%2 := by
@@ -192,9 +189,6 @@ theorem mex_at_source_height_quotient_one (k v r s : Int) (hk : 0 < k) (hv : 1 �
   ⟨fun w z t h hm => quotientOne_no_hit k v r s w z t h hk hv hr hs hm,
     fun m hm0 hm => quotientOne_witness k v r s m hk hv hr hs ho hm0 hm⟩
 
-end CastleNim.Block.NonStrip
-
-namespace CastleNim.Block.NonStrip
 
 private theorem parity_successor_ne (k u v w z t h : Int) (hk : 0 < k)
     (hu : 2 ≤ u) (hwz : w ≤ z)
@@ -281,9 +275,6 @@ theorem mex_at_source_height_parity (k u v r s : Int) (hk : 0 < k)
         · rw [blockValue_eq_quotientParity k (u-1) v r j (by omega) (by omega) hj.2.2.2]
           unfold quotientParity; omega
 
-end CastleNim.Block.NonStrip
-
-namespace CastleNim.Block.NonStrip
 
 theorem mex_at_source_height (k u v r s : Int) (hk : 0 < k)
     (hu : 0 ≤ u) (huv : u ≤ v) (ho : u < v ∨ r ≤ s)
@@ -295,9 +286,6 @@ theorem mex_at_source_height (k u v r s : Int) (hk : 0 < k)
   · subst u; exact mex_at_source_height_quotient_one k v r s hk (by omega) hr hs (by omega)
   exact mex_at_source_height_parity k u v r s hk (by omega) huv ho (by omega) hr hs
 
-end CastleNim.Block.NonStrip
-
-namespace CastleNim.Block.NonStrip
 
 theorem mex_at_witness_cap (k u v r s : Nat) (hk : 0 < k)
     (huv : u ≤ v) (hrk : r < k) (hsk : s < k)
