@@ -12,7 +12,7 @@ At an ordered position `(2*k+r, 3*k+s)` with `0 ≤ s < r < k`, the finite Grund
 All other positions use the infinite-board formula.
 The two values differ precisely at these strip positions with `r ≤ s+3`, up to swapping coordinates.
 
-The specification is in [`Challenge.lean`](Challenge.lean). Its closed formulas use quotient parity, the exceptional quotient-one row, two opening layers, and a rotating circular band chart. No recurrence or search is needed.
+The specification is in [`Challenge.lean`](Challenge.lean).
 
 ## Proof
 
@@ -30,7 +30,7 @@ For the two boundary sizes, the truncated strip has its own mex certificate; the
 
 ## Source organization
 
-`ClosedForm` contains the public formulas; `ClosedFormProof` connects them to the internal arithmetic certificates in `Formula`. `Game`, `Mex`, and `Grundy` provide the game and transfer lemmas.
+`Game`, `Formula`, `Mex`, and `Grundy` provide the definitions and transfer lemmas.
 `Block/` handles quotient coordinates and non-strip cases, `Strip/` the initial and chord-based strip proofs, and `Boundary/` the truncated-board analysis.
 `Infinite`, `Finite`, and `Comparison` assemble the final theorems.
 
