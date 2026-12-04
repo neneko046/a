@@ -97,7 +97,7 @@ private theorem strip_target_values_gt_two (k c r s : Int)
     (hk : 2≤k) (hc : 0≤c ∧ c≤1)
     (hr : 0≤r ∧ r<k) (hs : 0≤s ∧ s≤c ∧ s<r) :
     2 < blockValue k 2 3 r s ∧ 2 < boundaryStripValue c r s := by
-  rw [Strip.Initial.block_value k r s hk hr.2 (by omega)]
+  rw [Strip.Initial.block_value k r s hk hr (by omega)]
   simp [boundaryStripValue, show ¬ r≤s by omega, Strip.Initial.smallKValue,
     Strip.Initial.value, hs.2.2, show s≤4 by omega, Int.max_def]
   repeat' first | omega | split
