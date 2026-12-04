@@ -1,4 +1,4 @@
-import CastleNim.Game.Move
+import CastleNim.Game
 import CastleNim.Block.Coordinates
 
 namespace CastleNim.Block

@@ -1,1 +1,1 @@
-import CastleNim.Correctness.Comparison
+import CastleNim.Comparison
