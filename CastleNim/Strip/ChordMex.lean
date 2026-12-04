@@ -116,8 +116,18 @@ theorem layerMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5≤k) (hh : 2≤h)
     have H := layerMexAt_of_ordered k q z (z-h+(k+2)) hv nh (fun m hm hlt => hw _ _ m hv hm hlt)
     simpa only [show z-h+(k+2)-z=k+2-h by omega] using H
 
+-- From layer seven onward the ordered chart is stationary on all representatives.
+theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) :
+    chordOffset k q x y = Stationary.offset k x y := by
+  unfold chordOffset Stationary.offset onRepresentatives
+  rw [representativeOffset_eq_bandOffset _ _ _ hk]
+  apply orderedChordOffset_eq_stationary k q _ _ hq
+  have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
+  have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
+  omega
+
 -- Directly deliver the original OffsetMex interface; no alternative game semantics.
-theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤7)
+theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q)
     (hs : 0≤s) (hrs : s<r) (hrk : r<k)
     (hm : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k (q-s-3) (r-s+1)) : StripMexAt k q r s := by
   have hc := stripOffset_eq_chordOffset k q r s hk (by omega) hs hrs hrk
@@ -132,29 +142,30 @@ theorem stripMexAt_of_layerMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
     exact Or.inl (stripOffset_eq_chordOffset k (q-1) R S hk (by omega) hS hSR hRk)
   · rw [h.1, ← h.2]
     rw [stripOffset_eq_chordOffset k q s S hk (by omega) hS (by omega) (by omega), hc]
-    exact chordOffset_eq_or_lt_of_same_layer_move k q r s S hk hq hS (by omega) hrs hrk
+    by_cases hq7 : q≤7
+    · exact chordOffset_eq_or_lt_of_same_layer_move k q r s S hk ⟨hq,hq7⟩ hS (by omega) hrs hrk
+    · exact Or.inl (by rw [chordOffset_eq_periodicOffset k q _ _ hk (by omega),
+        chordOffset_eq_periodicOffset k (q-1) _ _ hk (by omega)])
 
 open CastleNim.Strip.Stationary
 
--- One layer-to-layer mex theorem covers the transient and stationary transitions.
-theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
-    (hh : 2≤h) (hhk : h≤k) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h :=
-  layerMexAt_of_noHit_of_witness k q t h hk hh hhk (Direct.noHit k q hq.1) (fun a b m hv hm hlt => direct_hits k q a b m hk hq hv hm hlt)
+-- One layer-to-layer mex theorem covers all transitions.
+theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q)
+    (hh : 2≤h) (hhk : h≤k) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h := by
+  have early (Q : Int) (hQ : 3≤Q ∧ Q≤8) : ChordMexAt (chordOffset k Q) (chordOffset k (Q-1)) k t h :=
+    layerMexAt_of_noHit_of_witness k Q t h hk hh hhk (Direct.noHit k Q hQ.1) (fun a b m hv hm hlt => direct_hits k Q a b m hk hQ hv hm hlt)
+  by_cases hq8 : q≤8
+  · exact early q ⟨hq,hq8⟩
+  · have H := early 8 (by omega)
+    simp only [ChordMexAt, show (8:Int)-1=7 by decide,
+      chordOffset_eq_periodicOffset k 8 _ _ hk (by omega), chordOffset_eq_periodicOffset k 7 _ _ hk (by omega)] at H
+    simpa only [ChordMexAt, chordOffset_eq_periodicOffset k q _ _ hk (by omega),
+      chordOffset_eq_periodicOffset k (q-1) _ _ hk (by omega)] using H
 
--- Exact original early-layer interface.
-theorem stripMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤7)
+-- Direct strip mex at every layer after the initial one.
+theorem stripMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q)
     (hs : 0≤s) (hrs : s<r) (hrk : r<k) : StripMexAt k q r s :=
   stripMexAt_of_layerMexAt k q r s hk hq hs hrs hrk (layerMexAt k q _ _ hk (by omega) (by omega) (by omega))
-
--- From layer seven onward the ordered chart is stationary on all representatives.
-theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) :
-    chordOffset k q x y = Stationary.offset k x y := by
-  unfold chordOffset Stationary.offset onRepresentatives
-  rw [representativeOffset_eq_bandOffset _ _ _ hk]
-  apply orderedChordOffset_eq_stationary k q _ _ hq
-  have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
-  have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
-  omega
 
 -- The original mature mex theorem is a specialization of the layer theorem.
 theorem periodic_mexAt (k t h : Int) (hk : 5≤k) (hh : 2≤h) (hhk : h≤k) :

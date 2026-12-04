@@ -246,8 +246,8 @@ theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (h
         simp only [hu,ite_eq_right hr]
         exact positiveStripOffset_eq_bandOffset p g n (by omega) hg (by omega)
 
--- The actual strip chart agrees with the original formula on every early layer.
-theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ q≤7)
+-- The actual strip chart agrees with the original formula on every layer.
+theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q)
     (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
     stripOffset k q r s = chordOffset k q (q-s-3) (q-r-4) := by
   let L := k+2
@@ -263,7 +263,7 @@ theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ 
   have hp : 0≤p := by dsimp [p]; split <;> omega
   have hn : 1≤n := by dsimp [n,p,g]; split <;> omega
   have hsum : p+g+n=k+2 := by dsimp [n,L]; omega
-  have hw : raw<0 ↔ q-1≤p := by
+  have hw (hq6 : q≤6) : raw<0 ↔ q-1≤p := by
     have hz : z = if raw<0 then raw+L else raw := emod_centered L raw (by dsimp [L,raw]; omega) (by dsimp [L,raw]; omega)
     by_cases hneg : raw<0
     · rw [ite_eq_left hneg] at hz
@@ -279,7 +279,15 @@ theorem stripOffset_eq_chordOffset (k q r s : Int) (hk : 5≤k) (hq : 2≤q ∧ 
   rw [hordered]
   change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1) (stripPositiveOffset k q raw p g n) = _
   simp only [show ¬(k=4 ∧ q=2 ∧ r=3 ∧ s=1) by omega]
-  exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n raw hk hq.1 hp hg.1 hn hsum hw
+  by_cases hq6 : q≤6
+  · exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n raw hk hq hp hg.1 hn hsum (hw hq6)
+  · have he (x : Int) : stripPositiveOffset k q x p g n =
+        positiveStripOffset p g n (n>5) (ridgeOffset p n) := by
+      unfold stripPositiveOffset
+      simp only [show ¬ (x<0 ∧ q≤3) by omega, or_false,
+        show ¬ (g=6 ∧ x<0 ∧ q+n≤7) by omega, ite_false]
+    rw [he raw, ← he (q-2-p)]
+    exact stripOffsetFromNormalized_eq_orderedChordOffset k q p g n (q-2-p) hk hq hp hg.1 hn hsum (by omega)
 
 -- A changing label is necessarily on a long chord with small right margin.
 theorem chordOffset_ne_imp_bounds (k q a b : Int) (hq : 3≤q)
