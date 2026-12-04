@@ -4,15 +4,7 @@ import CastleNim.Strip.Small
 import CastleNim.Strip.Initial
 import CastleNim.Strip.BlockMex
 
-namespace CastleNim.AdjacentStrip.Early
-
-theorem strip_mex (k q r s : Int) (hk : 5≤k)
-    (hq0 : 3≤q) (hq1 : q≤7) (hs : 0≤s) (hrs : s<r) (hrk : r<k) : StripMexAt k q r s :=
-  CastleNim.AdjacentStrip.Band.stripMexAt k q r s hk ⟨hq0,hq1⟩ hs hrs hrk
-
-end CastleNim.AdjacentStrip.Early
-
-namespace CastleNim.AdjacentStrip
+namespace CastleNim.Strip
 
 private theorem strip_mex_of_periodic (k q r s : Int) (hk : 0 < k) (hq : 8 ≤ q)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) : StripMexAt k q r s := by
@@ -31,7 +23,7 @@ private theorem mex_at_witness_cap_of_large_k (k q r s : Nat)
   apply mex_at_witness_cap_of_strip_mex k q r s (by omega) hq hrs hrk
   by_cases hperiod : 8 ≤ q
   · exact strip_mex_of_periodic k q r s (by omega) (by omega) (by omega) (by omega) (by omega)
-  · exact CastleNim.AdjacentStrip.Early.strip_mex k q r s (by omega) (by omega) (by omega)
+  · exact CastleNim.Strip.Band.stripMexAt k q r s (by omega) (by omega)
       (by omega) (by omega) (by omega)
 
 theorem mex_at_witness_cap (k q r s : Nat) (hk : 0 < k)
@@ -44,6 +36,6 @@ theorem mex_at_witness_cap (k q r s : Nat) (hk : 0 < k)
   · exact mex_at_witness_cap_of_large_k k q r s (by omega) hq3 hrs hrk
   have he : q=2 := by omega
   subst q
-  exact CastleNim.AdjacentStrip.QuotientTwo.mex_at_witness_cap k r s (by omega) hrs hrk
+  exact CastleNim.Strip.QuotientTwo.mex_at_witness_cap k r s (by omega) hrs hrk
 
-end CastleNim.AdjacentStrip
+end CastleNim.Strip

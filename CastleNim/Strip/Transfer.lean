@@ -1,7 +1,7 @@
 import CastleNim.Strip.Offset
 import CastleNim.Strip.Chord
 
-namespace CastleNim.AdjacentStrip
+namespace CastleNim.Strip
 
 theorem normalized_representative_eq_offset (k raw h : Int)
     (hk : 0 < k) (hhlo : 2 ≤ h) (hhhi : h ≤ k) :
@@ -122,4 +122,4 @@ theorem strip_mex_of_periodic_successors (k q r s : Int)
     show q-s-3-1=q-s-4 by omega, show q-r-4-1=q-r-5 by omega] at hm
   exact OffsetMex.transport ha hb hm
 
-end CastleNim.AdjacentStrip
+end CastleNim.Strip

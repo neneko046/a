@@ -1,7 +1,7 @@
 import CastleNim.Strip.Offset
 import CastleNim.Block.Mex
 
-namespace CastleNim.AdjacentStrip
+namespace CastleNim.Strip
 open Block
 
 private theorem blockValue_adjacent_strip (k q r s : Int) (hq : 2 ≤ q) (hrs : s < r) :
@@ -111,4 +111,4 @@ theorem mex_at_witness_cap_of_strip_mex (k q r s : Nat) (hk : 0 < k) (hq : 3 ≤
     mex_at_witness_cap k q (q+1) r s hk hrk (by omega)
       (mex_at_source_height k q r s (by omega) (by omega) (by omega) (by omega) (by omega) hmex)
 
-end CastleNim.AdjacentStrip
+end CastleNim.Strip

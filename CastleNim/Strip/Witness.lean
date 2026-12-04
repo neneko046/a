@@ -1,6 +1,6 @@
 import CastleNim.Strip.Chord
 
-namespace CastleNim.AdjacentStrip.Band
+namespace CastleNim.Strip.Band
 
 
 
@@ -41,7 +41,7 @@ theorem ridge_six (k q a b : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
   unfold IsValidChord at hv
   unfold orderedChordOffset bandOffsetWithStep at hlt
   try dsimp only at hlt
-  unfold CastleNim.stripBaseOffset CastleNim.AdjacentStrip.Periodic.bandOffset CastleNim.earlyRidgeOffset at hlt
+  unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset CastleNim.earlyRidgeOffset at hlt
   repeat' first | omega | split at hlt
 
 -- One structured witness-selection argument for all six transitions.
@@ -94,7 +94,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
         · exact h
         · have hh : a=2 := by omega
           have eq : orderedChordOffset k q a b = 6 := by
-            unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.AdjacentStrip.Periodic.bandOffset CastleNim.earlyRidgeOffset
+            unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset CastleNim.earlyRidgeOffset
             repeat' first | omega | split
           omega
       refine ⟨a-1,b-1,?_,?_⟩
@@ -108,7 +108,7 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
       by_cases h : k+2-b≤3
       · exact h
       · have eq : orderedChordOffset k q a b = k-4 := by
-          unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.AdjacentStrip.Periodic.bandOffset CastleNim.earlyRidgeOffset
+          unfold orderedChordOffset bandOffsetWithStep; (try dsimp only); unfold CastleNim.stripBaseOffset CastleNim.Strip.Periodic.bandOffset CastleNim.earlyRidgeOffset
           repeat' first | omega | split
         omega
     by_cases h6 : m=6
@@ -123,4 +123,4 @@ theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q�
     · unfold IsChordMove; omega
     · rw [orderedChordOffset_one_left k (q-1) (k+2-m) (by omega) (by omega)]; omega
 
-end CastleNim.AdjacentStrip.Band
+end CastleNim.Strip.Band

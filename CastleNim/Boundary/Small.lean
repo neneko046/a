@@ -4,7 +4,7 @@ import CastleNim.Block.NonStrip
 
 namespace CastleNim
 
-open AdjacentStrip Block
+open Strip Block
 
 private theorem finite_mex_of_int_height (k N a b : Nat) (hk : 0 < k)
     (hp : InsideBoard N (a,b)) (cap : Int) (hcap : cap < N)
@@ -41,7 +41,7 @@ private theorem finite_small_ordered_block (k N u v r s : Nat) (hk : 0<k)
     apply finite_mex_of_int_height k N _ _ hk hp (3*(k:Int)+(if (k:Int)≤3 then 1 else 2)) (by split <;> omega)
     simpa only [Int.natCast_add,Int.natCast_mul, show ((2:Nat):Int)=(2:Int) by rfl,
       show ((3:Nat):Int)=(3:Int) by rfl] using
-      CastleNim.AdjacentStrip.QuotientTwo.small_boundary_int_mex k r s (by omega) (by omega) (by omega) (by omega)
+      CastleNim.Strip.QuotientTwo.small_boundary_int_mex k r s (by omega) (by omega) (by omega) (by omega)
   · exact transfer (CastleNim.Block.NonStrip.mex_at_source_height k u v r s (by omega) (by omega) (by omega)
       horder (by omega) (by omega) (by omega))
 

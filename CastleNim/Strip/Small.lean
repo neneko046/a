@@ -3,7 +3,7 @@ import CastleNim.Strip.Initial
 import CastleNim.Strip.BlockMex
 import CastleNim.Strip.ChordMex
 
-namespace CastleNim.AdjacentStrip
+namespace CastleNim.Strip
 
 private theorem four_two (r s : Int) (hs : 0 ≤ s) (hrs : s < r) (hr : r < 4) :
     stripOffset 4 2 r s = if s=0 then 1 else if s=1 then 3 else 2 := by
@@ -64,12 +64,12 @@ theorem mex_at_witness_cap_small_k (k u r s : Nat) (hk : 0 < k) (hsmall : k ≤ 
     (hu : 2 ≤ u) (hr : r < k) (hs : s < r) : MexAtWitnessCap k (u*k+r,(u+1)*k+s) := by
   by_cases hq : 3≤u
   · rw [Nat.add_mul,Nat.one_mul]
-    apply AdjacentStrip.mex_at_witness_cap_of_strip_mex k u r s hk hq hs hr
-    apply AdjacentStrip.strip_mex_small_of_periodic k u r s (by omega) (by omega)
+    apply Strip.mex_at_witness_cap_of_strip_mex k u r s hk hq hs hr
+    apply Strip.strip_mex_small_of_periodic k u r s (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega)
-    exact AdjacentStrip.Periodic.mex k ((u:Int)-s-3) ((r:Int)-s+1) (by omega) (by omega)
+    exact Strip.Periodic.mex k ((u:Int)-s-3) ((r:Int)-s+1) (by omega) (by omega)
   · have he : u=2 := by omega
     subst u
-    exact CastleNim.AdjacentStrip.QuotientTwo.mex_at_witness_cap_small k r s hk hsmall hs hr
+    exact CastleNim.Strip.QuotientTwo.mex_at_witness_cap_small k r s hk hsmall hs hr
 
-end CastleNim.AdjacentStrip
+end CastleNim.Strip

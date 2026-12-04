@@ -3,7 +3,7 @@ import CastleNim.Arithmetic
 import CastleNim.Block.Value
 import CastleNim.Block.Mex
 
-namespace CastleNim.AdjacentStrip.Early
+namespace CastleNim.Strip.QuotientTwo
 
 -- The initial layer can be evaluated directly, without the old transient case framework.
 theorem stripOffset_quotient_two (k r s : Int) (hk : 5 ≤ k)
@@ -18,9 +18,9 @@ theorem stripOffset_quotient_two (k r s : Int) (hk : 5 ≤ k)
     stripPositiveOffset, positiveStripOffset, ite_eq_left, stripBaseOffset]
   repeat' first | omega | split
 
-end CastleNim.AdjacentStrip.Early
+end CastleNim.Strip.QuotientTwo
 
-namespace CastleNim.AdjacentStrip.QuotientTwo
+namespace CastleNim.Strip.QuotientTwo
 
 def value (r s : Int) : Int :=
   if s ≤ 4 then max (s+5) (r+1) else s
@@ -30,7 +30,7 @@ private theorem infiniteGrundyFormulaInt_boundary (k r s : Int) (hk : 5 ≤ k)
     infiniteGrundyFormulaInt k (2*k+r) (3*k+s) = value r s := by
   rw [Block.infiniteGrundyFormulaInt_eq_blockValue k 2 3 r s (by omega) (by omega) (by omega)]
   simp [Block.blockValue, orderedBlockValue, adjacentStripValue, hrs]
-  rw [CastleNim.AdjacentStrip.Early.stripOffset_quotient_two k r s hk hs hrs hrk]
+  rw [CastleNim.Strip.QuotientTwo.stripOffset_quotient_two k r s hk hs hrs hrk]
   unfold value
   repeat' first | omega | split
 
@@ -68,9 +68,9 @@ theorem block_value (k r s : Int) (hk : 2 ≤ k)
   · rw [ite_eq_left h, small_boundary_value k r s hk h hr hs]
   · rw [ite_eq_right h, boundary_block_value k r s (by omega) hr hs]
 
-end CastleNim.AdjacentStrip.QuotientTwo
+end CastleNim.Strip.QuotientTwo
 
-namespace CastleNim.AdjacentStrip.QuotientTwo
+namespace CastleNim.Strip.QuotientTwo
 open Block
 
 theorem move_values (k r s w z t h : Int)
@@ -133,9 +133,9 @@ theorem low_witness (k r s cap m : Int) (hs : 0 ≤ s)
     simp [quotientOneValue]
     repeat' first | omega | split
 
-end CastleNim.AdjacentStrip.QuotientTwo
+end CastleNim.Strip.QuotientTwo
 
-namespace CastleNim.AdjacentStrip.QuotientTwo
+namespace CastleNim.Strip.QuotientTwo
 open Block
 
 theorem mex_with_height_bound_small (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
@@ -181,9 +181,9 @@ theorem mex_at_witness_cap_small (k r s : Nat) (hk : 0 < k) (hk4 : k ≤ 4)
       show ((3:Nat):Int) = (3:Int) by rfl] using
       small_boundary_int_mex k r s (by omega) (by omega) (by omega) (by omega)
 
-end CastleNim.AdjacentStrip.QuotientTwo
+end CastleNim.Strip.QuotientTwo
 
-namespace CastleNim.AdjacentStrip.QuotientTwo
+namespace CastleNim.Strip.QuotientTwo
 open Block
 
 private theorem boundary_block_witness (k r s m : Int) (hk : 5 ≤ k)
@@ -248,4 +248,4 @@ theorem mex_at_witness_cap (k r s : Nat) (hk : 5 ≤ k)
       show ((2:Nat):Int)=(2:Int) by rfl, show ((3:Nat):Int)=(3:Int) by rfl,
       show ∀ x : Int, 2*x+x = 3*x from fun x => by omega] using hh
 
-end CastleNim.AdjacentStrip.QuotientTwo
+end CastleNim.Strip.QuotientTwo

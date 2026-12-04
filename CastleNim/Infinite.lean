@@ -17,7 +17,7 @@ theorem mexAtWitnessCap_infiniteGrundyFormula (k : Nat) (hk : 0 < k) (p : Nat ×
       simpa only [Nat.mul_comm] using Nat.div_add_mod b k
     by_cases h : 2 ≤ a/k ∧ b/k = a/k+1 ∧ b%k < a%k
     · obtain ⟨hu,hv,hrs⟩ := h
-      have hs := CastleNim.AdjacentStrip.mex_at_witness_cap k (a/k) (a%k) (b%k) hk hu hrs hrk
+      have hs := CastleNim.Strip.mex_at_witness_cap k (a/k) (a%k) (b%k) hk hu hrs hrk
       rw [hv, Nat.add_mul, Nat.one_mul] at hb
       simpa only [ha, hb] using hs
     · simpa only [ha, hb] using

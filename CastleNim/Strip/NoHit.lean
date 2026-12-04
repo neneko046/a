@@ -1,7 +1,7 @@
 import CastleNim.Strip.Chord
 
-namespace CastleNim.AdjacentStrip.Band
-open CastleNim.AdjacentStrip.Periodic
+namespace CastleNim.Strip.Band
+open CastleNim.Strip.Periodic
 
 def ridgeBandOffset (q p n : Int) : Int :=
   if q-1≤p ∧ q+n≤7 then earlyRidgeOffset (p+n+4) q p
@@ -168,4 +168,4 @@ theorem noHit (k q : Int) (hq : 3≤q) : NoHit k q := by
     rw [show a+(b-a)-1=b-1 by omega,show k+2-b+1-(k+2-y)=y-(b-1) by omega] at H
     exact H
 
-end CastleNim.AdjacentStrip.Band
+end CastleNim.Strip.Band
