@@ -166,8 +166,12 @@ theorem mex_at_witness_cap_small (k r s : Nat) (hk : 0 < k) (hk4 : k ≤ 4)
     (hrs : s < r) (hrk : r < k) : MexAtWitnessCap k (2*k+r,3*k+s) := by
   apply IntPosition.MexWithHeightBound.toWitnessCap k _ _ (3*(k:Int)+(if (k:Int)≤3 then 1 else 2)) hk
   · unfold witnessCap
-    simp only [Nat.max_eq_right (show 2*k+r ≤ 3*k+s by omega), ite_eq_right (show ¬ 3*k+s < 3*k by omega)]
-    split <;> omega
+    simp only [Nat.max_eq_right (show 2*k+r ≤ 3*k+s by omega), ite_eq_right (show ¬ (k≤1 ∨ 3*k+s < 3*k) by omega)]
+    by_cases h3 : k ≤ 3
+    · simp only [ite_eq_left h3, ite_eq_left (show (k:Int)≤3 by omega)]
+      omega
+    · simp only [ite_eq_right h3, ite_eq_right (show ¬ (k:Int)≤3 by omega)]
+      omega
   · simpa only [Int.natCast_add, Int.natCast_mul, show ((2:Nat):Int) = (2:Int) by rfl,
       show ((3:Nat):Int) = (3:Int) by rfl] using
       small_boundary_int_mex k r s (by omega) (by omega) (by omega) (by omega)
@@ -225,7 +229,8 @@ theorem mex_at_witness_cap (k r s : Nat) (hk : 5 ≤ k)
   have ho : 2*k+r ≤ 2*k+k+s := by omega
   have hc : witnessCap k (2*k+r,2*k+k+s) = max (2*k+k+s) (3*k+2) := by
     unfold witnessCap
-    simp only [Nat.max_eq_right ho, ite_eq_right (show ¬ 2*k+k+s < 3*k by omega)]
+    simp only [Nat.max_eq_right ho, ite_eq_right (show ¬ (k≤1 ∨ 2*k+k+s < 3*k) by omega),
+      ite_eq_right (show ¬ k≤3 by omega)]
   apply IntPosition.MexWithHeightBound.toWitnessCap k _ _
     (max (3*(k : Int)+s) (3*(k : Int)+2)) (by omega)
   · rw [hc]
