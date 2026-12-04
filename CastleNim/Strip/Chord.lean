@@ -33,9 +33,6 @@ def bandOffset (p h n : Int) : Int :=
 def onRepresentatives (k : Int) (f : Int → Int → Int) (x y : Int) : Int :=
   f (min (x % (k+2)) (y % (k+2))) (max (x % (k+2)) (y % (k+2)))
 
-def bandModelOffset (k x y : Int) : Int :=
-  onRepresentatives k (fun a b => bandOffset a (b-a) (k+2-b)) x y
-
 def representativeOffset (k a b : Int) : Int :=
   stripOffsetFromNormalized k a (b-a) False (bandOffset a (b-a) (k+2-b))
 
@@ -48,9 +45,6 @@ theorem representativeOffset_eq_bandOffset (k a b : Int) (hk : 5 ≤ k) :
   simp only [ite_eq_right (show ¬ k ≤ 3 by omega), ite_false,
     ite_eq_right (show ¬ (k = 4 ∧ b-a = 2 ∧ a ≤ 2) by omega)]
   by_cases ha : a = 0 <;> simp [bandOffset, ha]
-
-theorem offset_eq_bandModelOffset (k x y : Int) (hk : 5 ≤ k) : offset k x y = bandModelOffset k x y :=
-  representativeOffset_eq_bandOffset k _ _ hk
 
 theorem positiveStripOffset_eq_bandOffset (p h n : Int)
     (hp : 0 < p) (hh : 2 ≤ h) (hn : 0 < n) :
@@ -146,15 +140,12 @@ theorem orderedChordOffset_eq_bandOffset (k q a b : Int) :
   unfold orderedChordOffset bandOffset
   rw [show a+(b-a)+(k+2-b)-2=k by omega]
 
-theorem orderedChordOffset_eq_periodicBandOffset (k q a b : Int) (hq : 7≤q) (hv : IsValidChord k a b) :
-    orderedChordOffset k q a b = CastleNim.Strip.Stationary.bandOffset a (b-a) (k+2-b) := by
-  unfold IsValidChord at hv
+theorem orderedChordOffset_eq_stationary (k q a b : Int) (hq : 7 ≤ q) (hb : b < k+2) :
+    orderedChordOffset k q a b = Stationary.bandOffset a (b-a) (k+2-b) := by
   unfold orderedChordOffset bandOffsetWithStep
   simp (disch := omega) only [ite_eq_right]
 
 def HitsChordOffset (k q a b m : Int) : Prop := ∃ x y, IsChordMove k a b x y ∧ orderedChordOffset k (q-1) x y = m
-
-def Witness (k q : Int) : Prop := ∀ a b m, IsValidChord k a b → 0≤m → m<orderedChordOffset k q a b → HitsChordOffset k q a b m
 
 def NoHit (k q : Int) : Prop := ∀ a b x y, IsValidChord k a b → IsChordMove k a b x y →
   orderedChordOffset k (q-1) x y ≠ orderedChordOffset k q a b
