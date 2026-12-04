@@ -150,77 +150,48 @@ end CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Stationary
 
-def successorOffsets (g : Int → Int → Int) (k t h : Int) : List Int :=
-  (List.range (h-1).toNat).map (fun (i : Nat) => g (t-h-1) (t-h-1+(i:Int)+2)) ++
-  (List.range (k-h+1).toNat).map (fun (i : Nat) => g (t-1) (t-1-((i:Int)+h)))
+-- The finite chart check is the mex proposition restricted to bounded indices.
+abbrev FiniteChordMex (f g : Int → Int → Int) (k : Nat) : Prop :=
+  ∀ t : Fin (k+2), ∀ i : Fin (k-1),
+    let T : Int := t.val
+    let h : Int := (i.val : Int)+2
+    let v := f T (T-h)
+    (∀ j : Fin (k+1), 2≤(j.val:Int) → (j.val:Int)≤h → g (T-h-1) (T-h-1+j.val) ≠ v) ∧
+    (∀ j : Fin (k+1), h≤(j.val:Int) → g (T-1) (T-1-j.val) ≠ v) ∧
+    (∀ m : Fin v.toNat,
+      (∃ j : Fin (k+1), 2≤(j.val:Int) ∧ (j.val:Int)≤h ∧ g (T-h-1) (T-h-1+j.val) = m.val) ∨
+      (∃ j : Fin (k+1), h≤(j.val:Int) ∧ g (T-1) (T-1-j.val) = m.val))
 
-theorem mem_successorOffsets_iff (g : Int → Int → Int) (k t h m : Int) :
-    m ∈ successorOffsets g k t h ↔
-      (∃ j : Int, 2 ≤ j ∧ j ≤ h ∧ g (t-h-1) (t-h-1+j) = m) ∨
-      (∃ j : Int, h ≤ j ∧ j ≤ k ∧ g (t-1) (t-1-j) = m) := by
-  simp only [successorOffsets, List.mem_append, List.mem_map, List.mem_range]
-  constructor
-  · rintro (⟨i,hi,he⟩ | ⟨i,hi,he⟩)
-    · exact Or.inl ⟨(i:Int)+2,by omega,by omega,by rw [← he]; congr 1 <;> omega⟩
-    · exact Or.inr ⟨(i:Int)+h,by omega,by omega,he⟩
-  · rintro (⟨j,hj0,hj1,he⟩ | ⟨j,hj0,hj1,he⟩)
-    · refine Or.inl ⟨(j-2).toNat,by omega,?_⟩
-      rw [← he]; congr 1 <;> omega
-    · refine Or.inr ⟨(j-h).toNat,by omega,?_⟩
-      rw [← he]; congr 1 <;> omega
-
-def cellCertificate (f g : Int → Int → Int) (k t h : Int) : Bool :=
-  let v := f t (t-h)
-  let vs := successorOffsets g k t h
-  vs.all (fun w => decide (w ≠ v)) && (List.range v.toNat).all (fun (m : Nat) => vs.any (fun w => decide (w = (m:Int))))
-
-theorem cellCertificate_iff (f g : Int → Int → Int) (k t h : Int) :
-    cellCertificate f g k t h = true ↔ ChordMexAt f g k t h := by
-  unfold cellCertificate ChordMexAt OffsetMex HitsOffset
-  simp only [Bool.and_eq_true, List.all_eq_true, List.any_eq_true, decide_eq_true_eq, List.mem_range]
-  constructor
-  · rintro ⟨hn,hw⟩
-    refine ⟨?_,?_,?_⟩
-    · intro j hj0 hj1 he
-      exact hn _ ((mem_successorOffsets_iff g k t h _).2 (Or.inl ⟨j,hj0,hj1,rfl⟩)) he
-    · intro j hj0 hj1 he
-      exact hn _ ((mem_successorOffsets_iff g k t h _).2 (Or.inr ⟨j,hj0,hj1,rfl⟩)) he
-    · intro m hm0 hm
-      obtain ⟨w,hw,he⟩ := hw m.toNat (by omega)
-      have hc : (m.toNat:Int) = m := by omega
-      rw [hc] at he
-      rw [he] at hw
-      exact (mem_successorOffsets_iff g k t h m).1 hw
-  · rintro ⟨ha,hb,hw⟩
-    constructor
-    · intro w hn he
-      rw [he] at hn
-      rcases (mem_successorOffsets_iff g k t h _).1 hn with ⟨j,h0,h1,he'⟩ | ⟨j,h0,h1,he'⟩
-      · exact ha j h0 h1 he'
-      · exact hb j h0 h1 he'
-    · intro m hm
-      exact ⟨m,(mem_successorOffsets_iff g k t h (m:Int)).2 (hw m (by omega) (by omega)),rfl⟩
-
-def certificate (f g : Int → Int → Int) (k : Nat) : Bool :=
-  (List.range (k+2)).all (fun (t : Nat) => (List.range (k-1)).all (fun (i : Nat) => cellCertificate f g k t ((i:Int)+2)))
-
-theorem mex_of_certificate (f g : Int → Int → Int) (k : Nat) (t h : Int) (hk : 2 ≤ k)
-    (hh0 : 2 ≤ h) (hh1 : h ≤ k)
+theorem mex_of_certificate (f g : Int → Int → Int) (k : Nat) (t h : Int) (hk : 2≤k)
+    (hh0 : 2≤h) (hh1 : h≤k)
     (hf : ∀ t a b : Int, f (t+a) (t+b) = f (t%(k+2)+a) (t%(k+2)+b))
     (hg : ∀ t a b : Int, g (t+a) (t+b) = g (t%(k+2)+a) (t%(k+2)+b))
-    (hc : certificate f g k = true) :
-    ChordMexAt f g k t h := by
+    (hc : FiniteChordMex f g k) : ChordMexAt f g k t h := by
   apply (chordMexAt_emod_iff f g k t h hf hg).mpr
+  let z := t%((k:Int)+2)
   have hz0 := Int.emod_nonneg t (show (k:Int)+2 ≠ 0 by omega)
   have hz1 := Int.emod_lt_of_pos t (show 0 < (k:Int)+2 by omega)
-  unfold certificate at hc
-  simp only [List.all_eq_true,List.mem_range] at hc
-  have hp := hc (t%((k:Int)+2)).toNat (by omega) (h-2).toNat (by omega)
-  apply (cellCertificate_iff _ _ _ _ _).1
-  have he : ((t%((k:Int)+2)).toNat:Int) = t%((k:Int)+2) := by omega
-  have hh : ((h-2).toNat:Int)+2 = h := by omega
-  simpa only [he,hh] using hp
-
+  have H := hc ⟨z.toNat,by dsimp [z]; omega⟩ ⟨(h-2).toNat,by omega⟩
+  have ez : (z.toNat:Int)=z := by dsimp [z]; omega
+  have eh : ((h-2).toNat:Int)+2=h := by omega
+  dsimp only at H
+  rw [ez,eh] at H
+  change ChordMexAt f g k z h
+  refine ⟨?_,?_,?_⟩
+  · intro j hj0 hj1
+    let i : Fin (k+1) := ⟨j.toNat,by omega⟩
+    have ei : (i.val:Int)=j := by dsimp [i]; omega
+    simpa only [ei] using H.1 i (by omega) (by omega)
+  · intro j hj0 hj1
+    let i : Fin (k+1) := ⟨j.toNat,by omega⟩
+    have ei : (i.val:Int)=j := by dsimp [i]; omega
+    simpa only [ei] using H.2.1 i (by omega)
+  · intro m hm0 hm
+    let i : Fin (f z (z-h)).toNat := ⟨m.toNat,by omega⟩
+    have ei : (i.val:Int)=m := by dsimp [i]; omega
+    rcases H.2.2 i with ⟨j,hj0,hj1,he⟩ | ⟨j,hj0,he⟩
+    · exact Or.inl ⟨j.val,hj0,hj1,by rwa [ei] at he⟩
+    · exact Or.inr ⟨j.val,hj0,by have := j.isLt; omega,by rwa [ei] at he⟩
 
 end CastleNim.Strip.Stationary
 
