@@ -2,6 +2,8 @@ name = "CastleNim"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["CastleNim"]
+testDriver = "CastleNimTest"
+lintDriver = "batteries/runLinter"
 
 [leanOptions]
 pp.unicode.fun = true
@@ -24,3 +26,6 @@ name = "CastleNim"
 
 [[lean_lib]]
 name = "Challenge"
+
+[[lean_lib]]
+name = "CastleNimTest"
