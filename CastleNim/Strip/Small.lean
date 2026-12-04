@@ -6,7 +6,7 @@ namespace CastleNim.Strip
 
 -- At small widths only the isolated initial correction breaks periodicity.
 private theorem stripOffset_eq_small_periodic (k q r s : Int) (hk : 0<k) (hk4 : k≤4)
-    (_hq : 2≤q) (hs : 0≤s) (hrs : s<r) (hrk : r<k)
+    (hs : 0≤s) (hrs : s<r) (hrk : r<k)
     (he : ¬ (k=4 ∧ q=2 ∧ r=3 ∧ s=1)) :
     stripOffset k q r s = Stationary.offset k (q-s-3) (q-r-4) := by
   unfold Stationary.offset
@@ -85,10 +85,10 @@ theorem strip_mex_small_of_periodic (k q r s : Int) (hk : 0 < k) (hk4 : k ≤ 4)
   · apply strip_mex_of_chord_successors k q r s (Stationary.offset k) (Stationary.offset k)
       (Stationary.offset_comm k) (Stationary.offset_add_period_right k)
       hq hs hrs hrk
-      (stripOffset_eq_small_periodic k q r s hk hk4 (by omega) hs hrs hrk (by omega)) _ hm
+      (stripOffset_eq_small_periodic k q r s hk hk4 hs hrs hrk (by omega)) _ hm
     intro Q R S hQ hS hSR hRk hmv
     apply Or.inl
-    apply stripOffset_eq_small_periodic k Q R S hk hk4 hQ hS hSR hRk
+    apply stripOffset_eq_small_periodic k Q R S hk hk4 hS hSR hRk
     rcases hmv with h | h | h <;> omega
 
 theorem mex_at_witness_cap_small_k (k u r s : Nat) (hk : 0 < k) (hsmall : k ≤ 4)
