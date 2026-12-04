@@ -1,7 +1,7 @@
 import CastleNim.Strip.Chord
 import CastleNim.Strip.Offset
-import CastleNim.Strip.NoHit
-import CastleNim.Strip.Witness
+import CastleNim.Strip.LayerExclusion
+import CastleNim.Strip.LayerCoverage
 
 namespace CastleNim.Strip.Chord
 open CastleNim
@@ -139,7 +139,7 @@ open CastleNim.Strip.Stationary
 -- One layer-to-layer mex theorem covers the transient and stationary transitions.
 theorem layerMexAt (k q t h : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
     (hh : 2≤h) (hhk : h≤k) : ChordMexAt (chordOffset k q) (chordOffset k (q-1)) k t h :=
-  layerMexAt_of_noHit_of_witness k q t h hk hh hhk (noHit k q hq.1) (fun a b m hv hm hlt => hitsChordOffset_of_lt k q a b m hk hq hv hm hlt)
+  layerMexAt_of_noHit_of_witness k q t h hk hh hhk (Direct.noHit k q hq.1) (fun a b m hv hm hlt => direct_hits k q a b m hk hq hv hm hlt)
 
 -- Exact original early-layer interface.
 theorem stripMexAt (k q r s : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤7)
