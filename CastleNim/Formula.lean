@@ -49,9 +49,28 @@ def normalizedLayerOffset (k q p g n : Int) : Int :=
     (stripPositiveOffset k q (q-2-p) p g n)
 
 def stripOffset (k q r s : Int) : Int :=
-  normalizeStrip k (q-s-3) (r-s+1) fun p g n =>
-    stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
-      (stripPositiveOffset k q (q-s-3) p g n)
+  let L := k + 2
+  let raw := q - s - 3
+  let h := r - s + 1
+  let z := raw % L
+  let pos := if z < h then z else z - h
+  let gap := if z < h then L - h else h
+  let n := L - pos - gap
+  let base := stripBaseOffset gap n
+  if k ≤ 3 then
+    if pos = 0 then 1
+    else if k = 3 ∧ pos = 1 ∧ gap = 2 then 2 else 0
+  else if k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1 then 3
+  else if pos = 0 then 0
+  else if k = 4 ∧ gap = 2 ∧ pos ≤ 2 then pos + 1
+  else if n > 5 ∨ (raw < 0 ∧ q ≤ 3) then base
+  else if pos = 1 then n
+  else if n ≤ 4 ∧ min pos (gap - 4) = 2 then
+    if gap = 6 ∧ raw < 0 ∧ q + n ≤ 7 then
+      earlyRidgeOffset k q pos
+    else
+      ridgeOffset pos n base
+  else base
 
 theorem stripOffset_eq_normalized (k q r s : Int) :
     stripOffset k q r s =
