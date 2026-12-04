@@ -1,37 +1,66 @@
-import CastleNim.Strip.Chord
+import CastleNim.Strip.RidgeInvariant
 
 namespace CastleNim.Strip.Chord
 
-private theorem residual_small (q p n m : Int) (hq : 4≤q ∧ q≤8)
-    (hp : 2≤p ∧ p≤6) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
-    (hlt : m<bandOffset q p 6 n) :
-    (4≤p ∧ bandOffset (q-1) 2 (p+3) (n+1)=m) ∨
-      (3≤p ∧ bandOffset (q-1) (p-1) 6 (n+1)=m) := by
-  have hq' : q=4 ∨ q=5 ∨ q=6 ∨ q=7 ∨ q=8 := by omega
-  have hn' : n=1 ∨ n=2 ∨ n=3 ∨ n=4 := by omega
-  have hp' : p=2 ∨ p=3 ∨ p=4 ∨ p=5 ∨ p=6 := by omega
-  rcases hq' with rfl|rfl|rfl|rfl|rfl <;> rcases hn' with rfl|rfl|rfl|rfl <;>
-    rcases hp' with rfl|rfl|rfl|rfl|rfl <;>
-    simp [bandOffset, bandOffsetWithStep, stripBaseOffset, earlyRidgeOffset, Stationary.bandOffset] at hm hlt ⊢ <;> omega
-
-private theorem residual_large (q p n m : Int) (hq : 4≤q ∧ q≤8)
-    (hp : 7≤p) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
-    (hlt : m<bandOffset q p 6 n) :
-    (4≤p ∧ bandOffset (q-1) 2 (p+3) (n+1)=m) ∨
-      (3≤p ∧ bandOffset (q-1) (p-1) 6 (n+1)=m) := by
-  have hq' : q=4 ∨ q=5 ∨ q=6 ∨ q=7 ∨ q=8 := by omega
-  have hn' : n=1 ∨ n=2 ∨ n=3 ∨ n=4 := by omega
-  rcases hq' with rfl|rfl|rfl|rfl|rfl <;> rcases hn' with rfl|rfl|rfl|rfl <;>
-    simp (disch := omega) [bandOffset, bandOffsetWithStep, stripBaseOffset, earlyRidgeOffset, Stationary.bandOffset] at hlt ⊢ <;> omega
+private theorem residual_first (q p n : Int) (hq : 4≤q) (hp : 4≤p)
+    (hn : 1≤n ∧ n≤4) : bandOffset (q-1) 2 (p+3) (n+1) =
+      (if q=4 then p+n-1 else max 6 (p+n-1)) := by
+  unfold bandOffset bandOffsetWithStep Stationary.bandOffset stripBaseOffset
+  simp (disch := omega) only [ite_eq_right, true_and]
+  repeat' first | omega | split
 
 private theorem residual_band (q p n m : Int) (hq : 4≤q ∧ q≤8)
     (hp : 2≤p) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
     (hlt : m<bandOffset q p 6 n) :
     (4≤p ∧ bandOffset (q-1) 2 (p+3) (n+1)=m) ∨
       (3≤p ∧ bandOffset (q-1) (p-1) 6 (n+1)=m) := by
-  by_cases h : p≤6
-  · exact residual_small q p n m hq ⟨hp,h⟩ hn hm hlt
-  · exact residual_large q p n m hq (by omega) hn hm hlt
+  have H := ridge_invariant q p n hq.1 hp hn
+  have hp3 : 3≤p := by
+    by_cases h : 3≤p
+    · exact h
+    · have he : p=2 := by omega
+      subst p
+      rw [H] at hlt
+      unfold invariantRidge at hlt
+      repeat' first | omega | split at hlt
+  by_cases h3 : p=3
+  · subst p
+    right
+    refine ⟨hp3,?_⟩
+    rw [H] at hlt
+    have h6 : m=6 := by
+      unfold invariantRidge at hlt
+      repeat' first | omega | split at hlt
+    rw [h6]
+    unfold invariantRidge at hlt
+    unfold bandOffset bandOffsetWithStep Stationary.bandOffset stripBaseOffset earlyRidgeOffset
+    simp (disch := omega) only [ite_eq_right, true_and]
+    repeat' first | omega | split at hlt | split
+  have hp4 : 4≤p := by omega
+  by_cases h4 : q=4
+  · subst q
+    left
+    refine ⟨hp4,?_⟩
+    rw [residual_first 4 p n (by omega) hp4 hn, ite_eq_left rfl]
+    rw [H] at hlt
+    unfold invariantRidge at hlt
+    repeat' first | omega | split at hlt
+  have hq5 : 5≤q := by omega
+  by_cases he : m=max 6 (p+n-1)
+  · left
+    refine ⟨hp4,?_⟩
+    rw [residual_first q p n (by omega) hp4 hn,ite_eq_right h4,he]
+  · right
+    refine ⟨hp3,?_⟩
+    have hn3 : n≤3 := by
+      by_cases h : n≤3
+      · exact h
+      · have hN : n=4 := by omega
+        subst n
+        rw [H] at hlt
+        unfold invariantRidge at hlt
+        repeat' first | omega | split at hlt
+    exact ridge_diagonal_residual q p n m hq5 hp4 ⟨hn.1,hn3⟩ (by omega) hlt
 
 private theorem residual (k q a b m : Int) (hq : 4≤q ∧ q≤8)
     (ha : 2≤a) (hg : b-a=6) (hn : 1≤k+2-b ∧ k+2-b≤4)
