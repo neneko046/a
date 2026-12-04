@@ -1,0 +1,7 @@
+# Boundary correction locality
+
+For both exceptional finite boards, the non-strip mex transfer only needs a lower bound on corrected target values. Factor the two orientations' predecessor argument, use Formula.stripOffset_nonneg in place of the exact Initial.block_value formula, and remove the direct import of Strip.Initial. Boundary/Block.lean decreases from 189 to 174 lines. Public theorem statements and formulas unchanged.
+
+A sharper geometric observation (numerically checked, not formalized here): on the c=0 board no sorted non-strip source reaches the corrected strip region; on the c=1 board only (2k+1,3k+1), (3k,3k+1), and (3k+1,3k+1) can reach it, all reaching (2k+1,3k) up to swapping. The source labels are 1,2,2. Run python3 experiments/boundary-locality/test_predecessors.py. Tested all 196 applicable board sizes for k=2..100, 291 distinct sorted source/target pairs into the strip from non-strip sources.
+
+Local Leanlab WASM Lean 4.36.0 / Node 24.11.1 check-only of byte-identical source blob b7f970a9493f63a4f7065e3a007b06a398bbf904 under temporary filename BoundaryBlockCandidate.lean: 24.72 s, peak RSS 1882936 KiB, exit 0, no warnings or errors reported. Original module built locally, but no comparable check-only timing was collected. The first attempt failed because by_contra was unavailable in this core-only environment; replaced with explicit by_cases. Cached dependencies include the original NonStrip module with the same public interface, so native CI on the current main revision remains necessary. No measured speed improvement claimed.
