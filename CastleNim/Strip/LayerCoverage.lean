@@ -2,38 +2,22 @@ import CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Chord
 
-private theorem ridge_witness_small (q p n m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
-    (hp : 2 ≤ p ∧ p ≤ 6) (hn : 1 ≤ n ∧ n ≤ 4) (hm : 6 ≤ m ∧ p + n - 1 ≤ m)
-    (hlt : m < bandOffset q p 6 n) :
-    (4 ≤ p ∧ bandOffset (q - 1) 2 (p + 3) (n + 1) = m) ∨
-      (3 ≤ p ∧ bandOffset (q - 1) (p - 1) 6 (n + 1) = m) := by
-  have hq' : q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 ∨ q = 8 := by omega
-  have hn' : n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
-  have hp' : p = 2 ∨ p = 3 ∨ p = 4 ∨ p = 5 ∨ p = 6 := by omega
-  rcases hq' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl | rfl <;>
-    rcases hp' with rfl | rfl | rfl | rfl | rfl <;>
-    simp [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset,
-      Stationary.bandOffset] at hm hlt ⊢ <;> omega
-
-private theorem ridge_witness_large (q p n m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
-    (hp : 7 ≤ p) (hn : 1 ≤ n ∧ n ≤ 4) (hm : 6 ≤ m ∧ p + n - 1 ≤ m)
-    (hlt : m < bandOffset q p 6 n) :
-    (4 ≤ p ∧ bandOffset (q - 1) 2 (p + 3) (n + 1) = m) ∨
-      (3 ≤ p ∧ bandOffset (q - 1) (p - 1) 6 (n + 1) = m) := by
-  have hq' : q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 ∨ q = 8 := by omega
-  have hn' : n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
-  rcases hq' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl | rfl <;>
-    simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset,
-      Stationary.bandOffset] at hlt ⊢ <;> omega
-
 private theorem ridge_witness (q p n m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
     (hp : 2 ≤ p) (hn : 1 ≤ n ∧ n ≤ 4) (hm : 6 ≤ m ∧ p + n - 1 ≤ m)
     (hlt : m < bandOffset q p 6 n) :
     (4 ≤ p ∧ bandOffset (q - 1) 2 (p + 3) (n + 1) = m) ∨
       (3 ≤ p ∧ bandOffset (q - 1) (p - 1) 6 (n + 1) = m) := by
+  have hq' : q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 ∨ q = 8 := by omega
+  have hn' : n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
   by_cases h : p ≤ 6
-  · exact ridge_witness_small q p n m hq ⟨hp, h⟩ hn hm hlt
-  · exact ridge_witness_large q p n m hq (by omega) hn hm hlt
+  · have hp' : p = 2 ∨ p = 3 ∨ p = 4 ∨ p = 5 ∨ p = 6 := by omega
+    rcases hq' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl | rfl <;>
+      rcases hp' with rfl | rfl | rfl | rfl | rfl <;>
+      simp [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset,
+        Stationary.bandOffset] at hm hlt ⊢ <;> omega
+  · rcases hq' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl | rfl <;>
+      simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset,
+        Stationary.bandOffset] at hlt ⊢ <;> omega
 
 private theorem ridge_chord_witness (k q a b m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
     (ha : 2 ≤ a) (hg : b - a = 6) (hn : 1 ≤ k + 2 - b ∧ k + 2 - b ≤ 4)
