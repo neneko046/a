@@ -82,8 +82,6 @@ def layerBandOffset (k q p h n : Int) : Int :=
   else if 4 ≤ q ∧ q - 1 ≤ p ∧ h = 6 ∧ q + n ≤ 7 then transientRidgeOffset k q p
   else Stationary.bandOffset p h n
 
-def bandOffset (q p h n : Int) : Int := layerBandOffset (p + h + n - 2) q p h n
-
 -- Ordered chord view of the single band value definition.
 def orderedChordOffset (k q a b : Int) : Int := layerBandOffset k q a (b - a) (k + 2 - b)
 

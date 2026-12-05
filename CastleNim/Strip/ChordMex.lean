@@ -137,13 +137,13 @@ theorem chordMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5 ≤ k) (hh : 2 �
     simpa only [show z - h + (k + 2) - z = k + 2 - h by omega] using H
 
 -- From layer seven onward the ordered chart is stationary on all representatives.
-theorem chordOffset_eq_offset_of_seven_le (k q x y : Int) (hk : 5 ≤ k) (hq : 7 ≤ q) :
-    chordOffset k q x y = Stationary.offset k x y := by
-  unfold chordOffset Stationary.offset onRepresentatives
-  apply orderedChordOffset_eq_stationary k q _ _ hq
+theorem chordOffset_eq_seven (k q x y : Int) (hk : 5 ≤ k) (hq : 7 ≤ q) :
+    chordOffset k q x y = chordOffset k 7 x y := by
+  unfold chordOffset onRepresentatives
   have hx := Int.emod_lt_of_pos x (show 0 < k + 2 by omega)
   have hy := Int.emod_lt_of_pos y (show 0 < k + 2 by omega)
-  omega
+  exact (orderedChordOffset_eq_stationary k q _ _ hq (by omega)).trans
+    (orderedChordOffset_eq_stationary k 7 _ _ (by omega) (by omega)).symm
 
 -- One layer-to-layer mex theorem covers all transitions.
 theorem chordMexAt_chordOffset (k q t h : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
@@ -156,18 +156,9 @@ theorem chordMexAt_chordOffset (k q t h : Int) (hk : 5 ≤ k) (hq : 3 ≤ q)
   · exact early q ⟨hq, hq8⟩
   · have H := early 8 (by omega)
     simp only [ChordMexAt, show (8 : Int) - 1 = 7 by decide,
-      chordOffset_eq_offset_of_seven_le k 8 _ _ hk (by omega),
-        chordOffset_eq_offset_of_seven_le k 7 _ _ hk (by omega)] at H
-    simpa only [ChordMexAt, chordOffset_eq_offset_of_seven_le k q _ _ hk (by omega),
-      chordOffset_eq_offset_of_seven_le k (q - 1) _ _ hk (by omega)] using H
-
--- The original mature mex theorem is a specialization of the layer theorem.
-theorem chordMexAt_offset (k t h : Int) (hk : 5 ≤ k) (hh : 2 ≤ h) (hhk : h ≤ k) :
-    ChordMexAt (Stationary.offset k) (Stationary.offset k) k t h := by
-  have H := chordMexAt_chordOffset k 8 t h hk (by omega) hh hhk
-  simpa only [ChordMexAt, show (8 : Int) - 1 = 7 by decide,
-    chordOffset_eq_offset_of_seven_le k 8 _ _ hk (by omega),
-      chordOffset_eq_offset_of_seven_le k 7 _ _ hk (by omega)] using H
+      chordOffset_eq_seven k 8 _ _ hk (by omega)] at H
+    simpa only [ChordMexAt, chordOffset_eq_seven k q _ _ hk (by omega),
+      chordOffset_eq_seven k (q - 1) _ _ hk (by omega)] using H
 
 end CastleNim.Strip.Chord
 
@@ -292,8 +283,8 @@ private theorem layerOffset_same_layer (k q r s z : Int) (hq : 3 ≤ q)
     by_cases hq7 : q ≤ 7
     · exact Chord.chordOffset_eq_or_lt_of_same_layer_move k q r s z (by omega) ⟨hq,
         hq7⟩ hz hzs hsr hr
-    · exact Or.inl (by rw [Chord.chordOffset_eq_offset_of_seven_le k q _ _ (by omega) (by omega),
-        Chord.chordOffset_eq_offset_of_seven_le k (q - 1) _ _ (by omega) (by omega)])
+    · exact Or.inl (by rw [Chord.chordOffset_eq_seven k q _ _ (by omega) (by omega),
+        Chord.chordOffset_eq_seven k (q - 1) _ _ (by omega) (by omega)])
 
 theorem stripMexAt (k q r s : Int) (hq : 3 ≤ q) (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
     StripMexAt k q r s := by
