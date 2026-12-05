@@ -67,19 +67,8 @@ theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (nh : No
     · right; refine ⟨b - 1 - y + (k + 2), by omega, by omega, ?_⟩
       rw [show b - 1 - (b - 1 - y + (k + 2)) = y - (k + 2) by omega, hbR y hy hy', ← hx, heq]
 
--- Normalization and swap are independent of the layer labels.
-theorem chordOffset_add_offsets_emod (k q t u v : Int) :
-    chordOffset k q (t + u) (t + v) = chordOffset k q (t % (k + 2) + u) (t % (k + 2) + v) := by
-  exact onRepresentatives_add_offsets_emod k _ t u v
-
-theorem layerMexAt_emod_iff (k q t h : Int) :
-    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t h ↔
-    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k (t % (k + 2)) h :=
-  chordMexAt_emod_iff (chordOffset k q) (chordOffset k
-    (q - 1)) k t h (chordOffset_add_offsets_emod k q) (chordOffset_add_offsets_emod k (q - 1))
-
-theorem layerMexAt_swap_iff (k q t h : Int) :
-    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k (t - h) (k + 2 - h) ↔
+private theorem layerMexAt_of_swap (k q t h : Int) :
+    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k (t - h) (k + 2 - h) →
     ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t h := by
   have hc : chordOffset k q (t - h) (t - h - (k + 2 - h)) = chordOffset k q t (t - h) := by
     rw [show t - h - (k + 2 - h) = t - (k + 2) by omega, ← chordOffset_add_period_right k q (t - h),
@@ -95,31 +84,21 @@ theorem layerMexAt_swap_iff (k q t h : Int) :
       chordOffset k (q - 1) (t - h - 1) (t - h - 1 + (k + 2 - j)) := by
     rw [← chordOffset_add_period_right k (q - 1) (t - h - 1)]; congr 1 <;> omega
   simp only [ChordMexAt, OffsetMex, HitsOffset, hc, ha, hb]
-  constructor
-  · rintro ⟨ha, hb, hw⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro j hj hj'; have H := hb (k + 2 - j) (by omega)
-        (by omega); rwa [show k + 2 - (k + 2 - j) = j by omega] at H
-    · intro j hj hj'; have H := ha (k + 2 - j) (by omega)
-        (by omega); rwa [show k + 2 - (k + 2 - j) = j by omega] at H
-    · intro m hm hm'; rcases hw m hm hm' with ⟨j, hj, hj', he⟩ | ⟨j, hj, hj', he⟩
-      · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩
-      · exact Or.inl ⟨k + 2 - j, by omega, by omega, he⟩
-  · rintro ⟨ha, hb, hw⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro j hj hj'; exact hb (k + 2 - j) (by omega) (by omega)
-    · intro j hj hj'; exact ha (k + 2 - j) (by omega) (by omega)
-    · intro m hm hm'; rcases hw m hm hm' with ⟨j, hj, hj', he⟩ | ⟨j, hj, hj', he⟩
-      · exact Or.inr ⟨k + 2 - j, by omega, by omega,
-          by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩
-      · exact Or.inl ⟨k + 2 - j, by omega, by omega,
-          by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩
+  rintro ⟨ha, hb, hw⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro j hj hj'; have H := hb (k + 2 - j) (by omega)
+      (by omega); rwa [show k + 2 - (k + 2 - j) = j by omega] at H
+  · intro j hj hj'; have H := ha (k + 2 - j) (by omega)
+      (by omega); rwa [show k + 2 - (k + 2 - j) = j by omega] at H
+  · intro m hm hm'; rcases hw m hm hm' with ⟨j, hj, hj', he⟩ | ⟨j, hj, hj', he⟩
+    · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩
+    · exact Or.inl ⟨k + 2 - j, by omega, by omega, he⟩
 
 theorem chordMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5 ≤ k) (hh : 2 ≤ h) (hh' : h ≤ k)
     (nh : NoHit k q)
     (hw : ∀ a b m, IsValidChord k a b → 0 ≤ m → m < orderedChordOffset k q a b →
       HitsChordOffset k q a b m) : ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k t h := by
-  apply (layerMexAt_emod_iff k q t h).mpr
+  apply (chordMexAt_emod_iff _ _ k t h).mpr
   let z := t % (k + 2)
   have hz0 : 0 ≤ z := Int.emod_nonneg _ (by omega)
   have hz1 : z < k + 2 := Int.emod_lt_of_pos _ (by omega)
@@ -128,12 +107,14 @@ theorem chordMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5 ≤ k) (hh : 2 �
   · have hv : IsValidChord k (z - h) z := by unfold IsValidChord; omega
     have H := chordMexAt_of_ordered k q (z - h) z hv nh (fun m hm hlt => hw _ _ m hv hm hlt)
     simpa only [show z - (z - h) = h by omega] using H
-  · apply (layerMexAt_swap_iff k q z h).mp
-    apply (layerMexAt_emod_iff k q (z - h) (k + 2 - h)).mpr
+  · apply layerMexAt_of_swap
+    apply (chordMexAt_emod_iff _ _ k (z - h) (k + 2 - h)).mpr
     rw [emod_negative (k + 2) (z - h) (by omega) (by omega)]
     have hv : IsValidChord k z (z - h + (k + 2)) := by unfold IsValidChord; omega
     have H := chordMexAt_of_ordered k q z (z - h + (k + 2)) hv nh
       (fun m hm hlt => hw _ _ m hv hm hlt)
+    change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k
+      (z - h + (k + 2)) (k + 2 - h)
     simpa only [show z - h + (k + 2) - z = k + 2 - h by omega] using H
 
 -- From layer seven onward the ordered chart is stationary on all representatives.
@@ -180,10 +161,9 @@ abbrev FiniteChordMex (f g : Int → Int → Int) (k : Nat) : Prop :=
 
 theorem chordMexAt_of_finiteChordMex (f g : Int → Int → Int) (k : Nat) (t h : Int) (hk : 2 ≤ k)
     (hh0 : 2 ≤ h) (hh1 : h ≤ k)
-    (hf : ∀ t a b : Int, f (t + a) (t + b) = f (t % (k + 2) + a) (t % (k + 2) + b))
-    (hg : ∀ t a b : Int, g (t + a) (t + b) = g (t % (k + 2) + a) (t % (k + 2) + b))
+    (hnormal : ∀ t h : Int, ChordMexAt f g k t h ↔ ChordMexAt f g k (t % (k + 2)) h)
     (hc : FiniteChordMex f g k) : ChordMexAt f g k t h := by
-  apply (chordMexAt_emod_iff f g k t h hf hg).mpr
+  apply (hnormal t h).mpr
   let z := t % ((k : Int) + 2)
   have hz0 := Int.emod_nonneg t (show (k : Int) + 2 ≠ 0 by omega)
   have hz1 := Int.emod_lt_of_pos t (show 0 < (k : Int) + 2 by omega)
@@ -214,17 +194,10 @@ end CastleNim.Strip.Stationary
 namespace CastleNim.Strip
 open Stationary
 
-private theorem layerOffset_eq_smallLayerOffset (k q x y : Int) (hk : k ≤ 4) :
-    let a := min (x % (k + 2)) (y % (k + 2))
-    let b := max (x % (k + 2)) (y % (k + 2))
-    layerOffset k q x y = smallLayerOffset k q a b := by
-  simp [layerOffset, onRepresentatives, hk]
-
 private theorem layerOffset_eq_of_ne_two (k q : Int) (hk : k ≤ 4) (hq : q ≠ 2) :
     layerOffset k q = layerOffset k 4 := by
   funext x y
-  rw [layerOffset_eq_smallLayerOffset k q x y hk, layerOffset_eq_smallLayerOffset k 4 x y hk]
-  simp [smallLayerOffset, hq]
+  simp [layerOffset, onRepresentatives, hk, smallLayerOffset, hq]
 
 private theorem small_layer_mex (k q t h : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
     (hh : 2 ≤ h) (hhk : h ≤ k) : ChordMexAt (layerOffset k q) (layerOffset k (q - 1)) k t h := by
@@ -233,8 +206,7 @@ private theorem small_layer_mex (k q t h : Int) (hk : k ≤ 4) (hq : 3 ≤ q)
      ChordMexAt (layerOffset k Q) (layerOffset k (Q - 1)) k t h := by
     rcases hcases with rfl | rfl | rfl <;> rcases hQ with rfl | rfl <;>
       exact chordMexAt_of_finiteChordMex _ _ _ t h (by decide) hh hhk
-        (onRepresentatives_add_offsets_emod _ _) (onRepresentatives_add_offsets_emod _ _)
-          (by decide)
+        (chordMexAt_emod_iff _ _ _) (by decide)
   by_cases h3 : q = 3
   · exact early q (Or.inl h3)
   · rw [layerOffset_eq_of_ne_two k q hk (by omega), layerOffset_eq_of_ne_two k (q - 1) hk
@@ -247,8 +219,7 @@ private theorem layerOffset_eq_prev_of_le_four (k q r s t : Int) (hk : k ≤ 4) 
     layerOffset k q (q - t - 3) (q - s - 4) = layerOffset k (q - 1) (q - t - 3) (q - s - 4) := by
   by_cases h3 : q = 3
   · subst q
-    rw [layerOffset_eq_smallLayerOffset k 3 _ _ hk,
-      layerOffset_eq_smallLayerOffset k (3 - 1) _ _ hk]
+    simp only [layerOffset, onRepresentatives, ite_eq_left hk]
     by_cases h4 : k = 4
     · subst k
       have H : ¬ (min ((3 - t - 3) % 6) ((3 - s - 4) % 6) = 1 ∧
