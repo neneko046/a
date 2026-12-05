@@ -113,6 +113,8 @@ theorem chordMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5 â‰¤ k) (hh : 2 â‰
     have hv : IsValidChord k z (z - h + (k + 2)) := by unfold IsValidChord; omega
     have H := chordMexAt_of_ordered k q z (z - h + (k + 2)) hv nh
       (fun m hm hlt => hw _ _ m hv hm hlt)
+    change ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k
+      (z - h + (k + 2)) (k + 2 - h)
     simpa only [show z - h + (k + 2) - z = k + 2 - h by omega] using H
 
 -- From layer seven onward the ordered chart is stationary on all representatives.
