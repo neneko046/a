@@ -1,4 +1,4 @@
-import CastleNim.Strip.Chord
+import CastleNim.Strip.Ridge
 
 namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
@@ -8,13 +8,6 @@ private theorem ridge_bounds (q p n : Int)
     (hq : 4 ≤ q) (hp : 2 ≤ p) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
     6 ≤ bandOffset q p 6 n ∧ p + n ≤ bandOffset q p 6 n ∧
       (5 ≤ q ∧ 4 ≤ p → 7 ≤ bandOffset q p 6 n) := by
-  unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
-  simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
-
-private theorem ridge_ne_prev (q p n : Int)
-    (hq : 5 ≤ q) (hp : 3 ≤ p) (hn : 1 ≤ n) (hn3 : n ≤ 3) :
-    bandOffset (q - 1) (p - 1) 6 (n + 1) ≠ bandOffset q p 6 n := by
   unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
   simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
   repeat' first | omega | split
@@ -34,14 +27,14 @@ private theorem level_cases (k q a b m : Int)
     (3 ≤ q → 6 ≤ m → k - 5 < m →
       (4 ≤ q ∧ a = 2 ∧ 7 ≤ b - a ∧ k + 2 - b ≤ 4 ∧ m = 6) ∨
         (4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4 ∧ a + (k + 2 - b) ≤ m ∧
-          (5 ≤ q ∧ 4 ≤ a → 7 ≤ m) ∧ m = bandOffset q a 6 (k + 2 - b))) := by
+          (5 ≤ q ∧ 4 ≤ a → 7 ≤ m))) := by
   by_cases hr : 4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4
   · have H := ridge_bounds q a (k + 2 - b) hr.1 hr.2.1 hn hr.2.2.2
     rw [hr.2.2.1] at hm
     rw [hm] at H
     refine ⟨⟨by omega, by omega⟩, by omega, ?_⟩
     intro _ _ _
-    exact Or.inr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, H.2.1, H.2.2, hm.symm⟩
+    exact Or.inr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, H.2.1, H.2.2⟩
   · have ht : ¬(4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
     unfold Chord.bandOffset layerBandOffset at hm
     rw [ite_eq_right ht] at hm
@@ -55,11 +48,13 @@ private theorem level_cases (k q a b m : Int)
       · intro _ _ _
         omega
 
-/-- Equal ordinary labels are separated by their level-set geometry; only a
-    diagonal ridge-to-ridge transition needs the internal ridge formula. -/
+/-- Equal ordinary labels are separated by their level-set geometry. Ridge
+    sources use the shared mex certificate. -/
 theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   intro a b x y hv hm he
   unfold IsValidChord at hv
+  by_cases hridge : 4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4
+  · exact (ridge_mex k q a b hridge.1 hridge.2.1 hridge.2.2.1 (by omega)).1 ⟨x, y, hm, he⟩
   unfold IsChordMove at hm
   have hx : 0 ≤ x := by omega
   have hg : 2 ≤ y - x := by omega
@@ -90,13 +85,6 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   have hq4 : 4 ≤ q := by rcases L with L | L <;> omega
   have R := EB (by omega) (by omega) (by omega)
   clear OA OB EA EB
-  rcases L with L | L <;> rcases R with R | R <;> try omega
-  all_goals
-    have hdiag : x = a - 1 ∧ y = b - 1 := by omega
-    have Hne := ridge_ne_prev q a (k + 2 - b) (by omega) (by omega) (by omega) (by omega)
-    rcases L with ⟨_, _, _, _, _, _, ha⟩
-    rcases R with ⟨_, _, _, _, _, _, hb⟩
-    rw [hdiag.1, show k + 2 - y = k + 2 - b + 1 by omega] at hb
-    exact Hne (hb.symm.trans ha)
+  rcases L with L | L <;> rcases R with R | R <;> omega
 
 end CastleNim.Strip.Chord.Direct
