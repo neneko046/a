@@ -26,41 +26,28 @@ def value (r s : Int) : Int :=
 
 open Block
 
-theorem blockValue_quotient_two_of_five_le (k r s : Int) (hk : 5 ≤ k)
-    (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
-    blockValue k 2 3 r s = if s < r then value r s else 1 := by
-  by_cases h : s < r
-  · rw [ite_eq_left h]
-    simp [blockValue, orderedBlockValue, adjacentStripValue, h]
-    rw [stripOffset_two k r s hk hs.1 h hr.2]
-    unfold value
-    repeat' first | omega | split
-  · simp [blockValue, orderedBlockValue, h, quotientParity]
-
 def smallWidthValue (k r s : Int) : Int :=
   if r ≤ s then 1 else
   if k = 2 then 4 else if k = 3 then (if s = 1 then 6 else 4)
   else if s = 0 then 5 else if s = 1 then 7 else 6
-
-theorem blockValue_eq_smallWidthValue (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
-    (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
-    blockValue k 2 3 r s = smallWidthValue k r s := by
-  by_cases h : r ≤ s
-  · simp [blockValue, orderedBlockValue, quotientParity, smallWidthValue, h, show ¬ s < r by omega]
-  · have hc : k = 2 ∨ k = 3 ∨ k = 4 := by omega
-    rcases hc with rfl | rfl | rfl <;>
-      simp [blockValue, orderedBlockValue, adjacentStripValue, smallWidthValue, stripOffset,
-        layerOffset, Stationary.onRepresentatives, smallLayerOffset, h, show s < r by omega] <;>
-      (repeat' first | omega | split)
 
 theorem blockValue_quotient_two (k r s : Int) (hk : 2 ≤ k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     blockValue k 2 3 r s =
       if k ≤ 4 then smallWidthValue k r s else
         if s < r then value r s else 1 := by
-  by_cases h : k ≤ 4
-  · rw [ite_eq_left h, blockValue_eq_smallWidthValue k r s hk h hr hs]
-  · rw [ite_eq_right h, blockValue_quotient_two_of_five_le k r s (by omega) hr hs]
+  by_cases h : s < r
+  · by_cases hk4 : k ≤ 4
+    · have hc : k = 2 ∨ k = 3 ∨ k = 4 := by omega
+      rcases hc with rfl | rfl | rfl <;>
+        simp [blockValue, orderedBlockValue, adjacentStripValue, smallWidthValue, stripOffset,
+          layerOffset, Stationary.onRepresentatives, smallLayerOffset, h, show ¬ r ≤ s by omega] <;>
+        (repeat' first | omega | split)
+    · simp [blockValue, orderedBlockValue, adjacentStripValue, h, hk4]
+      rw [stripOffset_two k r s (by omega) hs.1 h hr.2]
+      unfold value
+      repeat' first | omega | split
+  · simp [blockValue, orderedBlockValue, quotientParity, smallWidthValue, h, show r ≤ s by omega]
 
 
 theorem move_values (k r s w z t h : Int)
@@ -89,20 +76,13 @@ theorem no_hit (k r s w z t h : Int) (hk : 2 ≤ k)
   rw [blockValue_quotient_two k r s hk (by omega) (by omega)]
   have ht := hm.2.2.1
   have hh := hm.2.2.2.1
-  rcases move_values k r s w z t h hm with ⟨hz, hsh, he⟩ | ⟨hrt, he⟩ | he | ⟨htr, he⟩
-  · rw [he]; unfold CastleNim.Block.IsBlockShift at hsh
-    rcases hz with rfl | rfl | rfl <;> by_cases hk4 : k ≤ 4 <;>
-      simp [quotientOneValue, value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega,
-        Int.max_def] <;>
-      (repeat' first | omega | split)
-  · rw [he]; by_cases hk4 : k ≤ 4 <;>
-      simp [quotientOneValue, value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega,
-        Int.max_def] <;>
-      (repeat' first | omega | split)
-  · rw [he]; by_cases hk4 : k ≤ 4 <;>
-      simp [value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
-      (repeat' first | omega | split)
-  · rw [he, blockValue_quotient_two k s t hk (by omega) ht]
+  rcases move_values k r s w z t h hm with ⟨hz, hsh, he⟩ | ⟨hrt, he⟩ | he | ⟨htr, he⟩ <;> rw [he]
+  case' inl =>
+    unfold CastleNim.Block.IsBlockShift at hsh
+    rcases hz with rfl | rfl | rfl
+  case' inr.inr.inr => rw [blockValue_quotient_two k s t hk (by omega) ht]
+  all_goals
+    try unfold quotientOneValue
     by_cases hk4 : k ≤ 4 <;>
       simp [value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
