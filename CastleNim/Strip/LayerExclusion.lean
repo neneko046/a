@@ -5,18 +5,18 @@ open CastleNim.Strip.Chord
 open CastleNim.Strip.Stationary
 
 def ridgeBandOffset (q p n : Int) : Int :=
-  if q-1≤p ∧ q+n≤7 then earlyRidgeOffset (p+n+4) q p
+  if q-1≤p ∧ q+n≤7 then transientRidgeOffset (p+n+4) q p
   else p+n+n%2+(if p≤4 ∧ n≤2 then 2 else 0)
 
 private theorem ridge_bounds (q p n : Int) (hq : 4≤q) (hp : 2≤p) (hn : 1≤n) (hn4 : n≤4) :
     6≤ridgeBandOffset q p n ∧ p+n≤ridgeBandOffset q p n ∧ (5≤q ∧ 4≤p → 7≤ridgeBandOffset q p n) := by
-  unfold ridgeBandOffset earlyRidgeOffset
+  unfold ridgeBandOffset transientRidgeOffset
   try simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
 private theorem ridgeBandOffset_ne_prev (q p n : Int) (hq : 5≤q) (hp : 3≤p) (hn : 1≤n) (hn3 : n≤3) :
     ridgeBandOffset (q-1) (p-1) (n+1) ≠ ridgeBandOffset q p n := by
-  unfold ridgeBandOffset earlyRidgeOffset
+  unfold ridgeBandOffset transientRidgeOffset
   try simp (disch := omega) only [ite_eq_left]
   repeat' first | omega | split
 
@@ -35,7 +35,7 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
   · have H := ridge_bounds q p n hr.1 hr.2.1 hn hr.2.2.2
     have E : bandOffset q p h n = ridgeBandOffset q p n := by
       rw [hr.2.2.1]
-      unfold bandOffset bandOffsetWithStep ridgeBandOffset Stationary.bandOffset
+      unfold bandOffset layerBandOffset ridgeBandOffset Stationary.bandOffset
       rw [ite_eq_right (by omega : ¬(q≤3 ∧ q-1≤p))]
       by_cases H : q-1≤p ∧ q+n≤7
       · rw [ite_eq_left (by omega : 4≤q ∧ q-1≤p ∧ (6:Int)=6 ∧ q+n≤7),ite_eq_left H]
@@ -44,7 +44,7 @@ private theorem valueCases_bandOffset (q p h n : Int) (hq : 2≤q) (hp : 0≤p) 
         simp (disch := omega) only [ite_eq_left,ite_eq_right,true_and]
     rw [E]
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hr.1,hr.2.1,hr.2.2.1,hr.2.2.2,H.1,H.2.1,H.2.2,rfl⟩))))
-  · unfold ValueCases bandOffset bandOffsetWithStep
+  · unfold ValueCases bandOffset layerBandOffset
     by_cases hb : q≤3 ∧ q-1≤p
     · rw [ite_eq_left hb]
       unfold stripBaseOffset

@@ -12,7 +12,7 @@ private theorem residual_small (q p n m : Int) (hq : 4≤q ∧ q≤8)
   have hp' : p=2 ∨ p=3 ∨ p=4 ∨ p=5 ∨ p=6 := by omega
   rcases hq' with rfl|rfl|rfl|rfl|rfl <;> rcases hn' with rfl|rfl|rfl|rfl <;>
     rcases hp' with rfl|rfl|rfl|rfl|rfl <;>
-    simp [bandOffset, bandOffsetWithStep, stripBaseOffset, earlyRidgeOffset, Stationary.bandOffset] at hm hlt ⊢ <;> omega
+    simp [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset, Stationary.bandOffset] at hm hlt ⊢ <;> omega
 
 private theorem residual_large (q p n m : Int) (hq : 4≤q ∧ q≤8)
     (hp : 7≤p) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
@@ -22,7 +22,7 @@ private theorem residual_large (q p n m : Int) (hq : 4≤q ∧ q≤8)
   have hq' : q=4 ∨ q=5 ∨ q=6 ∨ q=7 ∨ q=8 := by omega
   have hn' : n=1 ∨ n=2 ∨ n=3 ∨ n=4 := by omega
   rcases hq' with rfl|rfl|rfl|rfl|rfl <;> rcases hn' with rfl|rfl|rfl|rfl <;>
-    simp (disch := omega) [bandOffset, bandOffsetWithStep, stripBaseOffset, earlyRidgeOffset, Stationary.bandOffset] at hlt ⊢ <;> omega
+    simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset, Stationary.bandOffset] at hlt ⊢ <;> omega
 
 private theorem residual_band (q p n m : Int) (hq : 4≤q ∧ q≤8)
     (hp : 2≤p) (hn : 1≤n ∧ n≤4) (hm : 6≤m ∧ p+n-1≤m)
@@ -45,7 +45,7 @@ private theorem residual (k q a b m : Int) (hq : 4≤q ∧ q≤8)
     show k+2-(b-1)=k+2-b+1 by omega] using H
 
 /-- A single witness rule for all six transitions, with two residual candidates. -/
-theorem direct_hits (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
+theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5≤k) (hq : 3≤q ∧ q≤8)
     (hv : IsValidChord k a b) (hm : 0≤m) (hlt : m<orderedChordOffset k q a b) : HitsChordOffset k q a b m := by
   have hv' := hv
   unfold IsValidChord at hv'
