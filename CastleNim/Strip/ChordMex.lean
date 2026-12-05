@@ -95,25 +95,24 @@ theorem layerMexAt_swap_iff (k q t h : Int) :
       chordOffset k (q - 1) (t - h - 1) (t - h - 1 + (k + 2 - j)) := by
     rw [← chordOffset_add_period_right k (q - 1) (t - h - 1)]; congr 1 <;> omega
   simp only [ChordMexAt, OffsetMex, HitsOffset, hc, ha, hb]
-  constructor
-  · rintro ⟨ha, hb, hw⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro j hj hj'; have H := hb (k + 2 - j) (by omega)
-        (by omega); rwa [show k + 2 - (k + 2 - j) = j by omega] at H
-    · intro j hj hj'; have H := ha (k + 2 - j) (by omega)
-        (by omega); rwa [show k + 2 - (k + 2 - j) = j by omega] at H
-    · intro m hm hm'; rcases hw m hm hm' with ⟨j, hj, hj', he⟩ | ⟨j, hj, hj', he⟩
-      · exact Or.inr ⟨k + 2 - j, by omega, by omega, he⟩
-      · exact Or.inl ⟨k + 2 - j, by omega, by omega, he⟩
-  · rintro ⟨ha, hb, hw⟩
-    refine ⟨?_, ?_, ?_⟩
-    · intro j hj hj'; exact hb (k + 2 - j) (by omega) (by omega)
-    · intro j hj hj'; exact ha (k + 2 - j) (by omega) (by omega)
-    · intro m hm hm'; rcases hw m hm hm' with ⟨j, hj, hj', he⟩ | ⟨j, hj, hj', he⟩
+  have hinv (j : Int) : k + 2 - (k + 2 - j) = j := by omega
+  constructor <;> rintro ⟨h₁, h₂, hw⟩ <;> refine ⟨?_, ?_, ?_⟩
+  all_goals
+    first
+    | intro j hj hj'
+      first
+      | exact h₂ (k + 2 - j) (by omega) (by omega)
+      | simpa only [hinv] using h₂ (k + 2 - j) (by omega) (by omega)
+    | intro j hj hj'
+      first
+      | exact h₁ (k + 2 - j) (by omega) (by omega)
+      | simpa only [hinv] using h₁ (k + 2 - j) (by omega) (by omega)
+    | intro m hm hm'
+      rcases hw m hm hm' with ⟨j, hj, hj', he⟩ | ⟨j, hj, hj', he⟩
       · exact Or.inr ⟨k + 2 - j, by omega, by omega,
-          by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩
+          by first | exact he | simpa only [hinv] using he⟩
       · exact Or.inl ⟨k + 2 - j, by omega, by omega,
-          by simpa only [show k + 2 - (k + 2 - j) = j by omega] using he⟩
+          by first | exact he | simpa only [hinv] using he⟩
 
 theorem chordMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5 ≤ k) (hh : 2 ≤ h) (hh' : h ≤ k)
     (nh : NoHit k q)

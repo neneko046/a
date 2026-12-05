@@ -38,41 +38,17 @@ private theorem valueCases_bandOffset (q p h n : Int)
     have H := ridge_bounds q p n hq' hp' hn hn'
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hq', hp', rfl, hn', H.1, H.2.1,
       H.2.2, rfl⟩))))
-  · unfold ValueCases bandOffset layerBandOffset
+  · generalize hm : bandOffset q p h n = m
+    unfold ValueCases
+    unfold Chord.bandOffset layerBandOffset at hm
     by_cases hb : q ≤ 3 ∧ q - 1 ≤ p
-    · rw [ite_eq_left hb]
-      unfold stripBaseOffset
-      by_cases hf : 5 < n
-      · rw [ite_eq_right (by omega : ¬n ≤ 5)]
-        exact Or.inr (Or.inl ⟨by omega, hf, rfl⟩)
-      · rw [ite_eq_left (by omega : n ≤ 5)]
-        by_cases hs : h ≤ 5
-        · rw [show max h 5 = 5 by omega]
-          exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega, Or.inl hs, by omega⟩))
-        · rw [show max h 5 = h by omega]
-          exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega,
-            Or.inl hb⟩)))
-    · rw [ite_eq_right hb, ite_eq_right (by omega : ¬(4 ≤ q ∧ q - 1 ≤ p ∧ h = 6 ∧ q + n ≤ 7))]
-      unfold Stationary.bandOffset
-      by_cases hz : p = 0
-      · rw [ite_eq_left hz]
-        exact Or.inl ⟨hz, rfl⟩
-      · rw [ite_eq_right hz]
-        by_cases hf : 5 < n
-        · rw [ite_eq_left hf]
-          exact Or.inr (Or.inl ⟨by omega, hf, rfl⟩)
-        · rw [ite_eq_right hf]
-          by_cases hs : p = 1 ∨ h ≤ 5
-          · rw [ite_eq_left hs]
-            exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, rfl⟩))
-          · rw [ite_eq_right hs, ite_eq_right (by omega : ¬(h = 6 ∧ n ≤ 4))]
-            by_cases hc : p = 2 ∧ n ≤ 4
-            · rw [ite_eq_left hc]
-              exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, hc.1, by omega, hc.2,
-                by omega⟩))))
-            · rw [ite_eq_right hc]
-              exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega, by omega,
-                Or.inr ⟨by omega, by omega, by omega⟩⟩)))
+    · rw [ite_eq_left hb] at hm
+      unfold stripBaseOffset at hm
+      split at hm <;> omega
+    · have ht : ¬(4 ≤ q ∧ q - 1 ≤ p ∧ h = 6 ∧ q + n ≤ 7) := by omega
+      rw [ite_eq_right hb, ite_eq_right ht] at hm
+      unfold Stationary.bandOffset at hm
+      repeat' first | omega | split at hm
 
 /-- Separate labels in ordered coordinates, using the same coarse value partition for every move. -/
 theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
