@@ -15,11 +15,11 @@ theorem remainder_bounds (k a : Int) (hk : 0 < k) :
 theorem emod_negative (L z : Int) (hzL : -L < z) (hzU : z < 0) :
     z % L = z + L := by
   calc
-    z % L = (z+L) % L := Int.emod_eq_add_self_emod
-    _ = z+L := Int.emod_eq_of_lt (by omega) (by omega)
+    z % L = (z + L) % L := Int.emod_eq_add_self_emod
+    _ = z + L := Int.emod_eq_of_lt (by omega) (by omega)
 
 theorem emod_centered (L z : Int) (hzL : -L < z) (hzU : z < L) :
-    z % L = if z < 0 then z+L else z := by
+    z % L = if z < 0 then z + L else z := by
   split
   · exact emod_negative L z hzL (by assumption)
   · exact Int.emod_eq_of_lt (by omega) hzU
