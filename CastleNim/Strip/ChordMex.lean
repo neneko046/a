@@ -117,10 +117,9 @@ theorem layerMexAt_of_noHit_of_witness (k q t h : Int) (hk : 5≤k) (hh : 2≤h)
     simpa only [show z-h+(k+2)-z=k+2-h by omega] using H
 
 -- From layer seven onward the ordered chart is stationary on all representatives.
-theorem chordOffset_eq_periodicOffset (k q x y : Int) (hk : 5≤k) (hq : 7≤q) :
+theorem chordOffset_eq_periodicOffset (k q x y : Int) (_hk : 5≤k) (hq : 7≤q) :
     chordOffset k q x y = Stationary.offset k x y := by
   unfold chordOffset Stationary.offset onRepresentatives
-  rw [representativeOffset_eq_bandOffset _ _ _ hk]
   apply orderedChordOffset_eq_stationary k q _ _ hq
   have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
   have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
@@ -198,40 +197,17 @@ end CastleNim.Strip.Stationary
 namespace CastleNim.Strip
 open Stationary
 
--- Every layer uses the same normalized label as the closed strip formula.
-def layerOffset (k q : Int) : Int → Int → Int :=
-  onRepresentatives k (fun a b => normalizedLayerOffset k q a (b-a) (k+2-b))
-
-private theorem layerOffset_small_eval (k q x y : Int) (hk0 : 2≤k) (hk : k≤4) :
+private theorem layerOffset_small_eval (k q x y : Int) (_hk0 : 2≤k) (hk : k≤4) :
     let a := min (x%(k+2)) (y%(k+2))
     let b := max (x%(k+2)) (y%(k+2))
-    layerOffset k q x y = stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b=4) (k+2-b) := by
-  unfold layerOffset onRepresentatives normalizedLayerOffset
-  dsimp only
-  let a := min (x%(k+2)) (y%(k+2))
-  let b := max (x%(k+2)) (y%(k+2))
-  have hx0 := Int.emod_nonneg x (show k+2≠0 by omega)
-  have hy0 := Int.emod_nonneg y (show k+2≠0 by omega)
-  have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
-  have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
-  have ha : 0≤a := by dsimp [a]; omega
-  have hab : a≤b := by dsimp [a,b]; omega
-  have hb : b<k+2 := by dsimp [b]; omega
-  change stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b-a=3)
-    (stripPositiveOffset k q (q-2-a) a (b-a) (k+2-b)) =
-    stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b=4) (k+2-b)
-  have he : (k=4 ∧ q=2 ∧ a=1 ∧ b-a=3) ↔ (k=4 ∧ q=2 ∧ a=1 ∧ b=4) := by omega
-  simp only [he]
-  by_cases h0 : a=0
-  · simp [h0,stripOffsetFromNormalized]
-  · have hbase : stripBaseOffset (b-a) (k+2-b) = k+2-b := by unfold stripBaseOffset; rw [ite_eq_left (by omega),show max (b-a) 5=5 by omega]; omega
-    simp [stripPositiveOffset,positiveStripOffset,hbase,show ¬ (k+2-b≤4 ∧ min a (b-a-4)=2) by omega]
+    layerOffset k q x y = smallLayerOffset k q a b := by
+  simp [layerOffset,onRepresentatives,hk]
 
 private theorem layerOffset_eq_of_ne_two (k q : Int) (hk0 : 2≤k) (hk : k≤4) (hq : q≠2) :
     layerOffset k q = layerOffset k 4 := by
   funext x y
   rw [layerOffset_small_eval k q x y hk0 hk, layerOffset_small_eval k 4 x y hk0 hk]
-  simp [hq]
+  simp [smallLayerOffset,hq]
 
 private theorem small_layer_mex (k q t h : Int) (hk : k≤4) (hq : 3≤q)
     (hh : 2≤h) (hhk : h≤k) : ChordMexAt (layerOffset k q) (layerOffset k (q-1)) k t h := by
@@ -255,39 +231,14 @@ private theorem small_same_layer (k q r s t : Int) (hk : k≤4) (hq : 3≤q)
     by_cases h4 : k=4
     · subst k
       have H : ¬ (min ((3-t-3)%6) ((3-s-4)%6)=1 ∧ max ((3-t-3)%6) ((3-s-4)%6)=4) := by omega
-      simp [H]
-    · simp [h4]
+      simp [smallLayerOffset,H]
+    · simp [smallLayerOffset,h4]
   · rw [layerOffset_eq_of_ne_two k q (by omega) hk (by omega), layerOffset_eq_of_ne_two k (q-1) (by omega) hk (by omega)]
 
-private theorem layerOffset_large (k q : Int) (hk : 5≤k) (hq : 2≤q) :
+private theorem layerOffset_large (k q : Int) (hk : 5≤k) (_hq : 2≤q) :
     layerOffset k q = Chord.chordOffset k q := by
   funext x y
-  unfold layerOffset Chord.chordOffset onRepresentatives normalizedLayerOffset
-  dsimp only
-  let a := min (x%(k+2)) (y%(k+2))
-  let b := max (x%(k+2)) (y%(k+2))
-  have hx0 := Int.emod_nonneg x (show k+2≠0 by omega)
-  have hy0 := Int.emod_nonneg y (show k+2≠0 by omega)
-  have hx := Int.emod_lt_of_pos x (show 0<k+2 by omega)
-  have hy := Int.emod_lt_of_pos y (show 0<k+2 by omega)
-  have ha : 0≤a := by dsimp [a]; omega
-  have hab : a≤b := by dsimp [a,b]; omega
-  have hb : b<k+2 := by dsimp [b]; omega
-  change stripOffsetFromNormalized k a (b-a) (k=4 ∧ q=2 ∧ a=1 ∧ b-a=3)
-    (stripPositiveOffset k q (q-2-a) a (b-a) (k+2-b)) = Chord.orderedChordOffset k q a b
-  simp only [show ¬(k=4 ∧ q=2 ∧ a=1 ∧ b-a=3) by omega]
-  have H := Chord.stripOffsetFromNormalized_eq_orderedChordOffset k q a (b-a) (k+2-b) (q-2-a) hk hq ha (by omega) (by omega) (by omega) (by omega)
-  simpa only [show a+(b-a)=b by omega] using H
-
-theorem stripOffset_eq_layerOffset (k q r s : Int) (hq : 2≤q)
-    (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
-    stripOffset k q r s = layerOffset k q (q-s-3) (q-r-4) := by
-  rw [stripOffset_eq_normalizedLayer k q r s hq hs hrs hrk, show q-r-4=q-s-3-(r-s+1) by omega]
-  unfold layerOffset
-  rw [← normalizeStrip_eq_onRepresentatives (fun a b => normalizedLayerOffset k q a (b-a) (k+2-b)) k _ _ (by omega) (by omega) (by omega)]
-  unfold normalizeStrip
-  dsimp only
-  congr 1 <;> omega
+  simp [layerOffset,Chord.chordOffset,onRepresentatives,show ¬ k≤4 by omega]
 
 theorem layerMexAt (k q t h : Int) (hq : 3≤q) (hh : 2≤h) (hhk : h≤k) :
     ChordMexAt (layerOffset k q) (layerOffset k (q-1)) k t h := by
@@ -313,16 +264,15 @@ private theorem layerOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hq : 
 
 theorem stripMexAt (k q r s : Int) (hq : 3≤q) (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
     StripMexAt k q r s := by
-  have hc := stripOffset_eq_layerOffset k q r s (by omega) hs hrs hrk
   apply strip_mex_of_chord_successors k q r s (layerOffset k q) (layerOffset k (q-1))
-    (onRepresentatives_comm k _) (onRepresentatives_add_period_right k _) hq hs hrs hrk hc _
+    (onRepresentatives_comm k _) (onRepresentatives_add_period_right k _) hq hs hrs hrk rfl _
     (layerMexAt k q _ _ hq (by omega) (by omega))
   intro Q R S hQ hS hSR hRk hmv
-  rw [stripOffset_eq_layerOffset k Q R S hQ hS hSR hRk]
+  unfold stripOffset
   rcases hmv with h | h | h
   · rw [h.1]; exact Or.inl rfl
   · rw [h.1]; exact Or.inl rfl
-  · rw [h.1,← h.2,hc]
+  · rw [h.1,← h.2]
     exact layerOffset_eq_or_lt_of_same_layer_move k q r s S hq hS (by omega) hrs hrk
 
 end CastleNim.Strip

@@ -16,39 +16,8 @@ end CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Stationary
 
--- p: left endpoint, h: gap, n: right margin.
-def bandOffset (p h n : Int) : Int :=
-  if p = 0 then 0
-  else if 5 < n then n-5
-  else if p = 1 ∨ h ≤ 5 then n
-  else if h = 6 ∧ n ≤ 4 then
-    p+n+n%2+(if p≤4 ∧ n≤2 then 2 else 0)
-  else if p = 2 ∧ n ≤ 4 then max (n+h-5) 6
-  else n+h-5
-
-def onRepresentatives (k : Int) (f : Int → Int → Int) (x y : Int) : Int :=
-  f (min (x % (k+2)) (y % (k+2))) (max (x % (k+2)) (y % (k+2)))
-
-def representativeOffset (k a b : Int) : Int :=
-  stripOffsetFromNormalized k a (b-a) False (bandOffset a (b-a) (k+2-b))
-
 def offset (k x y : Int) : Int :=
-  onRepresentatives k (representativeOffset k) x y
-
-theorem representativeOffset_eq_bandOffset (k a b : Int) (hk : 5 ≤ k) :
-    representativeOffset k a b = bandOffset a (b-a) (k+2-b) := by
-  unfold representativeOffset stripOffsetFromNormalized
-  simp only [ite_eq_right (show ¬ k ≤ 3 by omega), ite_false,
-    ite_eq_right (show ¬ (k = 4 ∧ b-a = 2 ∧ a ≤ 2) by omega)]
-  by_cases ha : a = 0 <;> simp [bandOffset, ha]
-
-theorem positiveStripOffset_eq_bandOffset (p h n : Int)
-    (hp : 0 < p) (hh : 0 ≤ h) (hn : 0 < n) :
-    positiveStripOffset p h n (n > 5) (ridgeOffset p n) = bandOffset p h n := by
-  unfold positiveStripOffset ridgeOffset bandOffset stripBaseOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
-
+  onRepresentatives k (fun a b => bandOffset a (b-a) (k+2-b)) x y
 
 theorem onRepresentatives_comm (k : Int) (f : Int → Int → Int) (x y : Int) :
     onRepresentatives k f x y = onRepresentatives k f y x := by
@@ -95,41 +64,9 @@ theorem chordMexAt_emod_iff (f g : Int → Int → Int) (k t h : Int)
       _ = _ := by congr 1 <;> omega
   simp only [ChordMexAt, OffsetMex, HitsOffset, hc, ha, hb]
 
-theorem normalizeStrip_eq_onRepresentatives (f : Int → Int → Int) (k raw h : Int)
-    (hk : 0 < k) (hhlo : 2 ≤ h) (hhhi : h ≤ k) :
-    normalizeStrip k raw h (fun p g _ => f p (p+g)) =
-      Stationary.onRepresentatives k f raw (raw-h) := by
-  let L := k+2
-  let z := raw%L
-  have hL : 0 < L := by dsimp [L]; omega
-  have hz0 : 0 ≤ z := Int.emod_nonneg raw (by omega)
-  have hzU : z < L := Int.emod_lt_of_pos raw hL
-  have hmod : (raw-h)%L = (z-h)%L := by
-    exact (Int.emod_sub_emod raw L h).symm
-  change f (if z < h then z else z-h)
-     ((if z < h then z else z-h)+(if z < h then L-h else h)) =
-     f (min z ((raw-h)%L)) (max z ((raw-h)%L))
-  rw [hmod, emod_centered L (z-h) (by omega) (by omega)]
-  by_cases hz : z < h
-  · simp only [ite_eq_left hz, ite_eq_left (show z-h<0 by omega)]
-    congr 1 <;> omega
-  · simp only [ite_eq_right hz, ite_eq_right (show ¬ z-h<0 by omega)]
-    congr 1 <;> omega
-
 end CastleNim.Strip.Stationary
 
 namespace CastleNim.Strip.Chord
-
--- p: left endpoint, h: gap, n: right margin; k = p+h+n-2.
-def bandOffsetWithStep (k q p h n : Int) : Int :=
-  if q≤3 ∧ q-1≤p then stripBaseOffset h n
-  else if 4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7 then earlyRidgeOffset k q p
-  else Stationary.bandOffset p h n
-
-def bandOffset (q p h n : Int) : Int := bandOffsetWithStep (p+h+n-2) q p h n
-
--- Ordered chord view of the single band value definition.
-def orderedChordOffset (k q a b : Int) : Int := bandOffsetWithStep k q a (b-a) (k+2-b)
 
 theorem orderedChordOffset_eq_bandOffset (k q a b : Int) :
     orderedChordOffset k q a b = bandOffset q a (b-a) (k+2-b) := by
@@ -214,37 +151,6 @@ theorem chordOffset_eq_orderedChordOffset (k q x y : Int) (hx : 0≤x) (hxy : x�
   unfold chordOffset onRepresentatives
   rw [Int.emod_eq_of_lt hx (by omega), Int.emod_eq_of_lt (by omega : 0≤y) hy,
     show min x y=x by omega, show max x y=y by omega]
-
-theorem stripOffsetFromNormalized_eq_orderedChordOffset (k q p g n raw : Int) (hk : 5≤k) (hq : 2≤q)
-    (hp : 0≤p) (hg : 0≤g) (hn : 1≤n) (hsum : p+g+n=k+2)
-    (hraw : raw<0 ↔ q-1≤p) :
-    stripOffsetFromNormalized k p g False (stripPositiveOffset k q raw p g n) = orderedChordOffset k q p (p+g) := by
-  have he : k+2-(p+g)=n := by omega
-  have heg : p+g-p=g := by omega
-  unfold orderedChordOffset bandOffsetWithStep; try dsimp only
-  rw [he,heg]
-  unfold stripOffsetFromNormalized stripPositiveOffset
-  simp only [ite_eq_right (show ¬ k≤3 by omega), ite_false, ite_eq_right (show ¬ (k=4 ∧ g=2 ∧ p≤2) by omega)]
-  by_cases hz : p=0
-  · subst p
-    simp (disch := omega) only [ite_eq_right, ite_true, Stationary.bandOffset]
-  · rw [ite_eq_right hz]
-    by_cases hinit : q≤3 ∧ q-1≤p
-    · rw [ite_eq_left hinit]
-      unfold positiveStripOffset
-      rw [ite_eq_left (Or.inr ⟨hraw.mpr hinit.2,hinit.1⟩)]
-    · rw [ite_eq_right hinit]
-      by_cases hridge : 4≤q ∧ q-1≤p ∧ g=6 ∧ q+n≤7
-      · rw [ite_eq_left hridge]
-        unfold positiveStripOffset
-        rw [ite_eq_right (by omega),ite_eq_right (by omega),ite_eq_left (by omega)]
-        try dsimp only
-        rw [ite_eq_left (by omega)]
-      · rw [ite_eq_right hridge]
-        have hu : (n>5 ∨ raw<0 ∧ q≤3) ↔ n>5 := by omega
-        have hr : ¬(g=6 ∧ raw<0 ∧ q+n≤7) := by omega
-        simp only [hu,ite_eq_right hr]
-        exact positiveStripOffset_eq_bandOffset p g n (by omega) hg (by omega)
 
 -- A changing label is necessarily on a long chord with small right margin.
 theorem chordOffset_ne_imp_bounds (k q a b : Int) (hq : 3≤q)

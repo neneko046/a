@@ -1,122 +1,76 @@
 import CastleNim.Arithmetic
-import CastleNim.ClosedForm
 
 namespace CastleNim
 
 def stripBaseOffset (g n : Int) : Int :=
   if n ≤ 5 then n - 5 + max g 5 else n - 5
 
-def ridgeOffset (pos n base : Int) : Int :=
-  max base (pos + n + n % 2 + (if pos ≤ 4 ∧ n ≤ 2 then 2 else 0))
-
 def earlyRidgeOffset (k q p : Int) : Int :=
   if q ≤ 5 then max (q + 2) (k - 4 + q % 2)
   else k - 4 + (if p = 5 then 2 else 0)
 
-def positiveStripOffset (pos gap n : Int) (useBase : Prop) [Decidable useBase]
-    (ridge : Int → Int) : Int :=
-  let base := stripBaseOffset gap n
-  if useBase then base
-  else if pos = 1 then n
-  else if n ≤ 4 ∧ min pos (gap - 4) = 2 then ridge base
-  else base
+namespace Strip.Stationary
 
-def stripOffsetFromNormalized (k pos gap : Int) (special : Prop) [Decidable special]
-    (positive : Int) : Int :=
+-- p: left endpoint, h: gap, n: right margin.
+def bandOffset (p h n : Int) : Int :=
+  if p = 0 then 0
+  else if 5 < n then n-5
+  else if p = 1 ∨ h ≤ 5 then n
+  else if h = 6 ∧ n ≤ 4 then
+    p+n+n%2+(if p≤4 ∧ n≤2 then 2 else 0)
+  else if p = 2 ∧ n ≤ 4 then max (n+h-5) 6
+  else n+h-5
+
+def onRepresentatives (k : Int) (f : Int → Int → Int) (x y : Int) : Int :=
+  f (min (x % (k+2)) (y % (k+2))) (max (x % (k+2)) (y % (k+2)))
+
+end Strip.Stationary
+
+namespace Strip.Chord
+
+-- p: left endpoint, h: gap, n: right margin; k = p+h+n-2.
+def bandOffsetWithStep (k q p h n : Int) : Int :=
+  if q≤3 ∧ q-1≤p then stripBaseOffset h n
+  else if 4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7 then earlyRidgeOffset k q p
+  else Stationary.bandOffset p h n
+
+def bandOffset (q p h n : Int) : Int := bandOffsetWithStep (p+h+n-2) q p h n
+
+-- Ordered chord view of the single band value definition.
+def orderedChordOffset (k q a b : Int) : Int := bandOffsetWithStep k q a (b-a) (k+2-b)
+
+end Strip.Chord
+
+namespace Strip
+
+/-- Small widths have a separate finite chart, including one opening exception. -/
+def smallLayerOffset (k q a b : Int) : Int :=
   if k ≤ 3 then
-    if pos = 0 then 1
-    else if k = 3 ∧ pos = 1 ∧ gap = 2 then 2 else 0
-  else if special then 3
-  else if pos = 0 then 0
-  else if k = 4 ∧ gap = 2 ∧ pos ≤ 2 then pos + 1
-  else positive
+    if a = 0 then 1 else if k = 3 ∧ a = 1 ∧ b-a = 2 then 2 else 0
+  else if k = 4 ∧ q = 2 ∧ a = 1 ∧ b = 4 then 3
+  else if a = 0 then 0
+  else if b-a = 2 ∧ a ≤ 2 then a+1
+  else k+2-b
 
-def normalizeStrip (k raw h : Int) (F : Int → Int → Int → Int) : Int :=
-  let L := k+2
-  let z := raw % L
-  let p := if z < h then z else z-h
-  let g := if z < h then L-h else h
-  F p g (L-p-g)
+/-- The layer label on the circle of length `k+2`. -/
+def layerOffset (k q : Int) : Int → Int → Int :=
+  Stationary.onRepresentatives k fun a b =>
+    if k ≤ 4 then smallLayerOffset k q a b else Chord.orderedChordOffset k q a b
 
+end Strip
 
-def stripPositiveOffset (k q raw pos gap n : Int) : Int :=
-  positiveStripOffset pos gap n (n > 5 ∨ (raw < 0 ∧ q ≤ 3)) fun base =>
-    if gap = 6 ∧ raw < 0 ∧ q + n ≤ 7 then earlyRidgeOffset k q pos
-    else ridgeOffset pos n base
-
--- A single label in normalized coordinates, for all valid widths and layers.
-def normalizedLayerOffset (k q p g n : Int) : Int :=
-  stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ p=1 ∧ g=3)
-    (stripPositiveOffset k q (q-2-p) p g n)
-
+/-- Strip offset: sort the two circular endpoints and read the layer chart. -/
 def stripOffset (k q r s : Int) : Int :=
-  let L := k + 2
-  let raw := q - s - 3
-  let h := r - s + 1
-  let z := raw % L
-  let pos := if z < h then z else z - h
-  let gap := if z < h then L - h else h
-  let n := L - pos - gap
-  let base := stripBaseOffset gap n
-  if k ≤ 3 then
-    if pos = 0 then 1
-    else if k = 3 ∧ pos = 1 ∧ gap = 2 then 2 else 0
-  else if k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1 then 3
-  else if pos = 0 then 0
-  else if k = 4 ∧ gap = 2 ∧ pos ≤ 2 then pos + 1
-  else if n > 5 ∨ (raw < 0 ∧ q ≤ 3) then base
-  else if pos = 1 then n
-  else if n ≤ 4 ∧ min pos (gap - 4) = 2 then
-    if gap = 6 ∧ raw < 0 ∧ q + n ≤ 7 then
-      earlyRidgeOffset k q pos
-    else
-      ridgeOffset pos n base
-  else base
+  Strip.layerOffset k q (q-s-3) (q-r-4)
 
-theorem stripOffset_eq_normalized (k q r s : Int) :
-    stripOffset k q r s =
-      normalizeStrip k (q-s-3) (r-s+1) fun p g n =>
-        stripOffsetFromNormalized k p g (k = 4 ∧ q = 2 ∧ r = 3 ∧ s = 1)
-          (stripPositiveOffset k q (q-s-3) p g n) := rfl
-
--- The raw-coordinate test is determined by the left endpoint whenever active.
-theorem stripOffset_eq_normalizedLayer (k q r s : Int) (hq : 2≤q)
-    (hs : 0≤s) (hrs : s<r) (hrk : r<k) :
-    stripOffset k q r s = normalizeStrip k (q-s-3) (r-s+1) (normalizedLayerOffset k q) := by
-  let L := k+2
-  let raw := q-s-3
-  let h := r-s+1
-  let z := raw%L
-  let p := if z<h then z else z-h
-  let g := if z<h then L-h else h
-  let n := L-p-g
-  have hz0 : 0≤z := Int.emod_nonneg _ (by dsimp [L]; omega)
-  have hz1 : z<L := Int.emod_lt_of_pos _ (by dsimp [L]; omega)
-  have hn : 1≤n := by dsimp [n,p,g]; split <;> omega
-  have hw (hq6 : q≤6) : raw<0 ↔ q-1≤p := by
-    have hz : z = if raw<0 then raw+L else raw := emod_centered L raw (by dsimp [L,raw]; omega) (by dsimp [L,raw]; omega)
-    by_cases hneg : raw<0
-    · rw [ite_eq_left hneg] at hz
-      have hzh : ¬ z<h := by dsimp [raw,L,h] at hz; omega
-      simp only [p,ite_eq_right hzh]
-      dsimp [raw,L,h] at *; omega
-    · rw [ite_eq_right hneg] at hz
-      dsimp [p]; split <;> dsimp [raw,L,h] at * <;> omega
-  have he : (k=4 ∧ q=2 ∧ r=3 ∧ s=1) ↔ (k=4 ∧ q=2 ∧ p=1 ∧ g=3) := by
-    by_cases H : k=4 ∧ q=2
-    · obtain ⟨hk4,hq2⟩ := H
-      have hz : z = raw+L := emod_negative _ _ (by dsimp [L,raw]; omega) (by dsimp [raw]; omega)
-      have hzh : ¬ z<h := by dsimp [h,L,raw] at *; omega
-      simp only [p,g,ite_eq_right hzh,hk4,hq2,true_and]
-      dsimp [h,L,raw] at *; omega
-    · omega
-  change stripOffsetFromNormalized k p g (k=4 ∧ q=2 ∧ r=3 ∧ s=1)
-    (stripPositiveOffset k q raw p g n) = normalizedLayerOffset k q p g n
-  unfold normalizedLayerOffset stripPositiveOffset
-  by_cases hq6 : q≤6
-  · simp only [he, hw hq6, show q-2-p<0 ↔ q-1≤p by omega]
-  · simp only [he, show ¬(raw<0 ∧ q≤3) by omega, show ¬(q-2-p<0 ∧ q≤3) by omega,
-      show ¬(g=6 ∧ raw<0 ∧ q+n≤7) by omega, show ¬(g=6 ∧ q-2-p<0 ∧ q+n≤7) by omega, or_false, ite_false]
+def quotientOneValue (k v r s : Int) : Int :=
+  if v = 1 then max r s+2
+  else if v = 2 then
+    if r = 0 ∧ s = 0 then k+2
+    else if s ≤ 1 ∧ r > s then k+3-s
+    else if r > s then s+1 else 2
+  else if v = 3 ∧ s = 2 ∧ k ≥ 4 then 4
+  else 2+(v+(if s = 0 then 1 else 0))%2
 
 def quotientParity (u v : Int) : Int :=
   2 * (u % 2) + ((u + v) % 2)
@@ -125,7 +79,7 @@ def adjacentStripValue (k u r s : Int) : Int :=
   if u = 0 then s + 2 else 4 + stripOffset k u r s
 
 def orderedBlockValue (k u v r s : Int) : Int :=
-  if u = 1 then ClosedForm.quotientOne k v r s
+  if u = 1 then quotientOneValue k v r s
   else if v = u + 1 ∧ r > s then adjacentStripValue k u r s
   else quotientParity u v
 
@@ -200,35 +154,34 @@ theorem quotientParity_bounded (u v : Int) :
 theorem quotientOneValue_ge_two
     (k v r s : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    2 ≤ ClosedForm.quotientOne k v r s := by
-  unfold ClosedForm.quotientOne
+    2 ≤ quotientOneValue k v r s := by
+  unfold quotientOneValue
   repeat' split <;> omega
 
 theorem quotientOneValue_nonneg
     (k v r s : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    0 ≤ ClosedForm.quotientOne k v r s := by
+    0 ≤ quotientOneValue k v r s := by
   have h := quotientOneValue_ge_two k v r s hk hr0 hs0
   omega
 
 theorem stripOffset_nonneg (k q r s : Int) (hk : 0 < k) :
     0 ≤ stripOffset k q r s := by
-  have hz0 : 0 ≤ (q-s-3) % (k+2) := Int.emod_nonneg _ (by omega)
-  have hz1 : (q-s-3) % (k+2) < k+2 := Int.emod_lt_of_pos _ (by omega)
-  rw [stripOffset_eq_normalized]
-  unfold normalizeStrip stripOffsetFromNormalized stripPositiveOffset positiveStripOffset ridgeOffset stripBaseOffset earlyRidgeOffset
+  unfold stripOffset Strip.layerOffset Strip.Stationary.onRepresentatives
   dsimp only
-  generalize (q-s-3) % (k+2) = z at hz0 hz1 ⊢
-  generalize hp : (if z < r-s+1 then z else z-(r-s+1)) = p
-  generalize hg : (if z < r-s+1 then k+2-(r-s+1) else r-s+1) = g
-  have bounds : 0 ≤ p ∧ 1 ≤ k+2-p-g := by
-    by_cases h : z < r-s+1 <;> simp only [h, ite_true, ite_false] at hp hg <;> omega
-  clear hp hg
-  generalize k+2-p-g = n at bounds ⊢
-  generalize hb : (if n ≤ 5 then n-5+max g 5 else n-5) = base
-  have hbase : 0 ≤ base := by
-    split at hb <;> omega
-  repeat' split <;> omega
+  have hx := remainder_bounds (k+2) (q-s-3) (by omega)
+  have hy := remainder_bounds (k+2) (q-r-4) (by omega)
+  generalize ha : min ((q-s-3)%(k+2)) ((q-r-4)%(k+2)) = a
+  generalize hb : max ((q-s-3)%(k+2)) ((q-r-4)%(k+2)) = b
+  have ha0 : 0≤a := by omega
+  have hab : a≤b := by omega
+  have hn : 1≤k+2-b := by omega
+  split
+  · unfold Strip.smallLayerOffset
+    repeat' first | omega | split
+  · unfold Strip.Chord.orderedChordOffset Strip.Chord.bandOffsetWithStep
+      Strip.Stationary.bandOffset stripBaseOffset earlyRidgeOffset
+    repeat' first | omega | split
 
 theorem infiniteGrundyFormulaInt_nonneg (k a b : Int) (hk : 0 < k) :
     0 ≤ infiniteGrundyFormulaInt k a b := by

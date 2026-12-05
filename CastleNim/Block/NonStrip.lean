@@ -16,7 +16,7 @@ private theorem low_no_hit (k u v r s w z t h : Int) (hk : 0 < k)
     subst u; subst w; subst t
     change blockValue k 0 z r h ≠ blockValue k 1 v r s
     rw [blockValue_quotientZero k z r h hz, blockValue_quotientOne k v r s hv]
-    unfold ClosedForm.quotientOne
+    unfold quotientOneValue
     repeat' first | omega | split
   · subst z; subst h
     have hU : u=0 ∨ u=1 := by omega
@@ -25,7 +25,7 @@ private theorem low_no_hit (k u v r s w z t h : Int) (hk : 0 < k)
     rcases hU with rfl|rfl <;> rcases hW with rfl|rfl|rfl
     all_goals
       first | omega | (
-        simp only [blockValue, ite_eq_left hv, orderedBlockValue, ClosedForm.quotientOne,
+        simp only [blockValue, ite_eq_left hv, orderedBlockValue, quotientOneValue,
           quotientParity, adjacentStripValue, Int.reduceEq, ite_true, ite_false]
         repeat' first | omega | split)
 
@@ -47,7 +47,7 @@ private theorem bottom_witness (k u r s m : Int) (hu : u=0 ∨ u=1)
     · rw [blockValue_quotientZero k 1 r s (by omega)] at hm
       split at hm <;> omega
     · rw [blockValue_quotientOne k 1 r s (by omega)] at hm
-      simp [ClosedForm.quotientOne, Int.max_eq_right (ho rfl)] at hm
+      simp [quotientOneValue, Int.max_eq_right (ho rfl)] at hm
       omega
   let t := if m=1 then s else m-2
   have ht : 0≤t ∧ t≤s ∧ (u=0 → t<r) := by dsimp [t]; split <;> omega
@@ -99,11 +99,11 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
       rw [ite_eq_right (by omega)]; omega
   by_cases hv2 : v = 2
   · subst v
-    simp only [ClosedForm.quotientOne, Int.reduceEq, ite_false, ite_true] at hm
+    simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
     by_cases hi : s+2 ≤ m ∧ m ≤ k+1
     · refine ⟨1,1,m-2,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
       rw [blockValue_quotientOne k 1 (m-2) s (by omega)]
-      simp [ClosedForm.quotientOne, Int.max_eq_left (show s ≤ m-2 by omega)]
+      simp [quotientOneValue, Int.max_eq_left (show s ≤ m-2 by omega)]
     · let t := if m = 2 then s else if m = k+2 then 0 else m-1
       have ht : 0 ≤ t ∧ t ≤ s ∧ t < r := by
         dsimp [t]
@@ -112,17 +112,17 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
       change blockValue k 1 2 s t = m
       rw [blockValue_quotientOne k 2 s t (by omega)]
       dsimp [t]
-      simp only [ClosedForm.quotientOne, Int.reduceEq, ite_false, ite_true]
+      simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true]
       repeat' first | omega | split | split at hm
 
   let t := if v = 3 then (if m = 2 then 0 else 3) else r
   have ht : 0 ≤ t ∧ t < k := by
-    dsimp [t]; unfold ClosedForm.quotientOne at hm
+    dsimp [t]; unfold quotientOneValue at hm
     repeat' first | omega | split | split at hm
   refine ⟨1,v-1,t,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
   rw [blockValue_quotientOne k (v-1) t s (by omega)]
   dsimp [t]
-  unfold ClosedForm.quotientOne at hm ⊢
+  unfold quotientOneValue at hm ⊢
   repeat' first | omega | split at hm | split
 
 theorem mex_at_source_height_quotient_one (k v r s : Int) (hk : 0 < k) (hv : 1 ≤ v)

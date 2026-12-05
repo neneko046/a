@@ -34,7 +34,7 @@ theorem hitsBlockValue_iff_stripValueImage (k c r s m : Int) (hk : 2≤k) (hc : 
         (w=1 ∧ z=3 ∧ t=r) ∨ (w=2 ∧ z=2) ∨ (w=3 ∧ z=2 ∧ h=s ∧ t<r) := by omega
     unfold StripValueImage
     rcases hg with ⟨rfl,rfl,H⟩ | ⟨rfl,rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl,rfl,H⟩ <;>
-      simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, ClosedForm.quotientOne,
+      simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientParity, quotientOneValue,
         boundaryStripValue, Int.max_def] at hv ⊢ <;>
       (repeat' first | omega | split at hv | split)
   · intro hm
@@ -54,14 +54,14 @@ theorem hitsBlockValue_iff_stripValueImage (k c r s m : Int) (hk : 2≤k) (hc : 
     by_cases hlo : m=2 ∨ (m=3 ∧ c=1)
     · refine ⟨1,3,r,m-2,?_,?_⟩
       · unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-      · simp [boundaryBlockValue, blockValue, orderedBlockValue, ClosedForm.quotientOne]
+      · simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientOneValue]
         repeat' first | omega | split
     let j := if m=k+3 then 0 else if m=k+2 then 1 else m-1
     have hj : s≤j ∧ j<r := by
       dsimp [j]; repeat' first | omega | split | split at hm
     refine ⟨1,2,r,j,?_,?_⟩
     · unfold IsBoundaryBlockMove InsideBoundary IsBlockShift; omega
-    · simp [boundaryBlockValue, blockValue, orderedBlockValue, ClosedForm.quotientOne]
+    · simp [boundaryBlockValue, blockValue, orderedBlockValue, quotientOneValue]
       dsimp [j]; repeat' first | omega | split | split at hm
 
 -- The finite target restriction is exactly the original block move with a cap.

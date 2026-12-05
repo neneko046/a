@@ -1,5 +1,4 @@
 import CastleNim.Finite
-import CastleNim.ClosedFormProof
 import CastleNim.Strip.Initial
 
 /-!
@@ -105,7 +104,7 @@ theorem finiteGrundyFormula_ne_infiniteGrundyFormula_iff (k N a b : Nat)
   · rw [finiteGrundyFormula_comm k N a b, infiniteGrundyFormula_comm k a b]
     simpa only [IsBoundaryDiscrepancy,Nat.min_comm,Nat.max_comm] using ordered b a (by omega) ha
 
-theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_certificate (k N : Nat)
+theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
     (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
     ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k p) ≠
       Nimber.of (infiniteGrundyFormula k p.1.val p.2.val) := by
@@ -122,7 +121,7 @@ theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_certificate (k N
       Nat.add_mul_mod_self_right, Nat.div_eq_of_lt hk1, Nat.mod_eq_of_lt hk1]
     simp [Nat.mul_div_left _ hk]
   refine ⟨p, ?_⟩
-  rw [grundy_finiteCastleGame_certificate k N hk p]
+  rw [grundy_finiteCastleGame k N hk p]
   intro he
   exact (finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
     p.1.isLt p.2.isLt).2 hd (Nat.cast_injective (Nimber.of.injective he))
@@ -134,8 +133,8 @@ theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
     IGame.Impartial.grundy (finiteCastleGame k p) ≠
       IGame.Impartial.grundy (infiniteCastleGame k (p.1.val, p.2.val)) ↔
         IsBoundaryDiscrepancy k N p.1.val p.2.val := by
-  rw [grundy_finiteCastleGame_certificate k N hk p,
-    grundy_infiniteCastleGame_certificate k hk (p.1.val, p.2.val),
+  rw [grundy_finiteCastleGame k N hk p,
+    grundy_infiniteCastleGame k hk (p.1.val, p.2.val),
     ← finiteGrundyFormula_ne_infiniteGrundyFormula_iff k N p.1.val p.2.val
       p.1.isLt p.2.isLt]
   constructor
@@ -144,38 +143,5 @@ theorem grundy_finiteCastleGame_ne_grundy_infiniteCastleGame_iff
     rw [he]
   · intro h he
     exact h (Nat.cast_injective (Nimber.of.injective he))
-
-/-- The infinite-board Grundy nimber is given by the readable closed formula. -/
-theorem grundy_infiniteCastleGame (k : Nat) (hk : 0 < k) (p : Nat × Nat) :
-    IGame.Impartial.grundy (infiniteCastleGame k p) =
-      Nimber.of (ClosedForm.infiniteFormula k p.1 p.2) := by
-  rw [ClosedForm.infinite_eq _ _ _ hk]
-  exact grundy_infiniteCastleGame_certificate k hk p
-
-/-- The closed infinite formula remains valid outside the two exceptional families. -/
-theorem grundy_finiteCastleGame_eq_infiniteGrundyFormula (k N : Nat) (hk : 0 < k)
-    (hN : ¬ ((2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)))
-    (p : Fin N × Fin N) :
-    IGame.Impartial.grundy (finiteCastleGame k p) =
-      Nimber.of (ClosedForm.infiniteFormula k p.1.val p.2.val) := by
-  rw [ClosedForm.infinite_eq _ _ _ hk]
-  exact grundy_finiteCastleGame_eq_infiniteGrundyFormula_certificate k N hk hN p
-
-/-- Both exceptional families admit a counterexample to the infinite formula. -/
-theorem exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula (k N : Nat)
-    (hN : (2 ≤ k ∧ N = 3 * k + 1) ∨ (4 ≤ k ∧ N = 3 * k + 2)) :
-    ∃ p : Fin N × Fin N, IGame.Impartial.grundy (finiteCastleGame k p) ≠
-      Nimber.of (ClosedForm.infiniteFormula k p.1.val p.2.val) := by
-  have hk : 0 < k := by omega
-  obtain ⟨p, hp⟩ := exists_grundy_finiteCastleGame_ne_infiniteGrundyFormula_certificate k N hN
-  exact ⟨p, by rw [ClosedForm.infinite_eq _ _ _ hk]; exact hp⟩
-
-/-- Closed Grundy formula for every finite board, including exceptional sizes. -/
-theorem grundy_finiteCastleGame (k N : Nat) (hk : 0 < k)
-    (p : Fin N × Fin N) :
-    IGame.Impartial.grundy (finiteCastleGame k p) =
-      Nimber.of (ClosedForm.finiteFormula k N p.1.val p.2.val) := by
-  rw [ClosedForm.finite_eq _ _ _ _ hk]
-  exact grundy_finiteCastleGame_certificate k N hk p
 
 end CastleNim

@@ -9,13 +9,15 @@ namespace CastleNim.Strip.Initial
 theorem stripOffset_quotient_two (k r s : Int) (hk : 5 ≤ k)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
     stripOffset k 2 r s = if s ≤ 4 then max (r-3) (s+1) else s-4 := by
-  rw [stripOffset_eq_normalized]
-  unfold normalizeStrip
+  unfold stripOffset layerOffset Stationary.onRepresentatives
   dsimp only
-  rw [emod_negative (k+2) (2-s-3) (by omega) (by omega)]
-  rw [ite_eq_right (show ¬ 2-s-3+(k+2)<r-s+1 by omega)]
-  simp (disch := omega) only [stripOffsetFromNormalized, ite_eq_right,
-    stripPositiveOffset, positiveStripOffset, ite_eq_left, stripBaseOffset]
+  rw [ite_eq_right (show ¬ k≤4 by omega),
+    emod_negative (k+2) (2-s-3) (by omega) (by omega),
+    emod_negative (k+2) (2-r-4) (by omega) (by omega)]
+  rw [show min (2-s-3+(k+2)) (2-r-4+(k+2))=2-r-4+(k+2) by omega,
+    show max (2-s-3+(k+2)) (2-r-4+(k+2))=2-s-3+(k+2) by omega]
+  unfold Chord.orderedChordOffset Chord.bandOffsetWithStep stripBaseOffset
+  simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
 
@@ -53,7 +55,7 @@ theorem small_boundary_value (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
   · simp [blockValue, orderedBlockValue, quotientParity, smallKValue, h, show ¬ s < r by omega]
   · have hc : k = 2 ∨ k = 3 ∨ k = 4 := by omega
     rcases hc with rfl | rfl | rfl <;>
-      simp [blockValue, orderedBlockValue, adjacentStripValue, smallKValue, stripOffset_eq_normalized, normalizeStrip, stripOffsetFromNormalized, stripPositiveOffset, positiveStripOffset, ridgeOffset, stripBaseOffset, h, show s < r by omega] <;>
+      simp [blockValue, orderedBlockValue, adjacentStripValue, smallKValue, stripOffset, layerOffset, Stationary.onRepresentatives, smallLayerOffset, h, show s < r by omega] <;>
       (repeat' first | omega | split)
 
 theorem block_value (k r s : Int) (hk : 2 ≤ k)
@@ -70,8 +72,8 @@ open Block
 theorem move_values (k r s w z t h : Int)
     (hm : IsBlockMove k 2 3 r s w z t h) :
     ((z=2 ∨ z=3 ∨ z=4) ∧ CastleNim.Block.IsBlockShift 3 s z h ∧
-      blockValue k w z t h = ClosedForm.quotientOne k z r h) ∨
-    (r ≤ t ∧ blockValue k w z t h = ClosedForm.quotientOne k 2 t s) ∨
+      blockValue k w z t h = quotientOneValue k z r h) ∨
+    (r ≤ t ∧ blockValue k w z t h = quotientOneValue k 2 t s) ∨
     blockValue k w z t h = 0 ∨
     (t < r ∧ blockValue k w z t h = blockValue k 2 3 s t) := by
   obtain ⟨_,_,_,_,hm⟩ := hm
@@ -96,10 +98,10 @@ theorem no_hit (k r s w z t h : Int) (hk : 2 ≤ k)
   rcases move_values k r s w z t h hm with ⟨hz,hsh,he⟩ | ⟨hrt,he⟩ | he | ⟨htr,he⟩
   · rw [he]; unfold CastleNim.Block.IsBlockShift at hsh
     rcases hz with rfl | rfl | rfl <;> by_cases hk4 : k ≤ 4 <;>
-      simp [ClosedForm.quotientOne, value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
+      simp [quotientOneValue, value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
   · rw [he]; by_cases hk4 : k ≤ 4 <;>
-      simp [ClosedForm.quotientOne, value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
+      simp [quotientOneValue, value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
   · rw [he]; by_cases hk4 : k ≤ 4 <;>
       simp [value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
@@ -124,7 +126,7 @@ theorem low_witness (k r s cap m : Int) (hs : 0 ≤ s)
     simp [blockValue, orderedBlockValue, quotientParity, ho]
   · refine ⟨1,3,r,m-2,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     rw [blockValue_quotientOne k 3 r (m-2) (by omega)]
-    simp [ClosedForm.quotientOne]
+    simp [quotientOneValue]
     repeat' first | omega | split
 
 open Block
@@ -149,7 +151,7 @@ private theorem initial_witness (k r s m : Int) (hk : 2 ≤ k)
       repeat' first | omega | split | split at hm
     refine ⟨1,2,r,t,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     rw [blockValue_quotientOne k 2 r t (by omega)]
-    dsimp [t]; unfold ClosedForm.quotientOne value smallKValue at *
+    dsimp [t]; unfold quotientOneValue value smallKValue at *
     simp only [Int.reduceEq, ite_true, ite_false]
     repeat' first | omega | split | split at hm
   · let t := if k≤4 then 0 else if s≤4 then m-5 else m

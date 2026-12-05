@@ -7,7 +7,7 @@ def blockValue (k u v r s : Int) : Int :=
   if u ≤ v then orderedBlockValue k u v r s else orderedBlockValue k v u s r
 
 theorem blockValue_quotientOne (k v r s : Int) (hv : 1 ≤ v) :
-    blockValue k 1 v r s = ClosedForm.quotientOne k v r s := by
+    blockValue k 1 v r s = quotientOneValue k v r s := by
   simp [blockValue, orderedBlockValue, show (1:Int) ≤ v by omega]
 
 theorem blockValue_quotientZero (k v r s : Int) (hv : 0 ≤ v) :
@@ -39,7 +39,7 @@ theorem infiniteGrundyFormulaInt_eq_blockValue (k u v r s : Int) (hk : 0 < k)
     · exact infiniteGrundyFormulaInt_eq_orderedBlockValue k u u r s hk hr hs (Or.inr ⟨rfl,h'⟩)
     · rw [infiniteGrundyFormulaInt_comm, infiniteGrundyFormulaInt_eq_orderedBlockValue k u u s r hk hs hr (Or.inr ⟨rfl,by omega⟩)]
       by_cases hu : u = 1
-      · subst u; simp [orderedBlockValue, ClosedForm.quotientOne, Int.max_comm]
+      · subst u; simp [orderedBlockValue, quotientOneValue, Int.max_comm]
       · simp [orderedBlockValue, hu, show u ≠ u+1 by omega]
   · simp only [blockValue, ite_eq_right (by omega : ¬ u ≤ v)]
     rw [infiniteGrundyFormulaInt_comm]
