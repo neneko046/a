@@ -78,12 +78,6 @@ private theorem quotientZero_witness (k v r s m : Int) (hv : 0 ≤ v)
     rw [blockValue_quotientZero k (v - 1) r s (by omega), ite_eq_right (by omega)]
     omega
 
-theorem mexAtSourceHeight_of_quotient_zero (k v r s : Int) (hk : 0 < k) (hv : 0 ≤ v)
-    (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) : Block.MexAtSourceHeight k 0 v r s :=
-  ⟨fun w z t h hm => low_no_hit k 0 v r s w z t h hk (by omega) hv hr hs hm,
-    fun m hm0 hm => quotientZero_witness k v r s m hv hr hs hm0 hm⟩
-
-
 private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
     (hv : 1 ≤ v) (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)
     (ho : v = 1 → r ≤ s) (hm0 : 0 ≤ m)
@@ -95,20 +89,18 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
     exact bottom_witness k 1 r s m (Or.inr rfl) hr hs ho hm0 hm
   rw [blockValue_quotientOne k v r s hv] at hm
   by_cases hm01 : m ≤ 1
-  · by_cases hp : m = v % 2
-    · refine ⟨0, v, r, 0, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
-      rw [blockValue_quotientZero k v r 0 (by omega)]; simp [hv1, hp]
-    · refine ⟨0, v - 1, r, k - 1, ?_, ?_, ?_, ?_⟩ <;>
-        first
-        | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega)
-        | (unfold LexLE; omega)
-        | skip
-      rw [blockValue_quotientZero k (v - 1) r (k - 1) (by omega)]
-      rw [ite_eq_right (by omega)]; omega
+  · let d := (v - m) % 2
+    let t := if d = 0 then 0 else k - 1
+    have ht : 0 ≤ t ∧ t < k ∧ (d = 0 → t ≤ s) ∧ (d = 1 → s ≤ t) := by
+      dsimp [t]; split <;> omega
+    refine ⟨0, v - d, r, t, ?_, ?_, ?_, ?_⟩ <;>
+      first
+      | (unfold IsBlockMove CastleNim.Block.IsBlockShift; dsimp [d] at *; omega)
+      | (unfold LexLE; dsimp [d] at *; omega)
+      | skip
+    rw [blockValue_quotientZero k (v - d) r t (by dsimp [d]; omega)]
+    dsimp [t, d] at *
+    repeat' first | omega | split
   by_cases hv2 : v = 2
   · subst v
     simp only [quotientOneValue, Int.reduceEq, ite_false, ite_true] at hm
@@ -148,13 +140,6 @@ private theorem quotientOne_witness (k v r s m : Int) (hk : 0 < k)
   dsimp [t]
   unfold quotientOneValue at hm ⊢
   repeat' first | omega | split at hm | split
-
-theorem mexAtSourceHeight_of_quotient_one (k v r s : Int) (hk : 0 < k) (hv : 1 ≤ v)
-    (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) (ho : v = 1 → r ≤ s) :
-    Block.MexAtSourceHeight k 1 v r s :=
-  ⟨fun w z t h hm => low_no_hit k 1 v r s w z t h hk (by omega) hv hr hs hm,
-    fun m hm0 hm => quotientOne_witness k v r s m hk hv hr hs ho hm0 hm⟩
-
 
 /-- Ordinary moves flip at least one parity bit. Exceptional targets
     are excluded by their lower bounds, before looking at their exact value. -/
@@ -227,11 +212,15 @@ theorem mexAtSourceHeight (k u v r s : Int) (hk : 0 < k)
     (hu : 0 ≤ u) (huv : u ≤ v) (ho : u < v ∨ r ≤ s)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)
     (hc : ¬ (2 ≤ u ∧ v = u + 1 ∧ s < r)) : Block.MexAtSourceHeight k u v r s := by
-  by_cases hu0 : u = 0
-  · subst u; exact mexAtSourceHeight_of_quotient_zero k v r s hk (by omega) hr hs
-  by_cases hu1 : u = 1
-  · subst u; exact mexAtSourceHeight_of_quotient_one k v r s hk (by omega) hr hs (by omega)
-  exact mexAtSourceHeight_of_parity k u v r s hk (by omega) huv ho (by omega) hr hs
+  by_cases hlow : u ≤ 1
+  · refine ⟨fun w z t h hm => low_no_hit k u v r s w z t h hk ⟨hu, hlow⟩ huv hr hs hm, ?_⟩
+    intro m hm0 hm
+    have h : u = 0 ∨ u = 1 := by omega
+    rcases h with rfl | rfl
+    · exact quotientZero_witness k v r s m (by omega) hr hs hm0 hm
+    · exact quotientOne_witness k v r s m hk (by omega) hr hs (by omega) hm0 hm
+  · exact mexAtSourceHeight_of_parity k u v r s hk (by omega) huv ho (by omega) hr hs
+
 
 
 theorem mexAtWitnessCap (k u v r s : Nat) (hk : 0 < k)
