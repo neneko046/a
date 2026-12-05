@@ -35,7 +35,7 @@ private theorem ridge_end (q p n : Int) (hq : 4 ≤ q) (hp : 3 ≤ p)
   · rw [ridge_value q p n hq (by omega) hn]
     rcases he with rfl | rfl
     · unfold transientRidgeOffset
-      simp (disch := omega) only [ite_eq_left, true_and]
+      simp (disch := omega) only [ite_eq_left]
       repeat' first | omega | split
     · rw [ite_eq_right (by omega : ¬(q - 1 ≤ p ∧ q + 4 ≤ 7)),
         ite_eq_right (by omega : ¬(p ≤ 4 ∧ (4 : Int) ≤ 2))]
@@ -118,7 +118,7 @@ private theorem ridge_recurrence (q p n : Int) (hq : 4 ≤ q)
         ridge_value (q - 1) (p - 1) (n + 1) (by omega) (by omega) (by omega)]
       have ht : (q - 1 - 1 ≤ p - 1 ∧ q - 1 + (n + 1) ≤ 7) ↔
           (q - 1 ≤ p ∧ q + n ≤ 7) := by omega
-      rw [ht, show p - 1 + (n + 1) + 4 = p + n + 4 by omega,
+      simp only [ht, show p - 1 + (n + 1) + 4 = p + n + 4 by omega,
         show p - 1 + (n + 1) = p + n by omega]
       by_cases h : q - 1 ≤ p ∧ q + n ≤ 7
       · rw [ite_eq_left h, ite_eq_left h, ite_eq_left (by omega : 4 ≤ p)]
