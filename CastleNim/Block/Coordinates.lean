@@ -18,6 +18,11 @@ theorem block_coord_lt_of_quotient_lt (k u v r s : Int) (hk : 0 < k)
 
 def LexLE (u r v s : Int) : Prop := u < v ∨ (u = v ∧ r ≤ s)
 
+theorem LexLE.trans {u r v s w t : Int}
+    (h₁ : LexLE u r v s) (h₂ : LexLE v s w t) : LexLE u r w t := by
+  unfold LexLE at *
+  omega
+
 theorem blockCoord_le_iff_lexLE (k u v r s : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     u * k + r ≤ v * k + s ↔ LexLE u r v s := by
