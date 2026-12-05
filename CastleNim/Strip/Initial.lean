@@ -6,7 +6,7 @@ import CastleNim.Block.Mex
 namespace CastleNim.Strip.Initial
 
 -- The initial layer can be evaluated directly, without the old transient case framework.
-theorem stripOffset_quotient_two (k r s : Int) (hk : 5 ≤ k)
+theorem stripOffset_two (k r s : Int) (hk : 5 ≤ k)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
     stripOffset k 2 r s = if s ≤ 4 then max (r-3) (s+1) else s-4 := by
   unfold stripOffset layerOffset Stationary.onRepresentatives
@@ -16,7 +16,7 @@ theorem stripOffset_quotient_two (k r s : Int) (hk : 5 ≤ k)
     emod_negative (k+2) (2-r-4) (by omega) (by omega)]
   rw [show min (2-s-3+(k+2)) (2-r-4+(k+2))=2-r-4+(k+2) by omega,
     show max (2-s-3+(k+2)) (2-r-4+(k+2))=2-s-3+(k+2) by omega]
-  unfold Chord.orderedChordOffset Chord.bandOffsetWithStep stripBaseOffset
+  unfold Chord.orderedChordOffset Chord.layerBandOffset stripBaseOffset
   simp (disch := omega) only [ite_eq_left,ite_eq_right]
   repeat' first | omega | split
 
@@ -29,13 +29,13 @@ private theorem infiniteGrundyFormulaInt_boundary (k r s : Int) (hk : 5 ≤ k)
     infiniteGrundyFormulaInt k (2*k+r) (3*k+s) = value r s := by
   rw [Block.infiniteGrundyFormulaInt_eq_blockValue k 2 3 r s (by omega) (by omega) (by omega)]
   simp [Block.blockValue, orderedBlockValue, adjacentStripValue, hrs]
-  rw [CastleNim.Strip.Initial.stripOffset_quotient_two k r s hk hs hrs hrk]
+  rw [CastleNim.Strip.Initial.stripOffset_two k r s hk hs hrs hrk]
   unfold value
   repeat' first | omega | split
 
 open Block
 
-theorem boundary_block_value (k r s : Int) (hk : 5 ≤ k)
+theorem blockValue_quotient_two_of_five_le (k r s : Int) (hk : 5 ≤ k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     blockValue k 2 3 r s = if s < r then value r s else 1 := by
   by_cases h : s < r
@@ -43,29 +43,29 @@ theorem boundary_block_value (k r s : Int) (hk : 5 ≤ k)
     exact infiniteGrundyFormulaInt_boundary k r s hk hs.1 h hr.2
   · simp [blockValue, orderedBlockValue, h, quotientParity]
 
-def smallKValue (k r s : Int) : Int :=
+def smallWidthValue (k r s : Int) : Int :=
   if r ≤ s then 1 else
   if k = 2 then 4 else if k = 3 then (if s = 1 then 6 else 4)
   else if s = 0 then 5 else if s = 1 then 7 else 6
 
-theorem small_boundary_value (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
+theorem blockValue_eq_smallWidthValue (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
-    blockValue k 2 3 r s = smallKValue k r s := by
+    blockValue k 2 3 r s = smallWidthValue k r s := by
   by_cases h : r ≤ s
-  · simp [blockValue, orderedBlockValue, quotientParity, smallKValue, h, show ¬ s < r by omega]
+  · simp [blockValue, orderedBlockValue, quotientParity, smallWidthValue, h, show ¬ s < r by omega]
   · have hc : k = 2 ∨ k = 3 ∨ k = 4 := by omega
     rcases hc with rfl | rfl | rfl <;>
-      simp [blockValue, orderedBlockValue, adjacentStripValue, smallKValue, stripOffset, layerOffset, Stationary.onRepresentatives, smallLayerOffset, h, show s < r by omega] <;>
+      simp [blockValue, orderedBlockValue, adjacentStripValue, smallWidthValue, stripOffset, layerOffset, Stationary.onRepresentatives, smallLayerOffset, h, show s < r by omega] <;>
       (repeat' first | omega | split)
 
-theorem block_value (k r s : Int) (hk : 2 ≤ k)
+theorem blockValue_quotient_two (k r s : Int) (hk : 2 ≤ k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     blockValue k 2 3 r s =
-      if k ≤ 4 then smallKValue k r s else
+      if k ≤ 4 then smallWidthValue k r s else
         if s < r then value r s else 1 := by
   by_cases h : k ≤ 4
-  · rw [ite_eq_left h, small_boundary_value k r s hk h hr hs]
-  · rw [ite_eq_right h, boundary_block_value k r s (by omega) hr hs]
+  · rw [ite_eq_left h, blockValue_eq_smallWidthValue k r s hk h hr hs]
+  · rw [ite_eq_right h, blockValue_quotient_two_of_five_le k r s (by omega) hr hs]
 
 open Block
 
@@ -92,23 +92,23 @@ theorem no_hit (k r s w z t h : Int) (hk : 2 ≤ k)
     (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k)
     (hm : IsBlockMove k 2 3 r s w z t h) :
     blockValue k w z t h ≠ blockValue k 2 3 r s := by
-  rw [block_value k r s hk (by omega) (by omega)]
+  rw [blockValue_quotient_two k r s hk (by omega) (by omega)]
   have ht := hm.2.2.1
   have hh := hm.2.2.2.1
   rcases move_values k r s w z t h hm with ⟨hz,hsh,he⟩ | ⟨hrt,he⟩ | he | ⟨htr,he⟩
   · rw [he]; unfold CastleNim.Block.IsBlockShift at hsh
     rcases hz with rfl | rfl | rfl <;> by_cases hk4 : k ≤ 4 <;>
-      simp [quotientOneValue, value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
+      simp [quotientOneValue, value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
   · rw [he]; by_cases hk4 : k ≤ 4 <;>
-      simp [quotientOneValue, value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
+      simp [quotientOneValue, value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
   · rw [he]; by_cases hk4 : k ≤ 4 <;>
-      simp [value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
+      simp [value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
-  · rw [he, block_value k s t hk (by omega) ht]
+  · rw [he, blockValue_quotient_two k s t hk (by omega) ht]
     by_cases hk4 : k ≤ 4 <;>
-      simp [value, smallKValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
+      simp [value, smallWidthValue, hk4, hrs, show ¬ r ≤ s by omega, Int.max_def] <;>
       (repeat' first | omega | split)
 
 theorem low_witness (k r s cap m : Int) (hs : 0 ≤ s)
@@ -140,28 +140,28 @@ private theorem initial_witness (k r s m : Int) (hk : 2 ≤ k)
       LexLE z h 3 (max s (if k≤3 then 1 else 2)) ∧ blockValue k w z t h = m := by
   have hc : s ≤ max s (if k≤3 then 1 else 2) := Int.le_max_left _ _
   have hcap : max s (if k≤3 then 1 else 2) < k := by split <;> omega
-  rw [block_value k r s hk (by omega) (by omega), ite_eq_left hrs] at hm
+  rw [blockValue_quotient_two k r s hk (by omega) (by omega), ite_eq_left hrs] at hm
   by_cases hl : m≤3 ∨ (m=4 ∧ 4≤k)
   · exact low_witness k r s _ m hs hrs hrk hc hcap hm0 (by omega)
       (by split <;> omega) (by omega)
   by_cases h12 : (k≤4 ∧ m=k+2) ∨ (5≤k ∧ s≤4 ∧ s+5≤m)
   · let t := if k≤4 then 1 else m-1
     have ht : s≤t ∧ t<r := by
-      dsimp [t]; unfold value smallKValue at hm
+      dsimp [t]; unfold value smallWidthValue at hm
       repeat' first | omega | split | split at hm
     refine ⟨1,2,r,t,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     rw [blockValue_quotientOne k 2 r t (by omega)]
-    dsimp [t]; unfold quotientOneValue value smallKValue at *
+    dsimp [t]; unfold quotientOneValue value smallWidthValue at *
     simp only [Int.reduceEq, ite_true, ite_false]
     repeat' first | omega | split | split at hm
   · let t := if k≤4 then 0 else if s≤4 then m-5 else m
     have ht : 0≤t ∧ t<s := by
-      dsimp [t]; unfold value smallKValue at hm
+      dsimp [t]; unfold value smallWidthValue at hm
       repeat' first | omega | split | split at hm
     refine ⟨3,2,t,s,?_,?_,?_,?_⟩ <;> first | (unfold IsBlockMove CastleNim.Block.IsBlockShift; omega) | (unfold LexLE; omega) | skip
     change blockValue k 2 3 s t=m
-    rw [block_value k s t hk (by omega) (by omega), ite_eq_left ht.2]
-    dsimp [t]; unfold value smallKValue at hm ⊢
+    rw [blockValue_quotient_two k s t hk (by omega) (by omega), ite_eq_left ht.2]
+    dsimp [t]; unfold value smallWidthValue at hm ⊢
     repeat' first | omega | split | split at hm
 
 theorem mex_with_height_bound_small (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)

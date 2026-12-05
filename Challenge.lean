@@ -53,7 +53,7 @@ instance (k : Nat) {N : Nat} (p : Fin N × Fin N) : IGame.Impartial (finiteCastl
 def stripBaseOffset (g n : Int) : Int :=
   if n ≤ 5 then n - 5 + max g 5 else n - 5
 
-def earlyRidgeOffset (k q p : Int) : Int :=
+def transientRidgeOffset (k q p : Int) : Int :=
   if q ≤ 5 then max (q + 2) (k - 4 + q % 2)
   else k - 4 + (if p = 5 then 2 else 0)
 
@@ -77,15 +77,15 @@ end Strip.Stationary
 namespace Strip.Chord
 
 -- p: left endpoint, h: gap, n: right margin; k = p+h+n-2.
-def bandOffsetWithStep (k q p h n : Int) : Int :=
+def layerBandOffset (k q p h n : Int) : Int :=
   if q≤3 ∧ q-1≤p then stripBaseOffset h n
-  else if 4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7 then earlyRidgeOffset k q p
+  else if 4≤q ∧ q-1≤p ∧ h=6 ∧ q+n≤7 then transientRidgeOffset k q p
   else Stationary.bandOffset p h n
 
-def bandOffset (q p h n : Int) : Int := bandOffsetWithStep (p+h+n-2) q p h n
+def bandOffset (q p h n : Int) : Int := layerBandOffset (p+h+n-2) q p h n
 
 -- Ordered chord view of the single band value definition.
-def orderedChordOffset (k q a b : Int) : Int := bandOffsetWithStep k q a (b-a) (k+2-b)
+def orderedChordOffset (k q a b : Int) : Int := layerBandOffset k q a (b-a) (k+2-b)
 
 end Strip.Chord
 

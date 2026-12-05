@@ -23,8 +23,8 @@ private theorem boundaryStripValue_ne_blockValue_iff (k c r s : Int)
     (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c ≤ 1) (hcase : c = 0 ∨ 4 ≤ k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s ≤ c) :
     boundaryStripValue c r s ≠ blockValue k 2 3 r s ↔ s < r ∧ r ≤ s+3 := by
-  rw [Strip.Initial.block_value k r s hk hr (by omega)]
-  unfold boundaryStripValue Strip.Initial.smallKValue Strip.Initial.value
+  rw [Strip.Initial.blockValue_quotient_two k r s hk hr (by omega)]
+  unfold boundaryStripValue Strip.Initial.smallWidthValue Strip.Initial.value
   simp only [Int.max_def]
   omega
 
