@@ -4,23 +4,19 @@ namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
 open CastleNim.Strip.Stationary
 
-def ridgeBandOffset (q p n : Int) : Int :=
-  if q - 1 ≤ p ∧ q + n ≤ 7 then transientRidgeOffset (p + n + 4) q p
-  else p + n + n % 2 + (if p ≤ 4 ∧ n ≤ 2 then 2 else 0)
-
-private theorem ridgeBandOffset_bounds (q p n : Int)
+private theorem ridge_bounds (q p n : Int)
     (hq : 4 ≤ q) (hp : 2 ≤ p) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
-    6 ≤ ridgeBandOffset q p n ∧ p + n ≤ ridgeBandOffset q p n ∧ (5 ≤ q ∧
-      4 ≤ p → 7 ≤ ridgeBandOffset q p n) := by
-  unfold ridgeBandOffset transientRidgeOffset
-  try simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    6 ≤ bandOffset q p 6 n ∧ p + n ≤ bandOffset q p 6 n ∧
+      (5 ≤ q ∧ 4 ≤ p → 7 ≤ bandOffset q p 6 n) := by
+  unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
+  simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
-private theorem ridgeBandOffset_ne_prev (q p n : Int)
+private theorem ridge_ne_prev (q p n : Int)
     (hq : 5 ≤ q) (hp : 3 ≤ p) (hn : 1 ≤ n) (hn3 : n ≤ 3) :
-    ridgeBandOffset (q - 1) (p - 1) (n + 1) ≠ ridgeBandOffset q p n := by
-  unfold ridgeBandOffset transientRidgeOffset
-  try simp (disch := omega) only [ite_eq_left]
+    bandOffset (q - 1) (p - 1) 6 (n + 1) ≠ bandOffset q p 6 n := by
+  unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
+  simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 -- All ordinary cases are affine, and ridge bounds replace its internal formula.
@@ -32,25 +28,15 @@ def ValueCases (q p h n m : Int) : Prop :=
     (p ≠ 2 ∨ 5 ≤ n)))) ∨
   (4 ≤ q ∧ p = 2 ∧ 7 ≤ h ∧ n ≤ 4 ∧ m = max (h + n - 5) 6) ∨
   (4 ≤ q ∧ 2 ≤ p ∧ h = 6 ∧ n ≤ 4 ∧ 6 ≤ m ∧ p + n ≤ m ∧ (5 ≤ q ∧ 4 ≤ p → 7 ≤ m) ∧
-    m = ridgeBandOffset q p n)
+    m = bandOffset q p 6 n)
 
 private theorem valueCases_bandOffset (q p h n : Int)
     (hq : 2 ≤ q) (hp : 0 ≤ p) (hh : 2 ≤ h) (hn : 1 ≤ n) :
     ValueCases q p h n (bandOffset q p h n) := by
   by_cases hr : 4 ≤ q ∧ 2 ≤ p ∧ h = 6 ∧ n ≤ 4
-  · have H := ridgeBandOffset_bounds q p n hr.1 hr.2.1 hn hr.2.2.2
-    have E : bandOffset q p h n = ridgeBandOffset q p n := by
-      rw [hr.2.2.1]
-      unfold bandOffset layerBandOffset ridgeBandOffset Stationary.bandOffset
-      rw [ite_eq_right (by omega : ¬(q ≤ 3 ∧ q - 1 ≤ p))]
-      by_cases H : q - 1 ≤ p ∧ q + n ≤ 7
-      · rw [ite_eq_left (by omega : 4 ≤ q ∧ q - 1 ≤ p ∧ (6 : Int) = 6 ∧ q + n ≤ 7), ite_eq_left H]
-        congr 1 <;> omega
-      · rw [ite_eq_right (by omega : ¬(4 ≤ q ∧ q - 1 ≤ p ∧ (6 : Int) = 6 ∧ q + n ≤ 7)),
-          ite_eq_right H]
-        simp (disch := omega) only [ite_eq_left, ite_eq_right, true_and]
-    rw [E]
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, H.1, H.2.1,
+  · rcases hr with ⟨hq', hp', rfl, hn'⟩
+    have H := ridge_bounds q p n hq' hp' hn hn'
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨hq', hp', rfl, hn', H.1, H.2.1,
       H.2.2, rfl⟩))))
   · unfold ValueCases bandOffset layerBandOffset
     by_cases hb : q ≤ 3 ∧ q - 1 ≤ p
@@ -106,7 +92,7 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
     rcases B with B | B | B | B | B | B <;> try omega
   all_goals
     have hdiag : x = a - 1 ∧ y = b - 1 := by omega
-    have Hne := ridgeBandOffset_ne_prev q a (k + 2 - b) (by omega) (by omega) (by omega) (by omega)
+    have Hne := ridge_ne_prev q a (k + 2 - b) (by omega) (by omega) (by omega) (by omega)
     rcases A with ⟨_, _, _, _, _, _, _, ha⟩
     rcases B with ⟨_, _, _, _, _, _, _, hb⟩
     rw [hdiag.1, show k + 2 - y = k + 2 - b + 1 by omega] at hb
