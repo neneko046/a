@@ -59,10 +59,12 @@ theorem intMove_blocks_iff (k u v r s w z t h : Int) (hk : 0 < k)
     rcases hm with ⟨d, hd0, hd1, ha, hb, _, _⟩ | ⟨d, hd0, hd1, ha, hb, _, _⟩
     · have he : w * k + t = (u - 1) * k + r := by rw [ha, Int.sub_mul, Int.one_mul]; omega
       have hqr := (block_coord_eq_iff k w (u - 1) t r hk ht0 htk hr0 hrk).1 he
-      exact Or.inl ⟨hqr.1, hqr.2, (isBlockShift_iff k v s z h hk hs0 hsk hh0 hhk).1 (by constructor <;> omega)⟩
+      exact Or.inl ⟨hqr.1, hqr.2, (isBlockShift_iff k v s z h hk hs0 hsk hh0 hhk).1
+        (by constructor <;> omega)⟩
     · have he : z * k + h = (v - 1) * k + s := by rw [hb, Int.sub_mul, Int.one_mul]; omega
       have hqr := (block_coord_eq_iff k z (v - 1) h s hk hh0 hhk hs0 hsk).1 he
-      exact Or.inr ⟨hqr.1, hqr.2, (isBlockShift_iff k u r w t hk hr0 hrk ht0 htk).1 (by constructor <;> omega)⟩
+      exact Or.inr ⟨hqr.1, hqr.2, (isBlockShift_iff k u r w t hk hr0 hrk ht0 htk).1
+        (by constructor <;> omega)⟩
   · rintro ⟨⟨hna, hnb⟩, hm⟩
     rcases hm with ⟨hw, ht, hshift⟩ | ⟨hz, hh, hshift⟩
     · have hd := (isBlockShift_iff k v s z h hk hs0 hsk hh0 hhk).2 hshift
@@ -86,7 +88,8 @@ private theorem coord_nonneg_iff (k w t : Int) (hk : 0 < k)
 theorem intMove_iff_isBlockMove (k u v r s w z t h : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)
     (ht : 0 ≤ t ∧ t < k) (hh : 0 ≤ h ∧ h < k) :
-    IntPosition.IsMove k (u * k + r) (v * k + s) (w * k + t) (z * k + h) ↔ IsBlockMove k u v r s w z t h := by
+    IntPosition.IsMove k (u * k + r) (v * k + s) (w * k + t) (z * k + h) ↔
+      IsBlockMove k u v r s w z t h := by
   rw [intMove_blocks_iff k u v r s w z t h hk hr.1 hr.2 hs.1 hs.2 ht.1 ht.2 hh.1 hh.2,
     coord_nonneg_iff k w t hk ht, coord_nonneg_iff k z h hk hh]
   simp [IsBlockMove, ht, hh, and_assoc]

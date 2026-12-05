@@ -10,7 +10,8 @@ theorem boundaryValueInt_eq_boundaryBlockValue (k c u v r s : Int) (hk : 0 < k)
     boundaryValueInt k c (u * k + r) (v * k + s) = boundaryBlockValue k c u v r s := by
   obtain ⟨hu, hr'⟩ := div_mul_add_mod k u r hk hr.1 hr.2
   obtain ⟨hv, hs'⟩ := div_mul_add_mod k v s hk hs.1 hs.2
-  simp only [boundaryValueInt, hu, hr', hv, hs', boundaryBlockValue, infiniteGrundyFormulaInt_eq_blockValue k u v r s hk hr hs]
+  simp only [boundaryValueInt, hu, hr', hv, hs', boundaryBlockValue,
+    infiniteGrundyFormulaInt_eq_blockValue k u v r s hk hr hs]
 
 theorem insideBoundary_iff (k c u r : Int) (hk : 0 < k) (hc : 0 ≤ c ∧ c < k)
     (hr : 0 ≤ r ∧ r < k) : InsideBoundary k c u r ↔ 0 ≤ u * k + r ∧ u * k + r ≤ 3 * k + c := by
@@ -27,7 +28,8 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
     (∀ x y, IntPosition.IsMove k a b x y → x ≤ 3 * k + c → y ≤ 3 * k + c →
       boundaryValueInt k c x y ≠ boundaryValueInt k c a b) ∧
     (∀ m, 0 ≤ m → m < boundaryValueInt k c a b →
-      ∃ x y, IntPosition.IsMove k a b x y ∧ x ≤ 3 * k + c ∧ y ≤ 3 * k + c ∧ boundaryValueInt k c x y = m) := by
+      ∃ x y, IntPosition.IsMove k a b x y ∧ x ≤ 3 * k + c ∧ y ≤ 3 * k + c ∧
+        boundaryValueInt k c x y = m) := by
   let u := a / k; let v := b / k; let r := a % k; let s := b % k
   have hr := remainder_bounds k a (by omega)
   have hs := remainder_bounds k b (by omega)
@@ -36,8 +38,10 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
   have hsort := (blockCoord_le_iff_lexLE k u v r s (by omega) hr hs).1 (by omega)
   have huv : u ≤ v := by unfold LexLE at hsort; omega
   have ho : u < v ∨ r ≤ s := by unfold LexLE at hsort; omega
-  have hu : InsideBoundary k c u r := (insideBoundary_iff k c u r (by omega) (by omega) hr).2 (by omega)
-  have hv : InsideBoundary k c v s := (insideBoundary_iff k c v s (by omega) (by omega) hs).2 (by omega)
+  have hu : InsideBoundary k c u r := (insideBoundary_iff k c u r (by omega) (by omega) hr).2
+    (by omega)
+  have hv : InsideBoundary k c v s := (insideBoundary_iff k c v s (by omega) (by omega) hs).2
+    (by omega)
   obtain ⟨hn, hw⟩ := isMex_boundaryBlockValue k c u v r s hk hc hcase hu hv huv ho
   rw [← ea, ← eb, boundaryValueInt_eq_boundaryBlockValue k c u v r s (by omega) hr hs]
   constructor
@@ -59,7 +63,8 @@ theorem boundaryValueInt_mex (k c a b : Int) (hk : 2 ≤ k) (hc : 0 ≤ c ∧ c 
     have ht : 0 ≤ t ∧ t < k := ⟨hmv.1.2.1, hmv.1.2.2.1⟩
     have hh : 0 ≤ h ∧ h < k := ⟨hmv.2.1.2.1, hmv.2.1.2.2.1⟩
     have hmv' := (isBoundaryBlockMove_iff k c u v r s w z t h).1 hmv
-    refine ⟨w * k + t, z * k + h, (intMove_iff_isBlockMove k u v r s w z t h (by omega) hr hs ht hh).2 hmv'.1, ?_, ?_, ?_⟩
+    refine ⟨w * k + t, z * k + h, (intMove_iff_isBlockMove k u v r s w z t h
+      (by omega) hr hs ht hh).2 hmv'.1, ?_, ?_, ?_⟩
     · exact ((insideBoundary_iff k c w t (by omega) (by omega) ht).1 hmv.1).2
     · exact ((insideBoundary_iff k c z h (by omega) (by omega) hh).1 hmv.2.1).2
     · rw [boundaryValueInt_eq_boundaryBlockValue k c w z t h (by omega) ht hh, he]
@@ -71,7 +76,8 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
   have ordered (a b : Nat) (hab : a ≤ b) (hb : b < 3 * k + 1 + c) :
       IsMex (IsFiniteMove k (3 * k + 1 + c) (a, b)) (fun q => boundaryValue k c q.1 q.2)
         (boundaryValue k c a b) := by
-    obtain ⟨hn, hw⟩ := boundaryValueInt_mex k c a b (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    obtain ⟨hn, hw⟩ := boundaryValueInt_mex k c a b (by omega) (by omega) (by omega) (by omega)
+      (by omega) (by omega)
     constructor
     · intro q hq he
       have h1 := boundaryValueInt_nonneg k c a b (by omega) (by omega)
@@ -102,11 +108,13 @@ theorem isMex_boundaryValue (k c : Nat) (hk : 2 ≤ k) (hc : c ≤ 1)
       unfold boundaryValue; rw [boundaryValueInt_comm]
     constructor
     · intro q hq he
-      exact hn (q.2, q.1) ((isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hq) (by simpa only [comm] using he)
+      exact hn (q.2, q.1) ((isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hq) (by simpa only [comm]
+        using he)
     · intro m hm
       rw [comm a b] at hm
       obtain ⟨q, hq, he⟩ := hw m hm
-      exact ⟨(q.2, q.1), (isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hq, (comm q.2 q.1).trans he⟩
+      exact ⟨(q.2, q.1), (isFiniteMove_swap_iff k (3 * k + 1 + c) _ _).1 hq,
+        (comm q.2 q.1).trans he⟩
 end Finite
 
 end CastleNim

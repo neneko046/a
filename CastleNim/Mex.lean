@@ -29,7 +29,8 @@ def MexAtWitnessCap (k : Nat) (p : Nat × Nat) : Prop :=
 
 theorem MexWithHeightBound.toIsMex (k : Nat) (p : Nat × Nat) (cap : Nat)
     (h : MexWithHeightBound k p cap) :
-    IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2) (infiniteGrundyFormula k p.1 p.2) := by
+    IsMex (IsMove k p) (fun q => infiniteGrundyFormula k q.1 q.2)
+      (infiniteGrundyFormula k p.1 p.2) := by
   constructor
   · exact h.1
   · intro m hm
@@ -55,7 +56,8 @@ theorem mexAtWitnessCap_swap (k x y : Nat)
 
 
 def IntPosition.MexWithHeightBound (k a b cap : Int) : Prop :=
-  (∀ c d, IntPosition.IsMove k a b c d → infiniteGrundyFormulaInt k c d ≠ infiniteGrundyFormulaInt k a b) ∧
+  (∀ c d, IntPosition.IsMove k a b c d →
+    infiniteGrundyFormulaInt k c d ≠ infiniteGrundyFormulaInt k a b) ∧
   (∀ m, 0 ≤ m → m < infiniteGrundyFormulaInt k a b →
     ∃ c d, IntPosition.IsMove k a b c d ∧ max c d ≤ cap ∧ infiniteGrundyFormulaInt k c d = m)
 
@@ -72,7 +74,8 @@ theorem nat_no_hit_of_int (k x y : Nat) (hk : 0 < k)
 
 theorem nat_witness_of_int (k x y : Nat) (cap : Int)
     (hwit : ∀ m : Int, 0 ≤ m → m < infiniteGrundyFormulaInt k x y →
-      ∃ a b : Int, IntPosition.IsMove k x y a b ∧ max a b ≤ cap ∧ infiniteGrundyFormulaInt k a b = m)
+      ∃ a b : Int, IntPosition.IsMove k x y a b ∧ max a b ≤ cap ∧
+        infiniteGrundyFormulaInt k a b = m)
     (m : Nat) (hm : m < infiniteGrundyFormula k x y) :
     ∃ q : Nat × Nat, IsMove k (x, y) q ∧ infiniteGrundyFormula k q.1 q.2 = m ∧
       (max q.1 q.2 : Int) ≤ cap := by
@@ -133,7 +136,8 @@ theorem witnessCap_lt_of_good_board (k N : Nat) (p : Nat × Nat)
 theorem finite_mex_of_witness_cap (k N : Nat) (p : Nat × Nat)
     (hp : InsideBoard N p)
     (hN : N ≤ 3 * k ∨ 3 * k + 3 ≤ N)
-    (hstrong : MexAtWitnessCap k p) : IsMex (IsFiniteMove k N p) (fun q => infiniteGrundyFormula k q.1 q.2)
+    (hstrong : MexAtWitnessCap k p) :
+    IsMex (IsFiniteMove k N p) (fun q => infiniteGrundyFormula k q.1 q.2)
       (infiniteGrundyFormula k p.1 p.2) :=
   finite_mex_of_height_bound k N p (witnessCap k p) hp hstrong
     (witnessCap_lt_of_good_board k N p hp hN)

@@ -37,7 +37,8 @@ theorem infiniteGrundyFormulaInt_eq_blockValue (k u v r s : Int) (hk : 0 < k)
     simp only [blockValue, ite_eq_left (by omega : u ≤ u)]
     by_cases h' : r ≤ s
     · exact infiniteGrundyFormulaInt_eq_orderedBlockValue k u u r s hk hr hs (Or.inr ⟨rfl, h'⟩)
-    · rw [infiniteGrundyFormulaInt_comm, infiniteGrundyFormulaInt_eq_orderedBlockValue k u u s r hk hs hr (Or.inr ⟨rfl, by omega⟩)]
+    · rw [infiniteGrundyFormulaInt_comm,
+        infiniteGrundyFormulaInt_eq_orderedBlockValue k u u s r hk hs hr (Or.inr ⟨rfl, by omega⟩)]
       by_cases hu : u = 1
       · subst u; simp [orderedBlockValue, quotientOneValue, Int.max_comm]
       · simp [orderedBlockValue, hu, show u ≠ u + 1 by omega]

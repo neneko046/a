@@ -82,7 +82,8 @@ theorem boundaryBlockValue_eq_blockValue_of_not_mem_strip (k c u v r s : Int) (h
   split
   · rename_i h
     obtain ⟨rfl, rfl⟩ := h
-    simp [boundaryStripValue, blockValue, orderedBlockValue, quotientParity, show ¬ s < r by omega, show r ≤ s by omega]
+    simp [boundaryStripValue, blockValue, orderedBlockValue, quotientParity, show ¬ s < r by omega,
+      show r ≤ s by omega]
   · rw [ite_eq_right (by omega)]
 
 -- A corrected strip target can only be reached from a source of small value.
@@ -117,14 +118,16 @@ theorem blockValue_le_two_of_boundaryBlockValue_ne (k c u v r s w z t h : Int)
       left; refine ⟨rfl, rfl, ?_⟩
       by_cases hlt : h < t
       · exact hlt
-      · exact False.elim (hd (by simp [blockValue, orderedBlockValue, quotientParity, boundaryStripValue, hlt, show t ≤ h by omega]))
+      · exact False.elim (hd (by simp [blockValue, orderedBlockValue, quotientParity,
+          boundaryStripValue, hlt, show t ≤ h by omega]))
     · split at hd
       · rename_i h32
         obtain ⟨rfl, rfl⟩ := h32
         right; refine ⟨rfl, rfl, ?_⟩
         by_cases hlt : t < h
         · exact hlt
-        · exact False.elim (hd (by simp [blockValue, orderedBlockValue, quotientParity, boundaryStripValue, hlt, show h ≤ t by omega]))
+        · exact False.elim (hd (by simp [blockValue, orderedBlockValue, quotientParity,
+            boundaryStripValue, hlt, show h ≤ t by omega]))
       · exact False.elim (hd rfl)
   have hsrc : (u = 2 ∧ v = 3 ∧ r ≤ s) ∨ (u = 3 ∧ v = 3) := by
     unfold IsBoundaryBlockMove InsideBoundary IsBlockShift at hm
@@ -157,13 +160,14 @@ theorem isMex_boundaryBlockValue (k c u v r s : Int) (hk : 2 ≤ k) (hc : 0 ≤ 
       exact (hitsBlockValue_iff_stripValueImage k c r s m hk hc hs hr).2 (Or.inl ⟨hm0, hm⟩)
   · rw [boundaryBlockValue_eq_blockValue_of_not_mem_strip k c u v r s ho hstrip]
     have hn : ¬(2 ≤ u ∧ v = u + 1 ∧ s < r) := by unfold InsideBoundary at hu hv; omega
-    obtain ⟨hno, hw⟩ := Block.NonStrip.mex_at_source_height k u v r s (by omega) hu.1 ho hsort
+    obtain ⟨hno, hw⟩ := Block.NonStrip.mexAtSourceHeight k u v r s (by omega) hu.1 ho hsort
       ⟨hu.2.1, hu.2.2.1⟩ ⟨hv.2.1, hv.2.2.1⟩ hn
     constructor
     · rintro ⟨w, z, t, h, hm, he⟩
       by_cases hd : blockValue k w z t h = boundaryBlockValue k c w z t h
       · exact hno w z t h ((isBoundaryBlockMove_iff k c u v r s w z t h).1 hm).1 (hd.trans he)
-      · have hb := blockValue_le_two_of_boundaryBlockValue_ne k c u v r s w z t h hk hc hu hv ho hstrip hm hd
+      · have hb := blockValue_le_two_of_boundaryBlockValue_ne k c u v r s
+          w z t h hk hc hu hv ho hstrip hm hd
         omega
     · intro m hm0 hm
       obtain ⟨w, z, t, h, hmv, hw, hz, he⟩ := hw m hm0 hm
@@ -173,7 +177,8 @@ theorem isMex_boundaryBlockValue (k c u v r s : Int) (hk : 2 ≤ k) (hc : 0 ≤ 
       refine ⟨w, z, t, h, hmove, ?_⟩
       by_cases hd : blockValue k w z t h = boundaryBlockValue k c w z t h
       · omega
-      · have hb := blockValue_le_two_of_boundaryBlockValue_ne k c u v r s w z t h hk hc hu hv ho hstrip hmove hd
+      · have hb := blockValue_le_two_of_boundaryBlockValue_ne k c u v r s
+          w z t h hk hc hu hv ho hstrip hmove hd
         omega
 
 end CastleNim.Finite

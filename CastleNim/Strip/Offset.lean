@@ -42,21 +42,22 @@ def StripMexAt (k q r s : Int) : Prop :=
 def StripHits (k q r s m : Int) : Prop :=
   HitsOffset k (r - s + 1) (firstSuccessorOffset k q r) (secondSuccessorOffset k q s) m
 
-theorem strip_hit_first_move (k q r s m t : Int) (hst : s ≤ t) (htr : t < r)
+theorem stripHits_of_first_move (k q r s m t : Int) (hst : s ≤ t) (htr : t < r)
     (hv : stripOffset k (q - 1) r t = m) : StripHits k q r s m := by
   left
   refine ⟨r + 1 - t, by omega, by omega, ?_⟩
   unfold firstSuccessorOffset
   rw [show r + 1 - (r + 1 - t) = t by omega, hv]
 
-theorem strip_hit_high_coord (k q r s m t : Int) (hrk : r < k)
+theorem stripHits_of_high_coord (k q r s m t : Int) (hrk : r < k)
     (ht : 0 ≤ t) (hts : t < s) (hv : stripOffset k q s t = m) : StripHits k q r s m := by
   right
   refine ⟨k - s + 1 + t, by omega, by omega, ?_⟩
   unfold secondSuccessorOffset
-  rw [ite_eq_right (by omega : ¬ k - s + 1 + t ≤ k - s), show s + (k - s + 1 + t) - 1 - k = t by omega, hv]
+  rw [ite_eq_right (by omega : ¬ k - s + 1 + t ≤ k - s),
+    show s + (k - s + 1 + t) - 1 - k = t by omega, hv]
 
-theorem strip_hit_low_coord (k q r s m u : Int) (hs : 0 ≤ s)
+theorem stripHits_of_low_coord (k q r s m u : Int) (hs : 0 ≤ s)
     (hru : r ≤ u) (huk : u < k) (hv : stripOffset k (q - 1) u s = m) : StripHits k q r s m := by
   right
   refine ⟨u - s + 1, by omega, by omega, ?_⟩
@@ -69,7 +70,7 @@ def ChordMexAt (f g : Int → Int → Int) (k t h : Int) : Prop :=
   OffsetMex k h (f t (t - h))
     (fun j => g (t - h - 1) (t - h - 1 + j)) (fun j => g (t - 1) (t - 1 - j))
 
-theorem strip_mex_of_chord_successors (k q r s : Int)
+theorem stripMexAt_of_chord_successors (k q r s : Int)
     (f g : Int → Int → Int)
     (gcomm : ∀ x y, g x y = g y x)
     (gperiod : ∀ x y, g x (y + (k + 2)) = g x y)
@@ -87,7 +88,8 @@ theorem strip_mex_of_chord_successors (k q r s : Int)
     unfold firstSuccessorOffset
     have h := hcmp (q - 1) r (r + 1 - j) (by omega) (by omega) (by omega) hrk
       (Or.inl ⟨rfl, rfl, by omega⟩)
-    rw [show q - 1 - (r + 1 - j) - 3 = q - r - 5 + j by omega, show q - 1 - r - 4 = q - r - 5 by omega,
+    rw [show q - 1 - (r + 1 - j) - 3 = q - r - 5 + j by omega,
+      show q - 1 - r - 4 = q - r - 5 by omega,
       gcomm (q - r - 5 + j) (q - r - 5)] at h
     rcases h with he | he <;> omega
   have hb : ∀ j, r - s + 1 ≤ j → j ≤ k → ∀ m, m ≤ stripOffset k q r s →
@@ -98,7 +100,8 @@ theorem strip_mex_of_chord_successors (k q r s : Int)
     · rw [ite_eq_left hb]
       have h := hcmp (q - 1) (s + j - 1) s (by omega) hs (by omega) (by omega)
         (Or.inr (Or.inl ⟨rfl, rfl, by omega⟩))
-      rw [show q - 1 - s - 3 = q - s - 4 by omega, show q - 1 - (s + j - 1) - 4 = q - s - 4 - j by omega] at h
+      rw [show q - 1 - s - 3 = q - s - 4 by omega,
+        show q - 1 - (s + j - 1) - 4 = q - s - 4 - j by omega] at h
       rcases h with he | he <;> omega
     · rw [ite_eq_right hb]
       have h := hcmp q s (s + j - 1 - k) (by omega) (by omega) (by omega) (by omega)
