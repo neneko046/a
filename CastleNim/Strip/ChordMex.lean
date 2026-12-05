@@ -18,8 +18,8 @@ theorem chordOffset_add_period_left (k q x y : Int) : chordOffset k q (x + (k + 
   rw [chordOffset_comm k q (x + (k + 2)) y, chordOffset_add_period_right, chordOffset_comm]
 
 theorem chordMexAt_of_ordered (k q a b : Int) (hv : IsValidChord k a b) (nh : NoHit k q)
-    (hw : ∀ m, 0 ≤ m → m < orderedChordOffset k q a b → HitsChordOffset k q a b m)
-      : ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k b (b - a) := by
+    (hw : ∀ m, 0 ≤ m → m < orderedChordOffset k q a b → HitsChordOffset k q a b m) :
+    ChordMexAt (chordOffset k q) (chordOffset k (q - 1)) k b (b - a) := by
   have hv' := hv
   unfold IsValidChord at hv'
   have ha (j : Int) (hj : 2 ≤ j) (hjh : j ≤ b - a) (hp : 1 ≤ a) :

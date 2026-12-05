@@ -8,16 +8,16 @@ def ridgeBandOffset (q p n : Int) : Int :=
   if q - 1 ≤ p ∧ q + n ≤ 7 then transientRidgeOffset (p + n + 4) q p
   else p + n + n % 2 + (if p ≤ 4 ∧ n ≤ 2 then 2 else 0)
 
-private theorem ridgeBandOffset_bounds (q p n : Int) (hq : 4 ≤ q) (hp : 2 ≤ p) (hn : 1 ≤ n) (hn4
-    : n ≤ 4) :
+private theorem ridgeBandOffset_bounds (q p n : Int)
+    (hq : 4 ≤ q) (hp : 2 ≤ p) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
     6 ≤ ridgeBandOffset q p n ∧ p + n ≤ ridgeBandOffset q p n ∧ (5 ≤ q ∧
       4 ≤ p → 7 ≤ ridgeBandOffset q p n) := by
   unfold ridgeBandOffset transientRidgeOffset
   try simp (disch := omega) only [ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
-private theorem ridgeBandOffset_ne_prev (q p n : Int) (hq : 5 ≤ q) (hp : 3 ≤ p) (hn : 1 ≤ n) (hn3
-    : n ≤ 3) :
+private theorem ridgeBandOffset_ne_prev (q p n : Int)
+    (hq : 5 ≤ q) (hp : 3 ≤ p) (hn : 1 ≤ n) (hn3 : n ≤ 3) :
     ridgeBandOffset (q - 1) (p - 1) (n + 1) ≠ ridgeBandOffset q p n := by
   unfold ridgeBandOffset transientRidgeOffset
   try simp (disch := omega) only [ite_eq_left]
@@ -34,8 +34,8 @@ def ValueCases (q p h n m : Int) : Prop :=
   (4 ≤ q ∧ 2 ≤ p ∧ h = 6 ∧ n ≤ 4 ∧ 6 ≤ m ∧ p + n ≤ m ∧ (5 ≤ q ∧ 4 ≤ p → 7 ≤ m) ∧
     m = ridgeBandOffset q p n)
 
-private theorem valueCases_bandOffset (q p h n : Int) (hq : 2 ≤ q) (hp : 0 ≤ p) (hh : 2 ≤ h) (hn
-    : 1 ≤ n) :
+private theorem valueCases_bandOffset (q p h n : Int)
+    (hq : 2 ≤ q) (hp : 0 ≤ p) (hh : 2 ≤ h) (hn : 1 ≤ n) :
     ValueCases q p h n (bandOffset q p h n) := by
   by_cases hr : 4 ≤ q ∧ 2 ≤ p ∧ h = 6 ∧ n ≤ 4
   · have H := ridgeBandOffset_bounds q p n hr.1 hr.2.1 hn hr.2.2.2

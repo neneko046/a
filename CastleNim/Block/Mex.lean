@@ -46,8 +46,8 @@ theorem mexWithHeightBound_toInt (k u v r s capq capr : Int) (hk : 0 < k)
 
 theorem mexAtSourceHeight_toInt (k u v r s : Int) (hk : 0 < k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)
-    (hmex : Block.MexAtSourceHeight k u v r s)
-      : IntPosition.MexWithHeightBound k (u * k + r) (v * k + s) (v * k + s) :=
+    (hmex : Block.MexAtSourceHeight k u v r s) :
+    IntPosition.MexWithHeightBound k (u * k + r) (v * k + s) (v * k + s) :=
   mexWithHeightBound_toInt k u v r s v s hk hr hs hs hmex
 
 theorem mexAtWitnessCap (k u v r s : Nat) (hk : 0 < k)

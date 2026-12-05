@@ -204,8 +204,8 @@ theorem small_boundary_int_mex (k r s : Int) (hk : 2 ≤ k) (hk4 : k ≤ 4)
 
 theorem mexAtWitnessCap_of_le_four (k r s : Nat) (hk : 0 < k) (hk4 : k ≤ 4)
     (hrs : s < r) (hrk : r < k) : MexAtWitnessCap k (2 * k + r, 3 * k + s) := by
-  apply IntPosition.MexWithHeightBound.toWitnessCap k _ _ (3 * (k : Int) + (if (k
-    : Int) ≤ 3 then 1 else 2)) hk
+  apply IntPosition.MexWithHeightBound.toWitnessCap k _ _
+    (3 * (k : Int) + (if (k : Int) ≤ 3 then 1 else 2)) hk
   · unfold witnessCap
     simp only [Nat.max_eq_right (show 2 * k + r ≤ 3 * k + s by omega), ite_eq_right (show ¬ (k ≤ 1 ∨
       3 * k + s < 3 * k) by omega)]

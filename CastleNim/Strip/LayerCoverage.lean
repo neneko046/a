@@ -48,8 +48,8 @@ private theorem ridge_chord_witness (k q a b m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
 
 /-- A single witness rule for all six transitions, with two residual candidates. -/
 theorem hitsChordOffset_of_lt (k q a b m : Int) (hk : 5 ≤ k) (hq : 3 ≤ q ∧ q ≤ 8)
-    (hv : IsValidChord k a b) (hm : 0 ≤ m) (hlt : m < orderedChordOffset k q a b)
-      : HitsChordOffset k q a b m := by
+    (hv : IsValidChord k a b) (hm : 0 ≤ m) (hlt : m < orderedChordOffset k q a b) :
+    HitsChordOffset k q a b m := by
   have hv' := hv
   unfold IsValidChord at hv'
   have ha : 1 ≤ a := by

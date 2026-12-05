@@ -157,8 +157,8 @@ open CastleNim.Strip.Stationary
 
 def chordOffset (k q x y : Int) : Int := onRepresentatives k (orderedChordOffset k q) x y
 
-theorem chordOffset_eq_orderedChordOffset (k q x y : Int) (hx : 0 ≤ x) (hxy : x ≤ y) (hy
-    : y < k + 2) :
+theorem chordOffset_eq_orderedChordOffset (k q x y : Int)
+    (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y < k + 2) :
     chordOffset k q x y = orderedChordOffset k q x y := by
   unfold chordOffset onRepresentatives
   rw [Int.emod_eq_of_lt hx (by omega), Int.emod_eq_of_lt (by omega : 0 ≤ y) hy,
