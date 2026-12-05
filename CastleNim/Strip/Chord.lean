@@ -25,31 +25,12 @@ theorem onRepresentatives_add_period_right (k : Int) (f : Int → Int → Int) (
   unfold onRepresentatives
   rw [← Int.emod_eq_add_self_emod]
 
-theorem onRepresentatives_add_offsets_emod (k : Int) (f : Int → Int → Int) (t a b : Int) :
-    onRepresentatives k f (t + a) (t + b) =
-      onRepresentatives k f (t % (k + 2) + a) (t % (k + 2) + b) := by
-  unfold onRepresentatives
-  simp only [Int.emod_add_emod]
-
--- Source and successor labels can differ; only their common circular normalization matters.
-theorem chordMexAt_emod_iff (f g : Int → Int → Int) (k t h : Int)
-    (hf : ∀ t a b : Int, f (t + a) (t + b) = f (t % (k + 2) + a) (t % (k + 2) + b))
-    (hg : ∀ t a b : Int, g (t + a) (t + b) = g (t % (k + 2) + a) (t % (k + 2) + b)) :
-    ChordMexAt f g k t h ↔ ChordMexAt f g k (t % (k + 2)) h := by
-  have hc : f t (t - h) = f (t % (k + 2)) (t % (k + 2) - h) := by
-    simpa only [Int.add_zero, Int.sub_eq_add_neg] using hf t 0 (-h)
-  have ha (j : Int) : g (t - h - 1) (t - h - 1 + j) =
-      g (t % (k + 2) - h - 1) (t % (k + 2) - h - 1 + j) := by
-    calc
-      _ = g (t + (-h - 1)) (t + (-h - 1 + j)) := by congr 1 <;> omega
-      _ = g (t % (k + 2) + (-h - 1)) (t % (k + 2) + (-h - 1 + j)) := hg t (-h - 1) (-h - 1 + j)
-      _ = _ := by congr 1 <;> omega
-  have hb (j : Int) : g (t - 1) (t - 1 - j) = g (t % (k + 2) - 1) (t % (k + 2) - 1 - j) := by
-    calc
-      _ = g (t + (-1)) (t + (-1 - j)) := by congr 1 <;> omega
-      _ = g (t % (k + 2) + (-1)) (t % (k + 2) + (-1 - j)) := hg t (-1) (-1 - j)
-      _ = _ := by congr 1 <;> omega
-  simp only [ChordMexAt, OffsetMex, HitsOffset, hc, ha, hb]
+-- Circular normalization follows directly from the representative chart.
+theorem chordMexAt_emod_iff (f g : Int → Int → Int) (k t h : Int) :
+    ChordMexAt (onRepresentatives k f) (onRepresentatives k g) k t h ↔
+      ChordMexAt (onRepresentatives k f) (onRepresentatives k g) k (t % (k + 2)) h := by
+  simp only [ChordMexAt, OffsetMex, HitsOffset, onRepresentatives, Int.sub_eq_add_neg,
+    Int.add_assoc, Int.emod_add_emod, Int.emod_emod]
 
 end CastleNim.Strip.Stationary
 
