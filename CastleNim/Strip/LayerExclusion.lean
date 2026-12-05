@@ -1,90 +1,11 @@
-import CastleNim.Strip.Ridge
+import CastleNim.Strip.RayIntervals
 
 namespace CastleNim.Strip.Chord.Direct
 open CastleNim.Strip.Chord
-open CastleNim.Strip.Stationary
 
-private theorem ridge_bounds (q p n : Int)
-    (hq : 4 ≤ q) (hp : 2 ≤ p) (hn : 1 ≤ n) (hn4 : n ≤ 4) :
-    6 ≤ bandOffset q p 6 n ∧ p + n ≤ bandOffset q p 6 n ∧
-      (5 ≤ q ∧ 4 ≤ p → 7 ≤ bandOffset q p 6 n) := by
-  unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
-  simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
-
--- Classify labels by the geometry of their level sets, not by the formula's branches.
--- For an ordinary positive label m, the three lines are b = k-3-m,
--- b = k+2-m, and a = k-3-m. High exceptional labels lie on the floor or ridge.
-private theorem level_cases (k q a b m : Int)
-    (hq : 2 ≤ q) (ha : 0 ≤ a) (hh : 2 ≤ b - a) (hn : 1 ≤ k + 2 - b)
-    (hm : bandOffset q a (b - a) (k + 2 - b) = m) :
-    (0 ≤ m ∧ (m = 0 ↔ a = 0)) ∧
-    (0 < m → (m ≤ 5 ∨ m ≤ k - 5) →
-      b = k - 3 - m ∨
-        (m ≤ 5 ∧ b = k + 2 - m ∧ (k - 3 - m ≤ a ∨ a = 1 ∧ 3 ≤ q)) ∨
-        (a = k - 3 - m ∧ k + 3 - m ≤ b ∧
-          (4 ≤ q ∧ m ≤ 5 → 3 ≤ a ∧ k + 4 - m ≤ b))) ∧
-    (3 ≤ q → 6 ≤ m → k - 5 < m →
-      (4 ≤ q ∧ a = 2 ∧ 7 ≤ b - a ∧ k + 2 - b ≤ 4 ∧ m = 6) ∨
-        (4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4 ∧ a + (k + 2 - b) ≤ m ∧
-          (5 ≤ q ∧ 4 ≤ a → 7 ≤ m))) := by
-  by_cases hr : 4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4
-  · have H := ridge_bounds q a (k + 2 - b) hr.1 hr.2.1 hn hr.2.2.2
-    rw [hr.2.2.1] at hm
-    rw [hm] at H
-    refine ⟨⟨by omega, by omega⟩, by omega, ?_⟩
-    intro _ _ _
-    exact Or.inr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, H.2.1, H.2.2⟩
-  · have ht : ¬(4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
-    unfold Chord.bandOffset layerBandOffset at hm
-    rw [ite_eq_right ht] at hm
-    unfold stripBaseOffset Stationary.bandOffset at hm
-    -- Normalize the formula before asking omega about the level geometry.
-    repeat' split at hm
-    all_goals
-      refine ⟨⟨by omega, by omega⟩, ?_, ?_⟩
-      · intro _ _
-        omega
-      · intro _ _ _
-        omega
-
-/-- Equal ordinary labels are separated by their level-set geometry. Ridge
-    sources use the shared mex certificate. -/
+/-- Exclusion follows from the common ordered mex certificate. -/
 theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
   intro a b x y hv hm he
-  unfold IsValidChord at hv
-  by_cases hridge : 4 ≤ q ∧ 2 ≤ a ∧ b - a = 6 ∧ k + 2 - b ≤ 4
-  · exact (ridge_mex k q a b hridge.1 hridge.2.1 hridge.2.2.1 (by omega)).1 ⟨x, y, hm, he⟩
-  unfold IsChordMove at hm
-  have hx : 0 ≤ x := by omega
-  have hg : 2 ≤ y - x := by omega
-  have hn : 1 ≤ k + 2 - y := by omega
-  rw [orderedChordOffset_eq_bandOffset, orderedChordOffset_eq_bandOffset] at he
-  generalize hmval : bandOffset q a (b - a) (k + 2 - b) = m at he
-  obtain ⟨ha, OA, EA⟩ :=
-    level_cases k q a b m (by omega) (by omega) (by omega) (by omega) hmval
-  obtain ⟨hx', OB, EB⟩ := level_cases k (q - 1) x y m (by omega) hx hg hn he
-  clear hmval he
-  by_cases hz : m = 0
-  · have ha0 := ha.2.mp hz
-    have hx0 := hx'.2.mp hz
-    omega
-  have hmpos : 0 < m := by omega
-  have ha1 : 1 ≤ a := by
-    have hne : a ≠ 0 := fun h => hz (ha.2.mpr h)
-    omega
-  have hx1 : 1 ≤ x := by
-    have hne : x ≠ 0 := fun h => hz (hx'.2.mpr h)
-    omega
-  by_cases hord : m ≤ 5 ∨ m ≤ k - 5
-  · have L := OA hmpos hord
-    have R := OB hmpos hord
-    clear OA OB EA EB
-    rcases L with L | L | L <;> rcases R with R | R | R <;> omega
-  have L := EA hq (by omega) (by omega)
-  have hq4 : 4 ≤ q := by rcases L with L | L <;> omega
-  have R := EB (by omega) (by omega) (by omega)
-  clear OA OB EA EB
-  rcases L with L | L <;> rcases R with R | R <;> omega
+  exact (ordered_mex k q a b hq hv).1 ⟨x, y, hm, he⟩
 
 end CastleNim.Strip.Chord.Direct
