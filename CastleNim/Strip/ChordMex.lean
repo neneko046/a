@@ -258,15 +258,8 @@ private theorem layerOffset_same_layer (k q r s z : Int) (hq : 3 ≤ q)
 
 theorem stripMexAt (k q r s : Int) (hq : 3 ≤ q) (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
     StripMexAt k q r s := by
-  apply stripMexAt_of_chord_successors k q r s (layerOffset k q) (layerOffset k (q - 1))
-    (onRepresentatives_comm k _) (onRepresentatives_add_period_right k _) hq hs hrs hrk rfl _
+  exact stripMexAt_of_chord_successors k q r s
+    (fun z hz hzs => layerOffset_same_layer k q r s z hq hz hzs hrs hrk)
     (chordMexAt_layerOffset k q _ _ hq (by omega) (by omega))
-  intro Q R S hQ hS hSR hRk hmv
-  unfold stripOffset
-  rcases hmv with h | h | h
-  · rw [h.1]; exact Or.inl rfl
-  · rw [h.1]; exact Or.inl rfl
-  · rw [h.1, ← h.2]
-    exact layerOffset_same_layer k q r s S hq hS (by omega) hrs hrk
 
 end CastleNim.Strip
