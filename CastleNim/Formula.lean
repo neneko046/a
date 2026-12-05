@@ -182,8 +182,7 @@ theorem infiniteGrundyFormulaInt_nonneg (k a b : Int) (hk : 0 < k) :
   have hs := remainder_bounds k (max a b) hk
   by_cases hu : (min a b / k) = 1
   · rw [ite_eq_left hu]
-    have h := quotientOneValue_ge_two k _ _ _ hk hr.1 hs.1
-    omega
+    exact Int.le_trans (by omega) (quotientOneValue_ge_two k _ _ _ hk hr.1 hs.1)
   · rw [ite_eq_right hu]
     by_cases hAdj : (max a b / k) = (min a b / k) + 1 ∧
         (min a b % k) > (max a b % k)
