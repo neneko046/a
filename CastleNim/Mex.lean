@@ -128,18 +128,4 @@ theorem witnessCap_lt_of_regular_board (k N : Nat) (p : Nat × Nat)
   · exact hheight
   · split <;> omega
 
-theorem witnessCap_lt_of_good_board (k N : Nat) (p : Nat × Nat)
-    (hp : InsideBoard N p)
-    (hN : N ≤ 3 * k ∨ 3 * k + 3 ≤ N) : witnessCap k p < N :=
-  witnessCap_lt_of_regular_board k N p hp (by omega)
-
-theorem finite_mex_of_witness_cap (k N : Nat) (p : Nat × Nat)
-    (hp : InsideBoard N p)
-    (hN : N ≤ 3 * k ∨ 3 * k + 3 ≤ N)
-    (hstrong : MexAtWitnessCap k p) :
-    IsMex (IsFiniteMove k N p) (fun q => infiniteGrundyFormula k q.1 q.2)
-      (infiniteGrundyFormula k p.1 p.2) :=
-  finite_mex_of_height_bound k N p (witnessCap k p) hp hstrong
-    (witnessCap_lt_of_good_board k N p hp hN)
-
 end CastleNim

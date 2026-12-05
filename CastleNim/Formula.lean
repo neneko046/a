@@ -156,13 +156,6 @@ theorem quotientOneValue_ge_two
   unfold quotientOneValue
   repeat' split <;> omega
 
-theorem quotientOneValue_nonneg
-    (k v r s : Int) (hk : 0 < k)
-    (hr0 : 0 ≤ r) (hs0 : 0 ≤ s) :
-    0 ≤ quotientOneValue k v r s := by
-  have h := quotientOneValue_ge_two k v r s hk hr0 hs0
-  omega
-
 theorem stripOffset_nonneg (k q r s : Int) (hk : 0 < k) :
     0 ≤ stripOffset k q r s := by
   unfold stripOffset Strip.layerOffset Strip.Stationary.onRepresentatives
@@ -189,7 +182,8 @@ theorem infiniteGrundyFormulaInt_nonneg (k a b : Int) (hk : 0 < k) :
   have hs := remainder_bounds k (max a b) hk
   by_cases hu : (min a b / k) = 1
   · rw [ite_eq_left hu]
-    exact quotientOneValue_nonneg k _ _ _ hk hr.1 hs.1
+    have h := quotientOneValue_ge_two k _ _ _ hk hr.1 hs.1
+    omega
   · rw [ite_eq_right hu]
     by_cases hAdj : (max a b / k) = (min a b / k) + 1 ∧
         (min a b % k) > (max a b % k)

@@ -44,12 +44,6 @@ theorem mexWithHeightBound_toInt (k u v r s capq capr : Int) (hk : 0 < k)
       omega
     · rw [infiniteGrundyFormulaInt_eq_blockValue k w z t h hk ht hh, hval]
 
-theorem mexAtSourceHeight_toInt (k u v r s : Int) (hk : 0 < k)
-    (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k)
-    (hmex : Block.MexAtSourceHeight k u v r s) :
-    IntPosition.MexWithHeightBound k (u * k + r) (v * k + s) (v * k + s) :=
-  mexWithHeightBound_toInt k u v r s v s hk hr hs hs hmex
-
 theorem mexAtWitnessCap (k u v r s : Nat) (hk : 0 < k)
     (hr : r < k) (hs : s < k) (hm : Block.MexAtSourceHeight k u v r s) :
     MexAtWitnessCap k (u * k + r, v * k + s) := by
@@ -58,6 +52,6 @@ theorem mexAtWitnessCap (k u v r s : Nat) (hk : 0 < k)
   · simp only [← Int.natCast_mul, ← Int.natCast_add]
     omega
   · simpa only [Int.natCast_add, Int.natCast_mul] using
-      mexAtSourceHeight_toInt k u v r s (by omega) (by omega) (by omega) hm
+      mexWithHeightBound_toInt k u v r s v s (by omega) (by omega) (by omega) (by omega) hm
 
 end CastleNim.Block

@@ -25,26 +25,12 @@ theorem isBlockShift_iff (k u r w t : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hrk : r < k) (ht0 : 0 ≤ t) (htk : t < k) :
     (-k ≤ w * k + t - (u * k + r) ∧ w * k + t - (u * k + r) < k) ↔
       IsBlockShift u r w t := by
-  constructor
-  · rintro ⟨hd0, hd1⟩
-    obtain ⟨z, h, hz0, hz1, hh0, hhk, he⟩ := exists_block_of_displacement k u r
-      (w * k + t - (u * k + r)) hr0 hrk hd0 hd1
-    have heq : w * k + t = z * k + h := by omega
-    have hwz := (block_coord_eq_iff k w z t h hk ht0 htk hh0 hhk).1 heq
-    have hw : w = u - 1 ∨ w = u ∨ w = u + 1 := by omega
-    rcases hw with hw | hw | hw
-    · refine Or.inl ⟨hw, ?_⟩
-      rw [hw, Int.sub_mul, Int.one_mul] at hd0
-      omega
-    · exact Or.inr (Or.inl hw)
-    · refine Or.inr (Or.inr ⟨hw, ?_⟩)
-      rw [hw, Int.add_mul, Int.one_mul] at hd1
-      omega
-  · intro h
-    rcases h with ⟨hw, hrt⟩ | hw | ⟨hw, htr⟩
-    · rw [hw, Int.sub_mul, Int.one_mul]; constructor <;> omega
-    · rw [hw]; constructor <;> omega
-    · rw [hw, Int.add_mul, Int.one_mul]; constructor <;> omega
+  have hlo := blockCoord_le_iff_lexLE k (u - 1) w r t hk ⟨hr0, hrk⟩ ⟨ht0, htk⟩
+  have hhi := blockCoord_le_iff_lexLE k (u + 1) w r t hk ⟨hr0, hrk⟩ ⟨ht0, htk⟩
+  rw [Int.sub_mul, Int.one_mul] at hlo
+  rw [Int.add_mul, Int.one_mul] at hhi
+  unfold IsBlockShift LexLE at *
+  omega
 
 theorem intMove_blocks_iff (k u v r s w z t h : Int) (hk : 0 < k)
     (hr0 : 0 ≤ r) (hrk : r < k) (hs0 : 0 ≤ s) (hsk : s < k)

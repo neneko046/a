@@ -24,23 +24,17 @@ theorem stripOffset_two (k r s : Int) (hk : 5 ≤ k)
 def value (r s : Int) : Int :=
   if s ≤ 4 then max (s + 5) (r + 1) else s
 
-private theorem infiniteGrundyFormulaInt_boundary (k r s : Int) (hk : 5 ≤ k)
-    (hs : 0 ≤ s) (hrs : s < r) (hrk : r < k) :
-    infiniteGrundyFormulaInt k (2 * k + r) (3 * k + s) = value r s := by
-  rw [Block.infiniteGrundyFormulaInt_eq_blockValue k 2 3 r s (by omega) (by omega) (by omega)]
-  simp [Block.blockValue, orderedBlockValue, adjacentStripValue, hrs]
-  rw [CastleNim.Strip.Initial.stripOffset_two k r s hk hs hrs hrk]
-  unfold value
-  repeat' first | omega | split
-
 open Block
 
 theorem blockValue_quotient_two_of_five_le (k r s : Int) (hk : 5 ≤ k)
     (hr : 0 ≤ r ∧ r < k) (hs : 0 ≤ s ∧ s < k) :
     blockValue k 2 3 r s = if s < r then value r s else 1 := by
   by_cases h : s < r
-  · rw [ite_eq_left h, ← infiniteGrundyFormulaInt_eq_blockValue k 2 3 r s (by omega) hr hs]
-    exact infiniteGrundyFormulaInt_boundary k r s hk hs.1 h hr.2
+  · rw [ite_eq_left h]
+    simp [blockValue, orderedBlockValue, adjacentStripValue, h]
+    rw [stripOffset_two k r s hk hs.1 h hr.2]
+    unfold value
+    repeat' first | omega | split
   · simp [blockValue, orderedBlockValue, h, quotientParity]
 
 def smallWidthValue (k r s : Int) : Int :=
@@ -68,7 +62,6 @@ theorem blockValue_quotient_two (k r s : Int) (hk : 2 ≤ k)
   · rw [ite_eq_left h, blockValue_eq_smallWidthValue k r s hk h hr hs]
   · rw [ite_eq_right h, blockValue_quotient_two_of_five_le k r s (by omega) hr hs]
 
-open Block
 
 theorem move_values (k r s w z t h : Int)
     (hm : IsBlockMove k 2 3 r s w z t h) :
@@ -144,7 +137,6 @@ theorem low_witness (k r s cap m : Int) (hs : 0 ≤ s)
     simp [quotientOneValue]
     repeat' first | omega | split
 
-open Block
 
 /-- One inverse witness rule for all initial-layer widths. -/
 private theorem initial_witness (k r s m : Int) (hk : 2 ≤ k)
