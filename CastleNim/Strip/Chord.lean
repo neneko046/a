@@ -217,10 +217,10 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5 ≤ k)
   let Y := q - z - 3
   let a := min (X % L) (Y % L)
   let b := max (X % L) (Y % L)
-  have hX : X % L = if X < 0 then X + L else X := emod_centered L X (by dsimp [X,
-    L]; omega) (by dsimp [X, L]; omega)
-  have hY : Y % L = if Y < 0 then Y + L else Y := emod_centered L Y (by dsimp [Y,
-    L]; omega) (by dsimp [Y, L]; omega)
+  have hX : X % L = if X < 0 then X + L else X :=
+    emod_centered L X (by dsimp [X, L]; omega) (by dsimp [X, L]; omega)
+  have hY : Y % L = if Y < 0 then Y + L else Y :=
+    emod_centered L Y (by dsimp [Y, L]; omega) (by dsimp [Y, L]; omega)
   have hv : IsValidChord k a b := by
     unfold IsValidChord
     dsimp [a, b]
@@ -265,8 +265,8 @@ theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5 ≤ k)
         emod_negative L (q - r - 4) (by dsimp [L]; omega) (by omega)]
       rw [haeq]
       congr 1 <;> dsimp [X, L] <;> omega
-    rw [hsrc, orderedChordOffset_eq_margin_sub_five k q (q - r - 4 + L) (a + 1) (by dsimp [L];
-      omega) (by unfold IsValidChord at hv; omega)]
+    rw [hsrc, orderedChordOffset_eq_margin_sub_five k q (q - r - 4 + L) (a + 1)
+      (by dsimp [L]; omega) (by unfold IsValidChord at hv; omega)]
     have hnew := sub_le_orderedChordOffset_of_six_le_gap k q a b hv ha2 hgeom.2.1 hgeom.2.2
     have hold := sub_le_orderedChordOffset_of_six_le_gap k (q - 1) a b hv ha2 hgeom.2.1 hgeom.2.2
     omega
