@@ -2,22 +2,60 @@ import CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Chord
 
+private theorem ridge_floor (q p n : Int) (hq : 4 ≤ q)
+    (hp : 4 ≤ p) (hn : 1 ≤ n ∧ n ≤ 4) :
+    bandOffset (q - 1) 2 (p + 3) (n + 1) =
+      if q = 4 ∨ n = 4 then p + n - 1 else max 6 (p + n - 1) := by
+  by_cases hq4 : q = 4 <;> by_cases hn4 : n = 4 <;>
+    simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
+      Stationary.bandOffset, hq4, hn4] <;> omega
+
+-- The ordinary successors leave a threshold t. The only possible labels
+-- at or above t come from the floor and the diagonal (absent means -1).
+private theorem ridge_recurrence (q p n : Int) (hq : 4 ≤ q)
+    (hp : 2 ≤ p) (hn : 1 ≤ n ∧ n ≤ 4) :
+    let t := max 6 (p + n - 1)
+    let d := if 3 ≤ p then bandOffset (q - 1) (p - 1) 6 (n + 1) else -1
+    let f := if 4 ≤ p then bandOffset (q - 1) 2 (p + 3) (n + 1) else -1
+    bandOffset q p 6 n =
+      if d = t ∨ f = t then if d = t + 1 then t + 2 else t + 1 else t := by
+  dsimp only
+  have hf : (if 4 ≤ p then bandOffset (q - 1) 2 (p + 3) (n + 1) else -1) =
+      if 4 ≤ p then
+        (if q = 4 ∨ n = 4 then p + n - 1 else max 6 (p + n - 1))
+      else -1 := by
+    by_cases h : 4 ≤ p
+    · rw [ite_eq_left h, ite_eq_left h]
+      exact ridge_floor q p n hq h hn
+    · rw [ite_eq_right h, ite_eq_right h]
+  rw [hf]
+  by_cases hp2 : p = 2
+  · subst p
+    simp (disch := omega) [bandOffset, layerBandOffset, Stationary.bandOffset]
+    repeat' first | omega | split
+  · rw [ite_eq_left (by omega : 3 ≤ p)]
+    generalize hd : bandOffset (q - 1) (p - 1) 6 (n + 1) = d
+    generalize hs : bandOffset q p 6 n = r
+    by_cases hq4 : q = 4 <;> by_cases hn4 : n = 4 <;>
+      by_cases ht : q - 1 ≤ p ∧ q + n ≤ 7
+    all_goals
+      simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset,
+        Stationary.bandOffset, transientRidgeOffset, hq4, hn4] at hs hd
+      repeat' first | split at hs | split at hd
+      repeat' first | omega | split
+
 private theorem ridge_witness (q p n m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
     (hp : 2 ≤ p) (hn : 1 ≤ n ∧ n ≤ 4) (hm : 6 ≤ m ∧ p + n - 1 ≤ m)
     (hlt : m < bandOffset q p 6 n) :
     (4 ≤ p ∧ bandOffset (q - 1) 2 (p + 3) (n + 1) = m) ∨
       (3 ≤ p ∧ bandOffset (q - 1) (p - 1) 6 (n + 1) = m) := by
-  have hq' : q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 ∨ q = 8 := by omega
-  have hn' : n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
-  by_cases h : p ≤ 6
-  · have hp' : p = 2 ∨ p = 3 ∨ p = 4 ∨ p = 5 ∨ p = 6 := by omega
-    rcases hq' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl | rfl <;>
-      rcases hp' with rfl | rfl | rfl | rfl | rfl <;>
-      simp [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset,
-        Stationary.bandOffset] at hm hlt ⊢ <;> omega
-  · rcases hq' with rfl | rfl | rfl | rfl | rfl <;> rcases hn' with rfl | rfl | rfl | rfl <;>
-      simp (disch := omega) [bandOffset, layerBandOffset, stripBaseOffset, transientRidgeOffset,
-        Stationary.bandOffset] at hlt ⊢ <;> omega
+  have H := ridge_recurrence q p n hq.1 hp hn
+  dsimp only at H
+  rw [H] at hlt
+  clear H
+  by_cases hp3 : 3 ≤ p <;> by_cases hp4 : 4 ≤ p <;>
+    simp only [hp3, hp4, ite_true, ite_false] at hlt <;>
+    repeat' first | omega | split at hlt
 
 private theorem ridge_chord_witness (k q a b m : Int) (hq : 4 ≤ q ∧ q ≤ 8)
     (ha : 2 ≤ a) (hg : b - a = 6) (hn : 1 ≤ k + 2 - b ∧ k + 2 - b ≤ 4)
