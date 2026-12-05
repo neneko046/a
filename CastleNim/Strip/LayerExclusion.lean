@@ -42,43 +42,18 @@ private theorem level_cases (k q a b m : Int)
     refine ⟨⟨by omega, by omega⟩, by omega, ?_⟩
     intro _ _ _
     exact Or.inr ⟨hr.1, hr.2.1, hr.2.2.1, hr.2.2.2, H.2.1, H.2.2, hm.symm⟩
-  · unfold Chord.bandOffset layerBandOffset at hm
-    by_cases hb : q ≤ 3 ∧ q - 1 ≤ a
-    · rw [ite_eq_left hb] at hm
-      unfold stripBaseOffset at hm
-      by_cases hf : 5 < k + 2 - b
-      · rw [ite_eq_right (by omega : ¬ k + 2 - b ≤ 5)] at hm
-        exact ⟨⟨by omega, by omega⟩, fun _ _ => Or.inl (by omega), by omega⟩
-      · rw [ite_eq_left (by omega : k + 2 - b ≤ 5)] at hm
-        by_cases hs : b - a ≤ 5
-        · rw [show max (b - a) 5 = 5 by omega] at hm
-          exact ⟨⟨by omega, by omega⟩, fun _ _ => Or.inr (Or.inl (by omega)), by omega⟩
-        · rw [show max (b - a) 5 = b - a by omega] at hm
-          exact ⟨⟨by omega, by omega⟩, fun _ _ => Or.inr (Or.inr (by omega)), by omega⟩
-    · have ht : ¬(4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
-      rw [ite_eq_right hb, ite_eq_right ht] at hm
-      unfold Stationary.bandOffset at hm
-      by_cases hz : a = 0
-      · rw [ite_eq_left hz] at hm
-        exact ⟨⟨by omega, by omega⟩, by omega, by omega⟩
-      · rw [ite_eq_right hz] at hm
-        by_cases hf : 5 < k + 2 - b
-        · rw [ite_eq_left hf] at hm
-          exact ⟨⟨by omega, by omega⟩, fun _ _ => Or.inl (by omega), by omega⟩
-        · rw [ite_eq_right hf] at hm
-          by_cases hs : a = 1 ∨ b - a ≤ 5
-          · rw [ite_eq_left hs] at hm
-            exact ⟨⟨by omega, by omega⟩, fun _ _ => Or.inr (Or.inl (by omega)), by omega⟩
-          · rw [ite_eq_right hs, ite_eq_right (by omega : ¬(b - a = 6 ∧ k + 2 - b ≤ 4))] at hm
-            by_cases hc : a = 2 ∧ k + 2 - b ≤ 4
-            · rw [ite_eq_left hc] at hm
-              refine ⟨⟨by omega, by omega⟩, ?_, ?_⟩
-              · intro _ _
-                right; right; omega
-              · intro _ _ _
-                left; omega
-            · rw [ite_eq_right hc] at hm
-              exact ⟨⟨by omega, by omega⟩, fun _ _ => Or.inr (Or.inr (by omega)), by omega⟩
+  · have ht : ¬(4 ≤ q ∧ q - 1 ≤ a ∧ b - a = 6 ∧ q + (k + 2 - b) ≤ 7) := by omega
+    unfold Chord.bandOffset layerBandOffset at hm
+    rw [ite_eq_right ht] at hm
+    unfold stripBaseOffset Stationary.bandOffset at hm
+    -- Normalize the formula before asking omega about the level geometry.
+    repeat' split at hm
+    all_goals
+      refine ⟨⟨by omega, by omega⟩, ?_, ?_⟩
+      · intro _ _
+        omega
+      · intro _ _ _
+        omega
 
 /-- Equal ordinary labels are separated by their level-set geometry; only a
     diagonal ridge-to-ridge transition needs the internal ridge formula. -/
