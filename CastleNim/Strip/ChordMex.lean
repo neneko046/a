@@ -252,8 +252,7 @@ private theorem layerOffset_same_layer (k q r s z : Int) (hq : 3 ≤ q)
   · exact Or.inl (layerOffset_eq_prev_of_le_four k q r s z hk4 hq hz hzs hsr hr)
   · rw [layerOffset_eq_chordOffset k q (by omega), layerOffset_eq_chordOffset k (q - 1) (by omega)]
     by_cases hq7 : q ≤ 7
-    · exact Chord.chordOffset_eq_or_lt_of_same_layer_move k q r s z (by omega) ⟨hq,
-        hq7⟩ hz hzs hsr hr
+    · exact Chord.chordOffset_eq_or_lt_of_same_layer_move k q r s z ⟨hq, hq7⟩ hz hzs hsr hr
     · exact Or.inl (by rw [Chord.chordOffset_eq_seven k q _ _ (by omega) (by omega),
         Chord.chordOffset_eq_seven k (q - 1) _ _ (by omega) (by omega)])
 

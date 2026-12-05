@@ -130,9 +130,8 @@ theorem chordOffset_eq_orderedChordOffset (k q x y : Int)
 
 -- A changing label is necessarily on a long chord with small right margin.
 theorem bounds_of_orderedChordOffset_ne (k q a b : Int) (hq : 3 ≤ q)
-    (hv : IsValidChord k a b) (hc : orderedChordOffset k q a b ≠ orderedChordOffset k (q - 1) a b) :
+    (hc : orderedChordOffset k q a b ≠ orderedChordOffset k (q - 1) a b) :
     q - 2 ≤ a ∧ 6 ≤ b - a ∧ k + 2 - b ≤ 5 := by
-  unfold IsValidChord at hv
   have ha : q - 2 ≤ a := by
     by_cases h : q - 2 ≤ a
     · exact h
@@ -158,9 +157,8 @@ theorem bounds_of_orderedChordOffset_ne (k q a b : Int) (hq : 3 ≤ q)
   exact ⟨ha, hg, hn⟩
 
 theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int)
-    (hv : IsValidChord k a b) (ha : 2 ≤ a) (hg : 6 ≤ b - a) (hn : k + 2 - b ≤ 5) :
+    (ha : 2 ≤ a) (hg : 6 ≤ b - a) (hn : k + 2 - b ≤ 5) :
     k - 3 - a ≤ orderedChordOffset k q a b := by
-  unfold IsValidChord at hv
   unfold orderedChordOffset layerBandOffset
   try dsimp only
   unfold CastleNim.stripBaseOffset CastleNim.Strip.Stationary.bandOffset
@@ -169,70 +167,50 @@ theorem sub_le_orderedChordOffset_of_six_le_gap (k q a b : Int)
   repeat' first | omega | split
 
 -- Only changed labels above the source's mex can occur on a same-layer ray.
-theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hk : 5 ≤ k) (hq : 3 ≤ q ∧ q ≤ 7)
+theorem chordOffset_eq_or_lt_of_same_layer_move (k q r s z : Int) (hq : 3 ≤ q ∧ q ≤ 7)
     (hz : 0 ≤ z) (hzs : z < s) (hsr : s < r) (hr : r < k) :
     let old := chordOffset k (q - 1) (q - z - 3) (q - s - 4)
     let new := chordOffset k q (q - z - 3) (q - s - 4)
     let src := chordOffset k q (q - s - 3) (q - r - 4)
     new = old ∨ (src < new ∧ src < old) := by
-  try dsimp only
   let L := k + 2
   let X := q - s - 4
   let Y := q - z - 3
-  let a := min (X % L) (Y % L)
-  let b := max (X % L) (Y % L)
-  have hX : X % L = if X < 0 then X + L else X :=
-    emod_centered L X (by dsimp [X, L]; omega) (by dsimp [X, L]; omega)
-  have hY : Y % L = if Y < 0 then Y + L else Y :=
-    emod_centered L Y (by dsimp [Y, L]; omega) (by dsimp [Y, L]; omega)
-  have hv : IsValidChord k a b := by
-    unfold IsValidChord
-    dsimp [a, b]
-    rw [hX, hY]
-    split <;> split <;> dsimp [X, Y, L] at * <;> omega
-  have he (Q : Int) : chordOffset k Q (q - z - 3) (q - s - 4) = orderedChordOffset k Q a b := by
-    unfold chordOffset onRepresentatives
-    dsimp [a, b, X, Y, L]
-    rw [Int.min_comm, Int.max_comm]
-  rw [he q, he (q - 1)]
+  let a := min (Y % L) (X % L)
+  let b := max (Y % L) (X % L)
+  change orderedChordOffset k q a b = orderedChordOffset k (q - 1) a b ∨
+    (chordOffset k q (q - s - 3) (q - r - 4) < orderedChordOffset k q a b ∧
+      chordOffset k q (q - s - 3) (q - r - 4) < orderedChordOffset k (q - 1) a b)
   by_cases hc : orderedChordOffset k q a b = orderedChordOffset k (q - 1) a b
   · exact Or.inl hc
   · right
-    have hgeom := bounds_of_orderedChordOffset_ne k q a b hq.1 hv hc
-    have ha : q - 2 ≤ a := hgeom.1
-    have hnegX : X < 0 := by
-      by_cases hh : X < 0
-      · exact hh
-      · rw [ite_eq_right hh] at hX
+    obtain ⟨ha, hg, hn⟩ := bounds_of_orderedChordOffset_ne k q a b hq.1 hc
+    -- If Y is nonnegative, the left endpoint is too small for a changing label.
+    have hy : Y < 0 := by
+      by_cases h : 0 ≤ Y
+      · have he := Int.emod_eq_of_lt h (show Y < L by dsimp [Y, L]; omega)
         dsimp [a] at ha
-        rw [hX] at ha
-        dsimp [X] at *; omega
-    have hnegY : Y < 0 := by
-      by_cases hh : Y < 0
-      · exact hh
-      · rw [ite_eq_right hh] at hY
-        dsimp [a] at ha
-        rw [hY] at ha
+        rw [he] at ha
         dsimp [Y] at *; omega
-    rw [ite_eq_left hnegX] at hX
-    rw [ite_eq_left hnegY] at hY
-    have haeq : a = X + L := by
-      dsimp [a]; rw [hX, hY]; omega
-    have hbeq : b = Y + L := by
-      dsimp [b]; rw [hX, hY]; omega
-    have ha2 : 2 ≤ a := by rw [haeq]; dsimp [X, L]; omega
+      · omega
+    have hab : a = X + L ∧ b = Y + L := by
+      dsimp [a, b]
+      rw [emod_negative L Y (by dsimp [Y, L]; omega) hy,
+        emod_negative L X (by dsimp [X, L]; omega) (by dsimp [X, Y] at *; omega)]
+      dsimp [X, Y]; omega
+    have ha2 : 2 ≤ a := by rw [hab.1]; dsimp [X, L]; omega
     have hsrc : chordOffset k q (q - s - 3) (q - r - 4) = orderedChordOffset k q (q - r - 4 + L)
       (a + 1) := by
       unfold chordOffset onRepresentatives
-      have hnegS : q - s - 3 < 0 := by dsimp [Y] at hnegY; omega
+      have hnegS : q - s - 3 < 0 := by dsimp [Y] at hy; omega
       rw [emod_negative L (q - s - 3) (by dsimp [L]; omega) hnegS,
         emod_negative L (q - r - 4) (by dsimp [L]; omega) (by omega)]
-      rw [haeq]
+      rw [hab.1]
       congr 1 <;> dsimp [X, L] <;> omega
     rw [hsrc, orderedChordOffset_eq_margin_sub_five k q (q - r - 4 + L) (a + 1)
-      (by dsimp [L]; omega) (by unfold IsValidChord at hv; omega)]
-    have hnew := sub_le_orderedChordOffset_of_six_le_gap k q a b hv ha2 hgeom.2.1 hgeom.2.2
-    have hold := sub_le_orderedChordOffset_of_six_le_gap k (q - 1) a b hv ha2 hgeom.2.1 hgeom.2.2
+      (by dsimp [L]; omega) (by dsimp [L] at *; omega)]
+    have hnew := sub_le_orderedChordOffset_of_six_le_gap k q a b ha2 hg hn
+    have hold := sub_le_orderedChordOffset_of_six_le_gap k (q - 1) a b ha2 hg hn
     omega
 
 end CastleNim.Strip.Chord
