@@ -111,7 +111,7 @@ theorem noHit (k q : Int) (hq : 3 ≤ q) : NoHit k q := by
     have R := OB hmpos hord
     clear OA OB EA EB
     rcases L with L | L | L <;> rcases R with R | R | R <;> omega
-  have L := EA hq (by omega) (by omega) (by omega)
+  have L := EA hq (by omega) (by omega)
   have hq4 : 4 ≤ q := by rcases L with L | L <;> omega
   have R := EB (by omega) (by omega) (by omega)
   clear OA OB EA EB
