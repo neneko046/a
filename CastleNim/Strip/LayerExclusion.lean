@@ -9,14 +9,14 @@ private theorem ridge_bounds (q p n : Int)
     6 ≤ bandOffset q p 6 n ∧ p + n ≤ bandOffset q p 6 n ∧
       (5 ≤ q ∧ 4 ≤ p → 7 ≤ bandOffset q p 6 n) := by
   unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
-  simp (disch := omega) only [Int.reduceEq, true_and, ite_eq_left, ite_eq_right]
+  simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 private theorem ridge_ne_prev (q p n : Int)
     (hq : 5 ≤ q) (hp : 3 ≤ p) (hn : 1 ≤ n) (hn3 : n ≤ 3) :
     bandOffset (q - 1) (p - 1) 6 (n + 1) ≠ bandOffset q p 6 n := by
   unfold Chord.bandOffset layerBandOffset Stationary.bandOffset transientRidgeOffset
-  simp (disch := omega) only [Int.reduceEq, true_and, ite_eq_left, ite_eq_right]
+  simp (disch := omega) only [true_and, ite_eq_left, ite_eq_right]
   repeat' first | omega | split
 
 -- All ordinary cases are affine, and ridge bounds replace its internal formula.
