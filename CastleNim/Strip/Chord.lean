@@ -16,9 +16,6 @@ end CastleNim.Strip.Chord
 
 namespace CastleNim.Strip.Stationary
 
-def offset (k x y : Int) : Int :=
-  onRepresentatives k (fun a b => bandOffset a (b - a) (k + 2 - b)) x y
-
 theorem onRepresentatives_comm (k : Int) (f : Int → Int → Int) (x y : Int) :
     onRepresentatives k f x y = onRepresentatives k f y x := by
   simp only [onRepresentatives, Int.min_comm, Int.max_comm]
@@ -33,16 +30,6 @@ theorem onRepresentatives_add_offsets_emod (k : Int) (f : Int → Int → Int) (
       onRepresentatives k f (t % (k + 2) + a) (t % (k + 2) + b) := by
   unfold onRepresentatives
   simp only [Int.emod_add_emod]
-
-theorem offset_comm (k x y : Int) : offset k x y = offset k y x :=
-  onRepresentatives_comm k _ x y
-
-theorem offset_add_period_right (k x y : Int) : offset k x (y + (k + 2)) = offset k x y :=
-  onRepresentatives_add_period_right k _ x y
-
-theorem offset_add_offsets_emod (k t a b : Int) :
-    offset k (t + a) (t + b) = offset k (t % (k + 2) + a) (t % (k + 2) + b) :=
-  onRepresentatives_add_offsets_emod k _ t a b
 
 -- Source and successor labels can differ; only their common circular normalization matters.
 theorem chordMexAt_emod_iff (f g : Int → Int → Int) (k t h : Int)
@@ -67,6 +54,9 @@ theorem chordMexAt_emod_iff (f g : Int → Int → Int) (k t h : Int)
 end CastleNim.Strip.Stationary
 
 namespace CastleNim.Strip.Chord
+
+-- Band coordinates determine the width.
+def bandOffset (q p h n : Int) : Int := layerBandOffset (p + h + n - 2) q p h n
 
 theorem orderedChordOffset_eq_bandOffset (k q a b : Int) :
     orderedChordOffset k q a b = bandOffset q a (b - a) (k + 2 - b) := by
@@ -143,13 +133,6 @@ theorem orderedChordOffset_eq_six_of_margin_eq_five (k q a b : Int) (ha : 2 ≤ 
   unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
     CastleNim.Strip.Stationary.bandOffset
   simp (disch := omega) only [ite_eq_left, ite_eq_right]
-  repeat' first | omega | split
-
-theorem orderedChordOffset_eq_six_of_step_le_eleven (k q b : Int) (hk : k ≤ 11) (hg : 6 ≤ b - 2)
-    (hn : 2 ≤ k + 2 - b ∧ k + 2 - b ≤ 4) (hq : 4 ≤ q) : orderedChordOffset k q 2 b = 6 := by
-  unfold orderedChordOffset layerBandOffset; (try dsimp only); unfold CastleNim.stripBaseOffset
-    CastleNim.Strip.Stationary.bandOffset CastleNim.transientRidgeOffset
-  simp (disch := omega) only [ite_eq_left, ite_eq_right, true_and]
   repeat' first | omega | split
 
 open CastleNim

@@ -12,9 +12,6 @@ theorem mexAtWitnessCap (k q r s : Nat) (hk : 0 < k)
     exact stripMexAt k q r s (by omega) (by omega) (by omega) (by omega)
   have he : q = 2 := by omega
   subst q
-  by_cases hk4 : k ≤ 4
-  · simpa only [show 2 * k + k + s = 3 * k + s by omega] using
-      Initial.mexAtWitnessCap_of_le_four k r s hk hk4 hrs hrk
-  · exact Initial.mexAtWitnessCap k r s (by omega) hrs hrk
+  exact Initial.mexAtWitnessCap k r s hk hrs hrk
 
 end CastleNim.Strip
